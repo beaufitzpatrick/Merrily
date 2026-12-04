@@ -5435,7 +5435,7 @@ let landT=0, landBeat=-1, landTimer=null, LMUS=null, lmFade=null, lmMute=false;
 const GTRACKS=['audio/on-the-fell-1.mp3','audio/opening-road-full-1.mp3','audio/on-the-fell-2.mp3','audio/opening-road-full-2.mp3','audio/opening-road-full-3.mp3','audio/opening-road-full-4.mp3'];
 const GM={a:null,q:[],timer:null,on:false};
 const gmWanted=()=>lopt().music!==0;
-function gmNext(){ clearTimeout(GM.timer); if(!GM.on) return; if(!GM.q.length){ GM.q=GTRACKS.slice().sort(()=>Math.random()-0.5); } const src=GM.q.shift(); if(!GM.a){ GM.a=new Audio(); GM.a.addEventListener('ended',()=>{ GM.timer=setTimeout(gmNext,(40+Math.random()*80)*1000); }); } GM.a.src=src; GM.a.volume=0; GM.a.play().catch(()=>{}); gmFade(0.55); }
+function gmNext(){ clearTimeout(GM.timer); if(!GM.on) return; if(!GM.q.length){ GM.q=GTRACKS.slice().sort(()=>Math.random()-0.5); } const src=GM.q.shift(); if(!GM.a){ GM.a=new Audio(); GM.a.addEventListener('ended',()=>{ GM.timer=setTimeout(gmNext,600); }); } GM.a.src=src; GM.a.volume=0; GM.a.play().catch(()=>{}); gmFade(0.55); }
 function gmFade(t,stop){ const a=GM.a; if(!a) return; clearInterval(a._f); a._f=setInterval(()=>{ const d=t-a.volume; if(Math.abs(d)<0.02){ a.volume=t; clearInterval(a._f); if(stop) a.pause(); return; } a.volume=Math.max(0,Math.min(1,a.volume+Math.sign(d)*0.02)); },100); }
 function gmStart(first){ if(!gmWanted()||GM.on) return; GM.on=true; GM.timer=setTimeout(gmNext,first?900:500); }
 function gmStop(){ GM.on=false; clearTimeout(GM.timer); gmFade(0,true); const a=GM.a; if(a) setTimeout(()=>{ if(!GM.on){ clearInterval(a._f); a.pause(); } },3500); }
@@ -9059,7 +9059,7 @@ const L3TR=[['lord-crag','Lord Crag',5309,4462],['heron-pike','Heron Pike',5599,
 const L3TN={'when-the-mist-kissed-the-fells':'When the mist kissed the Fells','the-cape':'The Cape','arthurs-lament':'Arthur\'s lament','merrilys-smile':'Merrily\'s smile','goodbye-merrily':'Goodbye Merrily'}; for(const t of L3TR) L3TN[t[0]]=t[1];
 function l3SongName(k){ const el=l3UI().querySelector('#l3song'); el.innerHTML='<i>♪</i>'+(L3TN[k]||k); el.style.opacity=1; clearTimeout(L3.songT); L3.songT=setTimeout(()=>{ el.style.opacity=0; },5000); }
 const L3SP={mist:'when-the-mist-kissed-the-fells',camp:'the-cape',lament:'arthurs-lament',smile:'merrilys-smile',bye:'goodbye-merrily'};
-function l3Music(mode){ if(!L3.mus){ L3.mus=new Audio(); L3.mus.addEventListener('ended',()=>{ L3.musK=null; if(!L3.ended&&L3.on) setTimeout(()=>l3Music(),2500); }); L3.played=[]; } const a=L3.mus; if(L3.nomus){ a.pause(); return; }
+function l3Music(mode){ if(!L3.mus){ L3.mus=new Audio(); L3.mus.addEventListener('ended',()=>{ L3.musK=null; if(!L3.ended&&L3.on) setTimeout(()=>l3Music(),400); /* Beau 2026-12-04: no gaps in the music while it is switched on */ }); L3.played=[]; } const a=L3.mus; if(L3.nomus){ a.pause(); return; }
   if(mode===true) mode='lament'; let k=mode?L3SP[mode]:null;
   if(!k){ if(mode!=='next'&&L3.musK&&!a.paused&&!a.ended) return; // keep the current track
     if(L3.camp) k=L3SP.camp; else if(L3.wx==='hill'&&!L3.played.slice(-4).includes(L3SP.mist)) k=L3SP.mist;
