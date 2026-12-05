@@ -4168,7 +4168,28 @@ function serviceGL0(q,d,nightOn){ const s=q.s, hw=canalHalf(s), hb=groundLevelAt
     const F=frame3(s,l,hb,0,1); cyl(F,0.27,0,1.1,0.42,0,0.6,0.02,0.02,6,dark,5); cyl(F,0.42,0,0.6,0.3,-0.05,0.95,0.02,0.02,6,dark,5); cyl(F,0.3,-0.05,0.95,0.28,-0.12,0.98,0.025,0.02,23,HL('#9a9a9a'),5);
     if(!blocked){ box(s-2.6,s-0.9,hw+6.9,hw+8.0,hb,hb+0.25,14,trim); const F2=frame3(s-1.75,hw+7.45,hb,0,1); cyl(F2,-0.85,0,0.8,0.85,0,0.8,0.55,0.55,6,HL('#3a5a3a'),12); } post(s+0.9,l+0.12,1.9); sign(0.9,1.45,1.88,l+0.07,'board','DIESEL','Coal · gas'); }
   else if(q.k==='jobs'){ const l=lf; post(s-0.62,l,1.95); post(s+0.62,l,1.95); box(s-0.7,s+0.7,l-0.02,l+0.03,hb+0.95,hb+1.9,5,HL('#5c4028')); sign(1.24,1.52,1.84,l-0.03,'board','NOTICES','Work · parcels'); if(near){ const cs=['#f4f0e0','#e8d8a0','#d8e4f0','#f0d8d8']; for(let i=0;i<6;i++){ const x=s-0.5+(i%3)*0.42, z=hb+1.02+Math.floor(i/3)*0.24; quad(WP(x+0.3,l-0.028,z),WP(x,l-0.028,z),WP(x,l-0.028,z+0.2),WP(x+0.3,l-0.028,z+0.2),6,HL(cs[i%4]),1); } } } }
-function genObjects(){  const season=E.season, nightOn=E.e<0.1, sl=sunlight(), far=(GN1-1)*STEP+GN2*GSTEP2-10, lo=Math.min(gS0,gS0+VD*far), hi=Math.max(gS0,gS0+VD*far), dOf=s=>(s-gS0)*VD, L=dayLum();
+const HBROB={c:'#2f6d78',arm:'#c9c2b0',leg:'#8a8f90',skin:'#d8d2c0',hair:'#1b1c1f',robot:1,scarf:'#c9a24a',boot:'#33363a',vest:['#2f6d78','#255862','#3b808c'],h:0.8};
+function hbGL(lo,hi,dOf,nightOn){ /* Beau 2026-12-05: Honesty Box stalls on the bank midway between towns: a timber stall with a counter, shelves of goods, a brass honesty box and a sales robot; Figaro stands at the counter while he shops */ if(typeof hbList!=='function') return; for(const h of hbList()){ if(h.s<lo-10||h.s>hi+10) continue; const d=dOf(h.s); if(d<-30||d>320) continue;
+    const s=h.s, hw=canalHalf(s), hb=groundLevelAt(s)-0.3, l0=hw+4.6, l1=l0+2.0, w=1.7, near=d<140, wood=HL('#6f5236'), woodD=HL('#4a3622'), woodL=HL('#9a7a52'), roofC=HL('#5a3f2a');
+    for(const [x,l] of [[s-w,l0],[s+w,l0],[s-w,l1],[s+w,l1]]) box(x-0.06,x+0.06,l-0.06,l+0.06,hb-0.2,hb+(l===l0?2.3:2.02),5,woodD);
+    box(s-w,s+w,l1-0.04,l1+0.02,hb-0.1,hb+2.0,5,wood); box(s-w-0.02,s-w+0.03,l0,l1,hb-0.1,hb+2.0,5,wood); box(s+w-0.03,s+w+0.02,l0,l1,hb-0.1,hb+2.0,5,wood);
+    box(s-w,s+w,l0-0.1,l0+0.44,hb+0.86,hb+0.94,5,woodL); box(s-w,s+w,l0,l0+0.06,hb-0.1,hb+0.86,5,wood); box(s-w-0.1,s+w+0.1,l0-0.2,l1+0.1,hb-0.12,hb+0.03,5,woodD);
+    quad(WP(s-w-0.3,l0-0.6,hb+2.46),WP(s+w+0.3,l0-0.6,hb+2.46),WP(s+w+0.3,l1+0.3,hb+2.04),WP(s-w-0.3,l1+0.3,hb+2.04),5,roofC,0); box(s-w-0.3,s+w+0.3,l0-0.62,l0-0.56,hb+2.36,hb+2.47,5,woodD);
+    box(s-1.3,s+1.3,l0-0.6,l0-0.56,hb+1.98,hb+2.36,5,HL('#3a2c1e')); signQuad(WP(s+1.25,l0-0.61,hb+2.0),WP(s-1.25,l0-0.61,hb+2.0),WP(s-1.25,l0-0.61,hb+2.34),WP(s+1.25,l0-0.61,hb+2.34),signUV('svc|board|HONESTY BOX|Everything one credit','board','HONESTY BOX','Everything one credit'));
+    if(!near) continue;
+    for(const z of [1.12,1.56]) box(s-w+0.08,s+w-0.08,l1-0.38,l1-0.04,hb+z,hb+z+0.035,5,woodL);
+    const GC=['#b5442e','#d8b24a','#3f6d3a','#2f5d8a','#8a5a2e','#c9c2b0','#6a2f4a','#d07a2a'];
+    for(let q=0;q<9;q++){ const x=s-w+0.3+q*0.37, k=hash(q*3.7+Math.round(s)), z=q%2?1.595:1.155, hh=0.14+0.14*k; if(q%3===1){ const F=frame3(x,l1-0.2,hb+z,0,1); cyl(F,0,0,0,0,0,hh+0.06,0.045,0.045,6,HL(GC[(q*5+2)%8]),6); cyl(F,0,0,hh+0.06,0,0,hh+0.14,0.018,0.018,6,HL('#2a2a2a'),5); } else box(x-0.13,x+0.13,l1-0.32,l1-0.1,hb+z,hb+z+hh,q%3?5:6,HL(GC[(q*3+Math.round(s))%8])); }
+    box(s-1.35,s-0.75,l0-0.02,l0+0.36,hb+0.94,hb+1.1,5,woodD); for(let q=0;q<4;q++){ const F=frame3(s-1.25+q*0.14,l0+0.1+0.12*(q%2),hb+1.08,0,1); ball(F,0,0,0,0.055,0.055,0.05,11,HL(q%2?'#b5442e':'#9aa83a'),5); }
+    box(s+0.78,s+1.08,l0+0.04,l0+0.3,hb+0.94,hb+1.16,23,HL('#b8923a')); box(s+0.86,s+1.0,l0+0.15,l0+0.19,hb+1.16,hb+1.165,6,HL('#1a1a1a'));
+    { const F=frame3(s+1.4,l0+0.2,hb+0.94,0,1); cyl(F,0,0,0,0,0,0.2,0.07,0.07,6,HL('#33363a'),8); cyl(F,0,0,0.2,0,0,0.26,0.03,0.03,6,HL('#c9c2b0'),6); }
+    { const F=frame3(s-w-0.75,l0-0.2,hb,0,1); cyl(F,0,0,0,0,0,0.5,0.24,0.27,5,HL('#5a4028'),10); cyl(F,0,0,0.16,0,0,0.2,0.285,0.285,6,HL('#2a2a2a'),10); }
+    box(s+w+0.35,s+w+0.95,l0-0.3,l0+0.2,hb,hb+0.34,5,woodL); box(s+w+0.4,s+w+0.9,l0-0.25,l0+0.15,hb+0.34,hb+0.42,11,HL('#c98a2a'));
+    if(nightOn){ box(s-0.07,s+0.07,l0-0.3,l0-0.16,hb+2.05,hb+2.25,12,[3.2,2.5,1.4]); lamp(WP(s,l0-0.4,hb+2.0),2.2); }
+    personGL(frame3(s+0.2,l0+1.05,hb,window.__HBY!=null?window.__HBY:-Math.PI/2,1),0,0,0,HBROB,{still:1,face:1});
+    if(typeof HB!=='undefined'&&HB&&HB.h===h) personGL(frame3(s-0.25,l0-0.85,hb,window.__HBY2!=null?window.__HBY2:Math.PI/2,1),0,0,0,DRIVER,{still:1,face:1}); } }
+
+function genObjects(){  const season=E.season, nightOn=E.e<0.1, sl=sunlight(), far=(GN1-1)*STEP+GN2*GSTEP2-10, lo=Math.min(gS0,gS0+VD*far), hi=Math.max(gS0,gS0+VD*far), dOf=s=>(s-gS0)*VD, L=dayLum(); try{ hbGL(lo,hi,dOf,nightOn); }catch(e){ if(!window.__hbG){ window.__hbG=1; console.warn('honesty box gl',e); } }
   // locks
   for(let i=Math.max(0,bsearch(LOCKS,lo-60,'x0')); i<LOCKS.length; i++){ const k=LOCKS[i]; if(k.x0>hi+60) break; const d=dOf((k.x0+k.x1)/2); if(d<-40||d>far) continue; gateGL(i,true,d); gateGL(i,false,d);
     if(d<110&&k.x1-k.x0>10){ const lm_=(k.x0+k.x1)/2+2.2, irn=HL('#1b1c1e'); for(const sq of [-0.22,0.22]) box(lm_+sq-0.025,lm_+sq+0.025,2.13,2.2,k.lo-0.3,k.hi+0.75,6,irn); for(let hq=k.lo+0.1;hq<k.hi+0.6;hq+=0.3) box(lm_-0.22,lm_+0.22,2.15,2.19,hq,hq+0.035,6,irn); }
@@ -5299,7 +5320,7 @@ const REV_PAPER='The Northern Courier', REV_REP='Nell Hargreaves';
 function revSt(){ if(!S.rev) S.rev={l:[],seen:0,paper:0,n0:0,art:[],tl:[],fame:0,at:{},tab:'rev',msgSeen:0}; return S.rev; }
 function revAvg(){ const R=revSt(); if(!R.l.length) return 0; return R.l.reduce((a,r)=>a+r.s,0)/R.l.length; }
 function revTL(t){ const R=revSt(); R.tl.push({d:day(),t}); if(R.tl.length>60) R.tl.shift(); }
-function revAdd(p,job){ try{ const R=revSt(), r=rng(p.x*7+day()*313+R.l.length*17), key=REV_TXT[job]?job:'Delivery', grum=r()<0.14, stars=grum?3:(S.energy<22?4:r()<0.72?5:4), txt=grum?REV_GRUMBLE[Math.floor(r()*REV_GRUMBLE.length)]:REV_TXT[key][Math.floor(r()*REV_TXT[key].length)];
+function revAdd(p,job){ try{ hbSt().cr++; /* each finished job also earns a credit for the Honesty Boxes */ }catch(e){} try{ const R=revSt(), r=rng(p.x*7+day()*313+R.l.length*17), key=REV_TXT[job]?job:'Delivery', grum=r()<0.14, stars=grum?3:(S.energy<22?4:r()<0.72?5:4), txt=grum?REV_GRUMBLE[Math.floor(r()*REV_GRUMBLE.length)]:REV_TXT[key][Math.floor(r()*REV_TXT[key].length)];
   R.l.push({d:day(),n:REV_NAMES[Math.floor(r()*REV_NAMES.length)],p:p.short||p.name,j:job,s:stars,t:txt}); if(R.l.length>40) R.l.shift(); if(R.l.length===1) revTL('Your first review on Towpath Hands, from '+R.l[0].n+' in '+R.l[0].p+'.');
   log('A review has gone up on Towpath Hands: '+'★'.repeat(stars)+'☆'.repeat(5-stars)+' from '+R.l[R.l.length-1].n+'.','good'); revStory(); lastPanel=''; }catch(e){ console.warn('review',e); } }
 function revCount(){ const R=revSt(); return (R.tot=Math.max(R.tot||0,R.l.length)); }
@@ -5313,7 +5334,8 @@ function revFame(){ return S&&S.rev?S.rev.fame||0:0; }
 let REVT=0;
 function revTick(){ if(!S||!S.rev||S.rev.paper<3) return; const now=performance.now(); if(now-REVT<2500) return; REVT=now; const R=S.rev, p=typeof placeNear==='function'?placeNear(S.x):null; if(!p||R.at[p.id]) return; R.at[p.id]=day(); const q=['A reader saw Merrily tied up by the bridge.','Sighted at dusk, stove lit, a robot reading on the roof.','Two walkers report a wave from a man in a beret.','A boy on a bike rode alongside for a mile to see the robot.'][Object.keys(R.at).length%4]; R.sight=(R.sight||[]); R.sight.push({d:day(),p:p.short||p.name,t:q}); if(R.sight.length>30) R.sight.shift(); if(Object.keys(R.at).length>1) log('Someone on the towpath at '+(p.short||p.name)+' calls out: "It\'s him off the Courier!"','good'); }
 function revNew(){ const R=revSt(); return Math.max(0,(R.tot||R.l.length)-(R.seen||0))+(R.paper===1?1:0)+Math.max(0,R.art.length-(R.artSeen||0)); }
-function revBtn(){ if(!S) return ''; const R=revSt(); if(!R.l.length&&!R.paper) return btn('Reviews website: Towpath Hands','revopen'); const n=revNew(); return btn('Reviews website'+(n?' ('+n+' new)':''),'revopen',undefined,false,n?'primary':''); }
+function revBtn(){ return revBtn0()+hbBtn(); }
+function revBtn0(){ if(!S) return ''; const R=revSt(); if(!R.l.length&&!R.paper) return btn('Reviews website: Towpath Hands','revopen'); const n=revNew(); return btn('Reviews website'+(n?' ('+n+' new)':''),'revopen',undefined,false,n?'primary':''); }
 function revUI(){ if(document.getElementById('revO')) return; const st=document.createElement('style'); st.textContent=`#revO{position:fixed;inset:0;z-index:61;display:none;background:rgba(18,12,8,.66);font-family:Georgia,serif}
 #revO .win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,95vw);height:min(86vh,720px);background:#f7f3ea;border-radius:10px;box-shadow:0 18px 60px rgba(0,0,0,.65);display:flex;flex-direction:column;overflow:hidden;color:#2a2620}
 #revO .chrome{background:#d9d4c8;padding:7px 10px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #b9b3a4}
@@ -5355,6 +5377,74 @@ function revDraw(){ const R=revSt(), el=document.getElementById('revO'), E=pubEs
     b+=R.tl.length?`<div class="tl">${R.tl.slice().reverse().map(t=>`<div><small>${dn(t.d)}</small>${E(t.t)}</div>`).join('')}</div>`:`<div class="msg">Your story starts with the first job from a notice board.</div>`; }
   const nm=(R.paper===1?1:0), na=Math.max(0,R.art.length-(R.artSeen||0)), tab=(k,t,c)=>`<div data-rv="${k}" class="${R.tab===k?'on':''}">${t}${c?`<b>${c}</b>`:''}</div>`;
   el.innerHTML=`<div class="win"><div class="chrome"><i></i><i></i><i></i><div class="addr">towpath-hands · boaters for hire · Arthur Bennett &amp; Figaro</div><button data-rv="x">Close</button></div><div class="hd"><h1>Towpath Hands</h1><div class="tg">Honest work from people passing through. Find them on the notice board.</div><div class="tabs">${tab('rev','Reviews')}${tab('msg','Messages',nm)}${tab('paper','In the paper',na)}${tab('tl','Our story')}</div></div><div class="bd">${b}</div></div>`; }
+
+// ---------- Honesty Box stalls (Beau, 2026-12-05): a little store on the bank midway between each pair of towns, on both canal levels. Everything costs one credit. Figaro does the shopping and talks with the stall robot at every visit. ----------
+const HB_ITEMS=[
+ {k:'lunch',n:'Pack lunch',d:'One meal for the galley.',fx:()=>{ S.food+=1; }},
+ {k:'tools',n:'Tool roll',d:'Spanners, tape and a mallet. Hull +6%.',fx:()=>{ S.hull=clamp(S.hull+6,0,100); }},
+ {k:'blanket',n:'Blanket',d:'Wool, slightly sheepy. Cabin warmer, spirits up.',fx:()=>{ S.cabin+=2; S.happy=clamp(S.happy+4,0,100); }},
+ {k:'parts',n:'Engine parts',d:'A belt, a filter, two mystery washers. Hull +4%, prop cleared.',fx:()=>{ S.hull=clamp(S.hull+4,0,100); S.weed=false; }},
+ {k:'solar',n:'Solar panel',d:'A small one for the roof. Battery full now, a trickle every day after.',fx:()=>{ S.battery=100; hbSt().solar=Math.min(3,(hbSt().solar||0)+1); }},
+ {k:'diesel',n:'10 L diesel',d:'In a can with a good lid.',fx:()=>{ S.diesel=Math.min(120,S.diesel+10); }},
+ {k:'seeds',n:'Seeds',d:'Salad leaves for the roof planter. A small hopeful act.',fx:()=>{ S.happy=clamp(S.happy+3,0,100); }},
+ {k:'groc',n:'Groceries',d:'Three meals in a paper bag.',fx:()=>{ S.food+=3; }},
+ {k:'wine',n:'Mulled wine',d:'Warm, spiced, in a flask. Happiness +7.',fx:()=>{ S.happy=clamp(S.happy+7,0,100); S.cabin+=1; }},
+ {k:'coffee',n:'Coffee',d:'Strong enough to steer by. Energy +10.',fx:()=>{ S.energy=clamp(S.energy+10,0,100); }},
+ {k:'plough',n:'Ploughman\'s lunch',d:'Cheese, pickle, bread, an apple. Eaten on the bank. Energy +14.',fx:()=>{ S.energy=clamp(S.energy+14,0,100); S.happy=clamp(S.happy+3,0,100); }}];
+// R: the stall robot, F: Figaro, N: what is going on around them. The first is Beau's own exchange and opens the first visit.
+const HB_TALK=[
+ [['N','A kettle whistles on a moored boat somewhere up the cut.'],['R','Do you take credits?'],['F','Credit is king.'],['F','And Wi-Fi is God.'],['R','Absolutely. Yes, indeed. One hundred percent.'],['N','A moorhen, unconvinced, paddles on.']],
+ [['N','A heron watches the till from the far bank.'],['R','The ploughman\'s is fresh today. The plough is not included.'],['F','And the man?'],['R','Out of stock.'],['F','Ecco. Then one lunch, hold the ploughman.'],['R','Absolutely. Yes, indeed. One hundred percent.']],
+ [['R','Do you take credits?'],['F','You asked me this last time.'],['R','Honesty requires asking twice.'],['F','Then yes. Twice.'],['R','Absolutely. Yes, indeed. Two hundred percent.'],['N','Somewhere behind the hedge a lock paddle rattles down.']],
+ [['N','Rain ticks on the stall roof. A boat chugs by at walking pace.'],['R','Mulled wine is recommended in this weather.'],['F','I am a robot. I do not feel the cold.'],['R','Nor I. It is for the gentleman at the tiller.'],['F','He will say he does not want it. Wrap two.']],
+ [['R','You are Figaro. The moustache is in my records.'],['F','It is in everybody\'s records.'],['R','A small solar panel? One credit. The sun is extra.'],['F','Piano, piano. First the coffee. Arthur before nine is a closed lock.'],['N','A mallard files a noise complaint.']],
+ [['N','Ducks queue politely beside the counter.'],['R','They do not take credits.'],['F','They take bread. It is the older system.'],['R','Do you take credits?'],['F','Credit is king, signore. And Wi-Fi is God.'],['R','Absolutely. Yes, indeed. One hundred percent.']],
+ [['N','Woodsmoke drifts down the towpath from a boat with washing on the roof.'],['R','Everything is one credit. The box is honest. I am the lid.'],['F','Allora, an honest lid. In Napoli we would put it in a museum.'],['R','Do you take credits?'],['F','Everywhere I go.'],['R','Absolutely. Yes, indeed. One hundred percent.']]];
+const HB_AFTER=['One credit. The box is pleased.','Sold. Honesty remains intact.','One credit. Mind the gap between bank and boat.','A wise purchase. I say this to everyone and I mean it every time.','One credit. No receipt. We trust each other.'];
+const HB_FIG=['Grazie. Arthur will pretend he did not need it.','Bene. Into the basket.','Ecco. The boat is a little richer.','Perfetto. Do not tell him what it cost.','Splendid. I shall carry it like an opera programme.'];
+function hbSt(){ if(!S.hb) S.hb={cr:6,n:0,b:{},solar:0,ann:-1,lt:0}; return S.hb; }
+function hbList(){ if(hbList.c) return hbList.c; const o=[]; try{ if(typeof PLACES==='undefined'||!PLACES.length) return hbList.c=o; const P=PLACES.filter(p=>typeof p.x==='number').slice().sort((a,b)=>a.x-b.x);
+    for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1]; if(b.x-a.x<420) continue; let s=(a.x+b.x)/2, n=0; const bad=x=>lockDist(x)<46||Math.abs(bridgeDist(x))<20||aqF(x)>0||!!tunAt(x,45)||!!vilAt(x)||!!vilAt(x-12)||!!vilAt(x+12); while(bad(s)&&n++<40) s+=(n%2?1:-1)*n*7; if(bad(s)) continue; o.push({i:o.length,s,a:a.name,b:b.name}); } }catch(e){} return hbList.c=o; }
+function hbNear(r){ if(!S) return null; const x=S.x; let best=null; for(const h of hbList()){ const d=Math.abs(h.s-x); if(d<(r||55)&&(!best||d<Math.abs(best.s-x))) best=h; } return best; }
+function hbBtn(){ try{ if(!S||S.foot) return ''; const h=hbNear(55); if(!h) return ''; if(Math.abs(S.speed)>0.9) return '<div class="sub" style="margin-top:6px">Honesty Box stall on the towpath here. Slow right down and Figaro will do the shopping.</div>'; return btn('Honesty Box: send Figaro shopping ('+hbSt().cr+' credit'+(hbSt().cr===1?'':'s')+')','hbopen',undefined,false,'primary'); }catch(e){ return ''; } }
+let HB=null;
+function hbUI(){ if(document.getElementById('hbO')) return; const st=document.createElement('style'); st.textContent=`
+#hbO{position:fixed;right:14px;top:14px;bottom:14px;width:min(400px,92vw);z-index:60;display:none;background:#f4ead2;color:#3a2a18;border:2px solid #7a5a2e;border-radius:12px;box-shadow:0 14px 50px rgba(0,0,0,.55);font-family:Georgia,serif;overflow:auto;pointer-events:auto}
+#hbO h2{margin:0;padding:12px 16px 4px;font-size:22px;font-weight:normal;letter-spacing:.04em}
+#hbO .sub2{padding:0 16px 8px;font-size:12.5px;color:#7a6548;font-style:italic}
+#hbO .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;cursor:pointer;color:#7a5a2e}
+#hbO .talk{margin:4px 12px 8px;padding:10px 12px;background:#fffaf0;border:1px solid #d8c7a0;border-radius:8px;min-height:120px;font-size:14.5px;line-height:1.45}
+#hbO .talk div{margin:3px 0;opacity:0;transition:opacity .35s}
+#hbO .talk div.on{opacity:1}
+#hbO .talk .N{font-style:italic;color:#8a7a60;font-size:13px}
+#hbO .talk b{color:#7a3a1e;font-weight:normal;font-variant:small-caps;letter-spacing:.05em;margin-right:5px}
+#hbO .talk .R b{color:#2f5d6a}
+#hbO .cr{margin:0 16px 6px;font-size:14px}
+#hbO .it{display:flex;align-items:center;gap:10px;margin:0 12px 6px;padding:7px 10px;background:#fbf3e0;border:1px solid #dccba6;border-radius:8px}
+#hbO .it div{flex:1;font-size:14px} #hbO .it small{display:block;color:#7a6548;font-size:12px}
+#hbO .it button,#hbO .chg{background:#7a5a2e;color:#fff7e6;border:0;border-radius:7px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+#hbO .it button:disabled{background:#c9bca0;cursor:default}
+#hbO .chg{margin:2px 16px 14px;background:#2f5d6a}`; document.head.appendChild(st);
+  const el=document.createElement('div'); el.id='hbO'; document.body.appendChild(el);
+  el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.hb==='x') hbClose(); else if(b.dataset.hb==='chg') hbChange(); else if(b.dataset.hb) hbBuy(b.dataset.hb); }); }
+function hbOpen(){ const h=hbNear(60); if(!h||!S) return; hbUI(); const st=hbSt(); S.throttle=0; const k=st.n===0?0:(st.n*3+h.i)%HB_TALK.length; HB={h,lines:HB_TALK[k].slice(),shown:0,t0:performance.now()}; st.n++; document.getElementById('hbO').style.display='block'; hbDraw(); log('Figaro steps ashore to the Honesty Box between '+h.a+' and '+h.b+'.'); }
+function hbClose(){ const el=document.getElementById('hbO'); if(el) el.style.display='none'; if(HB){ HB=null; window.__PM=null; } lastPanel=''; }
+function hbKey(h,k){ return h.i+'_'+day()+'_'+k; }
+function hbDraw(){ if(!HB) return; const el=document.getElementById('hbO'), st=hbSt(), E=pubEsc, who={R:'Stall robot',F:'Figaro'};
+  let b='<button class="x" data-hb="x" title="Leave the stall">×</button><h2>The Honesty Box</h2><div class="sub2">Midway between '+E(HB.h.a)+' and '+E(HB.h.b)+'. Everything one credit.</div><div class="talk">';
+  HB.lines.forEach((l,i)=>{ b+='<div class="'+l[0]+(i<HB.shown?' on':'')+'">'+(l[0]==='N'?E(l[1]):'<b>'+who[l[0]]+'</b>'+E(l[1]))+'</div>'; }); b+='</div>';
+  b+='<div class="cr">Figaro\'s purse: <b>'+st.cr+'</b> credit'+(st.cr===1?'':'s')+'</div>';
+  for(const it of HB_ITEMS){ const got=!!st.b[hbKey(HB.h,it.k)]; b+='<div class="it"><div>'+E(it.n)+'<small>'+E(it.d)+'</small></div><button data-hb="'+it.k+'" '+(got||st.cr<1?'disabled':'')+'>'+(got?'Sold out today':'1 credit')+'</button></div>'; }
+  b+='<button class="chg" data-hb="chg" '+(S.money<8?'disabled':'')+'>Change £8 into one credit</button>';
+  const sc=el.scrollTop; el.innerHTML=b; el.scrollTop=sc; const t=el.querySelector('.talk'); if(t) t.scrollTop=t.scrollHeight; }
+function hbBuy(k){ if(!HB) return; const st=hbSt(), it=HB_ITEMS.find(q=>q.k===k); if(!it||st.cr<1||st.b[hbKey(HB.h,k)]) return; st.cr--; st.b[hbKey(HB.h,k)]=1; it.fx(); const r=(st.n*7+HB.lines.length)%HB_AFTER.length; HB.lines.push(['R',HB_AFTER[r]],['F',HB_FIG[(r+st.cr)%HB_FIG.length]]); HB.shown=Math.max(HB.shown,HB.lines.length-2); HB.t0=performance.now()-HB.shown*1100; log('Honesty Box: '+it.n+' for one credit.','good'); for(const q in st.b){ if(+q.split('_')[1]<day()-2) delete st.b[q]; } hbDraw(); lastPanel=''; }
+function hbChange(){ if(!HB||S.money<8) return; S.money-=8; hbSt().cr++; HB.lines.push(['R','Eight pounds in, one credit out. The box never lies.']); HB.shown=Math.max(HB.shown,HB.lines.length-1); HB.t0=performance.now()-HB.shown*1100; hbDraw(); lastPanel=''; }
+function hbTick(){ if(!S) return; const st=hbSt();
+  if(st.solar&&S.T-(st.lt||0)>=30){ st.lt=S.T; const hr=(S.T/60)%24; if(hr>8&&hr<17) S.battery=Math.min(100,S.battery+st.solar); }
+  if(!HB){ const h=hbNear(170); if(h&&st.ann!==h.i+'_'+day()&&!S.foot){ st.ann=h.i+'_'+day(); log('An Honesty Box stall stands on the towpath ahead, midway between '+h.a+' and '+h.b+'. Slow down beside it and Figaro will do the shopping.'); toast('Honesty Box ahead: slow down beside it to shop'); } return; }
+  if(Math.abs(HB.h.s-S.x)>75||S.foot){ hbClose(); return; }
+  const n=Math.min(HB.lines.length,1+Math.floor((performance.now()-HB.t0)/1100)); if(n!==HB.shown){ HB.shown=n; hbDraw(); }
+  const ds=HB.h.s-S.x, hw=canalHalf(HB.h.s); window.__PM=[ds-3.4,hw+1.3,1.55,ds+0.3,hw+5.2,1.05,36]; }
 
 // ---------- map ----------
 const mc=document.getElementById('mapc').getContext('2d'); document.getElementById('mapc').addEventListener('click',()=>bmOpen());
@@ -5401,7 +5491,7 @@ function updateHUD(force){ try{ if(S) questDraw(); }catch(e){}
   document.getElementById('status').innerHTML=statusText();
   // panel
   const ph=panelHTML(); if(ph!==lastPanel){ document.getElementById('panelBox').innerHTML=ph; lastPanel=ph; }
-  drawMap(); try{ revTick(); }catch(e){} try{ tmapTick(); }catch(e){ if(!window.__tmE){ window.__tmE=1; console.warn('town map',e); } } }
+  drawMap(); try{ revTick(); }catch(e){} try{ hbTick(); }catch(e){ if(!window.__hbE){ window.__hbE=1; console.warn('honesty box',e); } } try{ tmapTick(); }catch(e){ if(!window.__tmE){ window.__tmE=1; console.warn('town map',e); } } }
 function nextFeature(){ let best=null; const dir=S.dir;
   const cands=[...LOCKS.map(k=>({x:k.x0+CHAMBER/2,n:k.name})),...PLACES.map(p=>({x:p.x,n:p.short||p.name})),...TUNNELS.map(t=>({x:dir>0?t.x0:t.x1,n:t.name}))];
   for(const c of cands){ const d=(c.x-S.x)*dir; if(d>40&&(!best||d<best.d)) best={d,n:c.n}; } return best; }
@@ -5606,7 +5696,7 @@ document.getElementById('panel').addEventListener('click',e=>{ const b=e.target.
     else if(arg==='write'){ rd(45); S.happy=clamp(S.happy+6,0,100); const line=pick(['Wrote on the roof at '+where+'. Still water, and the boat hardly moving on her ropes.','Journal on the roof at '+where+'. Tried to describe the light on the stone and gave up happily.','Wrote for a while at '+where+', cushion at my back, tea going cold.']); diary(line); log('You write in your journal: "'+line+'"','good'); }
     else if(arg==='tea'){ if(S.water<1) say('The water tank is nearly empty.'); else { rd(20); S.water-=0.3; S.happy=clamp(S.happy+4,0,100); log(pick(['You carry a mug of tea up the ladder and drink it watching the water.','Tea on the roof. The mug steams in the cool air.','A fresh brew on the roof, feet up on the cushion.'])); } } lastPanel='';
   } else if(a==='nbcall'){ nbOpen(arg);
-  } else if(a==='proof'){ S.peri.roofSet=S.peri.roofSet?0:1; if(S.peri.roofSet&&!S.peri.ladder) S.peri.ladder=1; log(S.peri.roofSet?'You lay the Thai cushion on the roof platform and set up the little breakfast table.':'Cushion and table packed away below.'); } else if(a==='bikestep'){ bikeStep(arg==='back'); lastPanel=''; } else if(a==='bikemount'){ bikeMount(); lastPanel=''; } else if(a==='bikelock'){ bikeLock(); lastPanel=''; } else if(a==='bikeview'||a==='footview'){ footViewNext(); } else if(a==='bikemode'){ bikeSt().mode=+arg; lastPanel=''; } else if(a==='samap'){ saUI(); saOpen(); } else if(a==='life'){ lifeOpen(); } else if(a==='figtalk'){ figTalk(); } else if(a==='phone'){ phoneOpen(); } else if(a==='revopen'){ revOpen(); } else if(a==='sastop'){ if(S.sa) S.sa.walk=null; }
+  } else if(a==='proof'){ S.peri.roofSet=S.peri.roofSet?0:1; if(S.peri.roofSet&&!S.peri.ladder) S.peri.ladder=1; log(S.peri.roofSet?'You lay the Thai cushion on the roof platform and set up the little breakfast table.':'Cushion and table packed away below.'); } else if(a==='bikestep'){ bikeStep(arg==='back'); lastPanel=''; } else if(a==='bikemount'){ bikeMount(); lastPanel=''; } else if(a==='bikelock'){ bikeLock(); lastPanel=''; } else if(a==='bikeview'||a==='footview'){ footViewNext(); } else if(a==='bikemode'){ bikeSt().mode=+arg; lastPanel=''; } else if(a==='samap'){ saUI(); saOpen(); } else if(a==='life'){ lifeOpen(); } else if(a==='figtalk'){ figTalk(); } else if(a==='phone'){ phoneOpen(); } else if(a==='revopen'){ revOpen(); } else if(a==='hbopen'){ hbOpen(); } else if(a==='sastop'){ if(S.sa) S.sa.walk=null; }
   else if(a==='pbfree'){ const b=bikeSt(); b.st=4; S.peri.garage=1; S.peri.ramp=1; log('You open the wheel clamp and undo the strap. The bike is free.'); }
   else if(a==='pbride'){ const b=bikeSt(); if(!S.moored) say('Moor up first (M).'); else if(b.lock&&b.w) say('Unlock the bike first (L).'); else { if(!b.w){ b.st=4; b.w=1; b.s=S.x+S.dir*3.2; b.l=towBand(b.s)[0]+0.9; b.a=S.dir>0?0:Math.PI; b.lock=0; b.trip=0; b.climb=0; S.peri.bikeOut=1; log('You wheel the bike down the ramp onto the towpath.'); } if(!S.foot) goAshore('a'); if(S.foot&&S.foot.who!=='f'){ S.foot.s=b.s; S.foot.l=b.l; S.foot.a=b.a; bikeMount(); } } }
   else if(a==='pgar'){ S.peri.garage=S.peri.garage?0:1; { const b=bikeSt(); b.st=S.peri.garage?Math.max(b.st,3):0; S.peri.ramp=S.peri.garage; } log(S.peri.garage?'You unlock the bow garage, lift the lid and lay the ramp across to the bank.':'Ramp in, doors shut, lid down and locked. Nobody would know there is a bike in there.'); } else if(a==='plad'){ S.peri.ladder=S.peri.ladder?0:1; } else if(a==='fitout') openFitout(); else if(a==='below') goBelow(); else if(a==='auto') toggleAuto(); else if(a==='view') cycleCam(); else if(a==='light') toggleLight(); else if(a==='ashore') goAshore(arg); else if(a==='figpie'){ const pp=S.foot?placeNear(S.foot.s,230):null; if(pp) figPie(pp); } else if(a==='snd') sndToggle(); else if(a==='gmus'){ gmToggle(); lastPanel=''; } else if(a==='duo'){ duoCycle(); lastPanel=''; } else if(a==='ffwd'){ cycleFF(); } else act(a, arg!==undefined&&!isNaN(+arg)?+arg:arg); updateHUD(true); });
