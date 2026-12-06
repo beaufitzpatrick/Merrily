@@ -5533,7 +5533,7 @@ function hbDraw(){ if(!HB) return; const el=document.getElementById('hbO'), st=h
   const sc=el.scrollTop; el.innerHTML=b; el.scrollTop=sc; const t=el.querySelector('.talk'); if(t) t.scrollTop=t.scrollHeight; }
 function hbBuy(k){ if(!HB) return; const st=hbSt(), it=HB_ITEMS.find(q=>q.k===k); if(!it||S.money<1||st.b[hbKey(HB.h,k)]) return; S.money--; st.b[hbKey(HB.h,k)]=1; it.fx(); const r=(st.n*7+HB.lines.length)%HB_AFTER.length; HB.lines.push(['R',HB_AFTER[r]],['F',HB_FIG[(r+st.cr)%HB_FIG.length]]);  log('Honesty Box: '+it.n+' for one credit.','good'); for(const q in st.b){ if(+q.split('_')[1]<day()-2) delete st.b[q]; } hbDraw(); lastPanel=''; }
 function hbChange(){ if(!HB||S.money<8) return; S.money-=8; hbSt().cr++; HB.lines.push(['R','Eight pounds in, one credit out. The box never lies.']); HB.shown=Math.max(HB.shown,HB.lines.length-1); HB.t0=performance.now()-HB.shown*1100; hbDraw(); lastPanel=''; }
-function hbTick(){ if(!S) return; const st=hbSt();
+function hbTick(){ if(!S) return; const st=hbSt(); try{ elTick(); }catch(e){ if(!window.__elE){ window.__elE=1; console.warn('eleanor',e); } }
   /* Beau 2026-12-06 2:38 PM: "take pounds away as a currency in this game and replace it with credits"; 2:41 PM: every day 100 new credits come into the bank account */
   { const d=day(); if(S.credDay==null) S.credDay=d; else if(d>S.credDay){ const n=d-S.credDay; S.credDay=d; S.money+=100*n; try{ log(100*n+' credits came into the account this morning.'); }catch(e){} } }
   if(st.solar&&S.T-(st.lt||0)>=30){ st.lt=S.T; const hr=(S.T/60)%24; if(hr>8&&hr<17) S.battery=Math.min(100,S.battery+st.solar); }
@@ -5542,6 +5542,84 @@ function hbTick(){ if(!S) return; const st=hbSt();
   /* Beau 2026-12-06 2:37 PM: "With the honesty box dialogue, can you have the text be narrated?" Each line is spoken (ElevenLabs: Figaro and the narrator as on Level 3, the stall robot "Retro Robot") and the next line waits for it */
   const now=performance.now(); if(HB.next==null) HB.next=now; if(HB.shown<HB.lines.length&&now>=HB.next){ const ln=HB.lines[HB.shown]; HB.shown++; hbDraw(); const k=hbHk(ln[0]+'|'+ln[1]), du=HBVOX[k]; HB.next=now+(du?du*1000+450:1100); if(du&&!hbMuted()){ try{ if(!HB.au) HB.au=new Audio(); HB.au.src='audio/hb/'+k+'.mp3'; HB.au.volume=0.95; HB.au.play().catch(()=>{}); }catch(e){} } }
   const ds=HB.h.s-S.x, hw=canalHalf(HB.h.s); window.__PM=[ds-3.4,hw+1.3,1.55,ds+0.3,hw+5.2,1.05,36]; }
+
+
+// ---- Beau 2026-12-06: Eleanor's letters and the pie at Burscough. Figaro insists on a pie, then breaks the news that there are decisions to sign. All wording in this block is Claude's, to be reviewed by Beau. ----
+const EL_SCENE=[['N','The pie arrives under a lid of pastry the size of a hat. Figaro waits until Arthur has a forkful in his mouth.'],
+ ['F','Now that you cannot answer back. Three letters have come from Eleanor Marsh. I collected them from the post office this morning.'],
+ ['A','You have been sitting on my post.'],
+ ['F','I have been sitting on your post until there was a pie. You take news better with gravy.'],
+ ['A','What does she want?'],
+ ['F','Decisions, Arthur. Signatures. She has drawn up the paperwork: who is to have what, and what is to be done about the house in Keswick. She says it cannot wait until you feel like it.'],
+ ['A','And the children?'],
+ ['F','She has written about them as well. Eat. I shall read.']];
+const EL_L1='Dear Arthur,\n\nYou asked me not to trouble you with the children unless it mattered. I think it matters that you know they are getting on with their lives.\n\nRichard has let two of his three units go and kept the one that pays. He told my clerk it was the first proper night\'s sleep he has had in a year. He would not want you to know that, so you do not.\n\nMargaret has gone back to her choir. She sings alto on Thursdays and has stopped telephoning my office on Fridays. I draw my own conclusions.\n\nDavid has asked, through me, whether you still have his mother\'s recipe book. I think that is as near to an olive branch as David comes.\n\nHelen drives past the house every Sunday and waters the tubs by the front door. She has not asked me for a key. She would like one.\n\nNone of them has asked me how you are. All four of them have asked me where you are, which I have come to think is the same question.\n\nYours sincerely,\nEleanor Marsh\nMarsh & Pryce, Skipton';
+const EL_L2='Dear Arthur,\n\nEnclosed is a letter of wishes for your signature. It sits beside your will and tells me, plainly, who is to have what. It is far kinder to decide this over a pie than to leave four grieving people to decide it over a coffin.\n\nI have listed the things the children are most likely to quarrel about. Put a name against each, or tell me to divide it equally. You may change your mind later, at my usual rate.\n\nOne note. Figaro cannot inherit anything, being, in law, a household appliance. He has asked me to record his objection, and I have. If you wish him to stay with the boat, I can hold the boat in trust for that purpose.\n\nYours sincerely,\nEleanor Marsh';
+const EL_L3='Dear Arthur,\n\nThe house. It has stood empty since you left and an empty house costs money every month: insurance, council tax, a gutter that came down in October.\n\nYou have four choices and I will act on whichever you sign.\n\nYou can put it up for auction. It is quick and it is final, and the hammer price is the price. You can give Helen first refusal at a fair valuation, which she has wanted from the start. You can let it, and have the rent. Or you can leave it be, and I will ask you again.\n\nThere is no wrong answer here. There is only an unsigned one.\n\nYours sincerely,\nEleanor Marsh';
+const EL_LOTS=[['ring','Merrily\'s rings and her jewellery box'],['book','Merrily\'s recipe book and the kitchen things'],['tool','Your workshop and tools'],['save','The savings and investments'],['boat','Merrily, the boat, after your time']];
+const EL_HOUSE=[['auc','Put the house up for auction'],['hel','Give Helen first refusal at a fair valuation'],['let','Let it, and have the rent'],['wait','Leave it be for now']];
+function elSt(){ if(!S.el) S.el={st:0,nag:-1,step:0,lots:{ring:'eq',book:'D',tool:'eq',save:'eq',boat:'fig'},house:'',fol:[]}; return S.el; }
+function elDay(){ return Math.floor(S.T/1440); }
+function elBurs(){ const p=placeNear(S.x,520); return p&&(p.id==='bur'||p.id==='bsj')?p:null; }
+function elModalOpen(){ const m=document.getElementById('modal'); return !!(m&&m.classList.contains('open')); }
+function elPub(){ const p=elBurs(); try{ return p?pubName(p):'the pub'; }catch(e){ return 'the pub'; } }
+function elWho(k){ return k==='F'?'Figaro':k==='A'?'Arthur':''; }
+function elOffer(){ const E=elSt(); E.st=1; E.nag=elDay();
+  openModal(`<h2 style="margin:0 0 6px">Figaro insists on a pie</h2><div class="sub" style="margin-bottom:12px">Burscough</div>
+  <div class="ev"><b>Figaro</b><div>Arthur. Burscough. I must insist on a pie.</div></div>
+  <div class="ev"><b>Arthur</b><div>We ate at breakfast.</div></div>
+  <div class="ev"><b>Figaro</b><div>That was toast. This is a matter for pastry. ${elPub()} does a steak and ale with a proper lid, and I have my reasons. I will not be moved on this. I weigh a great deal.</div></div>
+  <div class="opts" style="margin-top:12px"><button class="pri primary" onclick="elAct('pie')">All right. A pie at Burscough (£6)</button><button onclick="elAct('later')">Not now, Figaro</button></div>`,'el'); }
+function elLines(){ const E=elSt(); let h=`<h2 style="margin:0 0 6px">A pie at Burscough</h2><div class="sub" style="margin-bottom:12px">${elPub()}</div>`;
+  for(let i=0;i<=Math.min(E.step,EL_SCENE.length-1);i++){ const l=EL_SCENE[i]; h+=l[0]==='N'?`<div class="ev" style="font-style:italic">${l[1]}</div>`:`<div class="ev"><b>${elWho(l[0])}</b><div>${l[1]}</div></div>`; }
+  h+=`<div class="opts" style="margin-top:12px"><button class="pri primary" onclick="elAct('next')">${E.step>=EL_SCENE.length-1?'Hear the first letter':'Go on'}</button></div>`; openModal(h,'el'); const c=document.getElementById('modalCard'); if(c) c.scrollTop=c.scrollHeight; }
+function elLetter(n){ const body=[EL_L1,EL_L2,EL_L3][n], subj=['News of the children','A letter of wishes: who is to have what','The house in Keswick'][n]; const E=elSt();
+  let h=`<h2 style="margin:0 0 6px">${subj}</h2><div class="sub" style="margin-bottom:10px">From Eleanor Marsh, Marsh & Pryce, Skipton. Figaro reads it aloud.</div><div class="ev" style="border-left-color:#0b5a60;white-space:pre-line">${body}</div>`;
+  if(n===1){ h+='<h4>Who is to have what</h4>'; for(const [k,nm] of EL_LOTS){ const o=[['eq','Divide equally'],['R','Richard'],['M','Margaret'],['D','David'],['H','Helen']].concat(k==='boat'?[['fig','In trust, so Figaro stays aboard']]:[]);
+      h+=`<div style="margin:6px 0"><div class="sub">${nm}</div><div class="opts" style="flex-direction:row;flex-wrap:wrap">`+o.map(([v,t])=>`<button style="${E.lots[k]===v?'background:#c98a2b;color:#14110c;font-weight:700':''}" onclick="elAct('lot','${k}','${v}')">${t}</button>`).join('')+'</div></div>'; }
+    h+=`<div class="opts" style="margin-top:12px"><button class="pri primary" onclick="elAct('letter',2)">Sign the letter of wishes</button></div>`; }
+  else if(n===2){ h+='<h4>What is to be done with the house</h4><div class="opts">'+EL_HOUSE.map(([v,t])=>`<button style="${E.house===v?'background:#c98a2b;color:#14110c;font-weight:700':''}" onclick="elAct('house','${v}')">${t}</button>`).join('')+'</div>';
+    h+=`<div class="opts" style="margin-top:12px"><button class="pri primary" ${E.house?'':'disabled'} onclick="elAct('sign')">Sign, and hand them to Figaro for the post</button></div>`; }
+  else h+=`<div class="opts" style="margin-top:12px"><button class="pri primary" onclick="elAct('letter',1)">The paperwork</button></div>`;
+  E.view=n; openModal(h,'el'); }
+function elNm(v){ return v==='eq'?'divided equally between the four':v==='fig'?'held in trust, so that Figaro stays aboard':'to '+KIDS[v]; }
+function elSign(){ const E=elSt(), W=warSt().war, d=elDay(); E.st=2; E.signed=d;
+  for(const [k] of EL_LOTS){ const v=E.lots[k]; if(KIDS[v]) W.warm[v]=(W.warm[v]||0)+1; else if(v==='eq') W.peace=Math.min(100,(W.peace||0)+2); }
+  wMail('E','News of the children',EL_L1,{read:true}); wMail('E','A letter of wishes: who is to have what',EL_L2,{read:true}); wMail('E','The house in Keswick',EL_L3,{read:true});
+  wMail('A','Signed at Burscough','Eleanor. Signed over a pie, at Figaro\'s insistence.\n\n'+EL_LOTS.map(([k,nm])=>nm+': '+elNm(E.lots[k])+'.').join('\n')+'\n\nThe house: '+({auc:'put it up for auction.',hel:'give Helen first refusal at a fair valuation.',let:'let it, and send me the rent.',wait:'leave it be for now. Ask me again.'})[E.house]+'\n\nArthur',{read:true});
+  E.fol=[{d:d+3,k:'ack'},{d:d+9,k:'kids2'},{d:d+17,k:'kids3'}]; if(E.house==='auc') E.fol.push({d:d+6,k:'auc'}); if(E.house==='hel') E.fol.push({d:d+6,k:'hel'}); if(E.house==='let'){ E.fol.push({d:d+6,k:'let'}); E.rent=d+30; } if(E.house==='wait') E.fol.push({d:d+24,k:'again'});
+  openModal(`<h2 style="margin:0 0 6px">Signed</h2><div class="ev" style="font-style:italic">Arthur signs each page where Eleanor has pencilled a cross. Figaro blots them with a beer mat.</div>
+  <div class="ev"><b>Figaro</b><div>Signed, dated, and only one gravy stain. I shall post them before you change your mind.</div></div>
+  <div class="ev"><b>Arthur</b><div>Figaro.</div></div><div class="ev"><b>Figaro</b><div>Yes?</div></div><div class="ev"><b>Arthur</b><div>Good pie.</div></div>
+  <div class="sub" style="margin-top:8px">Eleanor's letters are kept under Life, Family, Letters. She will write again.</div>
+  <div class="opts" style="margin-top:12px"><button class="pri primary" onclick="elAct('close')">Back to the boat</button></div>`,'el');
+  log('Arthur signs Eleanor\'s paperwork over a pie at Burscough. Figaro takes it to the post.','good'); }
+function elAct(a,b,c){ const E=elSt();
+  if(a==='later'){ closeModal(); log('Figaro lets the pie go, for now. He will raise it again in the morning.'); }
+  else if(a==='pie'){ if(S.money<6){ closeModal(); return say('You can\'t afford the pie. Figaro will raise it again.'); } if(!E.paid){ E.paid=1; S.money-=6; S.food+=1; S.happy=clamp(S.happy+3,0,100); } E.step=0; elLines(); }
+  else if(a==='next'){ if(E.step>=EL_SCENE.length-1) elLetter(0); else { E.step++; elLines(); } }
+  else if(a==='letter') elLetter(b);
+  else if(a==='lot'){ E.lots[b]=c; elLetter(1); }
+  else if(a==='house'){ E.house=b; elLetter(2); }
+  else if(a==='sign'){ if(E.house) elSign(); }
+  else if(a==='close') closeModal(); }
+window.elAct=elAct;
+function elFollow(k){ const E=elSt(), L=warSt(), W=L.war, P=L.port&&L.port.a, hs=P&&P.find(x=>x.id==='house'), ci=P&&P.find(x=>x.id==='cisa'); let subj='',body='';
+  const got=c=>EL_LOTS.filter(([q])=>E.lots[q]===c).length;
+  if(k==='ack'){ subj='Your instructions, received'; body='Dear Arthur,\n\nYour papers arrived, signed and smelling faintly of gravy. Everything is in order and filed with your will.\n\nI have told the children only that you have made your wishes known, not what they are. Richard asked whether he could see the list. I said no. Margaret asked whether you had eaten properly. I said that, on the evidence, yes.'+(E.lots.boat==='fig'?'\n\nThe trust for the boat is drawn up. Please tell Figaro that he remains an appliance, but a provided-for one.':'')+(E.lots.book==='D'?'\n\nI have let David know the recipe book will come to him. He did not reply for a day, and then wrote two words: thank her. I have assumed he meant you.':'')+'\n\nYours sincerely,\nEleanor Marsh'; W.peace=Math.min(100,(W.peace||0)+3); }
+  else if(k==='auc'){ const v=hs?hs.v:465000, hp=Math.round(v*(0.94+0.16*Math.random())/500)*500, net=Math.round(hp*0.975); if(hs) hs.v=0; if(ci) ci.v+=net; E.sold=hp; W.warm.H=(W.warm.H||0)-1;
+    subj='The auction'; body='Dear Arthur,\n\nThe house went under the hammer on Thursday. There were three bidders in the room and one on the telephone, and it sold for '+fmtMoney(hp)+'. After the auctioneer and my own costs, '+fmtMoney(net)+' has gone into your cash savings.\n\nA young family from Cockermouth bought it. They asked whether the apple tree fruits. I said I would ask you.\n\nHelen was in the room. She did not bid. She stayed until the end and then went and stood in the garden for a while, and I let her.\n\nYours sincerely,\nEleanor Marsh'; }
+  else if(k==='hel'){ const v=hs?hs.v:465000, net=Math.round(v*0.99); if(hs) hs.v=0; if(ci) ci.v+=net; E.sold=v; W.warm.H=(W.warm.H||0)+3; W.warm.R=(W.warm.R||0)-1; W.peace=Math.min(100,(W.peace||0)+4);
+    subj='Helen and the house'; body='Dear Arthur,\n\nHelen has taken the house at the independent valuation of '+fmtMoney(v)+'. After costs, '+fmtMoney(net)+' has gone into your cash savings.\n\nShe cried in my office, and then apologised to my clerk for crying, and then asked whether you would mind if she kept the kitchen as it is. I said I thought you would not mind.\n\nRichard considers the valuation low and has said so in writing, twice. I have filed both letters where they belong.\n\nYours sincerely,\nEleanor Marsh'; }
+  else if(k==='let'){ subj='Tenants for the house'; body='Dear Arthur,\n\nThe house is let from the first of the month to a schoolteacher and her husband, on a twelve month tenancy. After the agent, about £900 a month will reach your account.\n\nHelen has asked for the tenants\' names. I have not given them. She has, I gather, already introduced herself over the front wall.\n\nYours sincerely,\nEleanor Marsh'; }
+  else if(k==='again'){ subj='The house, again'; body='Dear Arthur,\n\nI said I would ask again, and I am asking. The house is still empty and the gutter is still down. When you are next near a pie, think about it. Tell me under Write to Eleanor and I will send the papers.\n\nYours sincerely,\nEleanor Marsh'; }
+  else if(k==='kids2'){ subj='The children, since your letter'; body='Dear Arthur,\n\nA short report, since you did not forbid one.\n\nRichard has taken on an apprentice, a lad of seventeen who, he says, argues with him about everything. I did not point out the resemblance.\n\nMargaret sang a solo at the autumn concert. She sent me the programme with nothing written on it, which I take to be meant for you. I enclose it.\n\nDavid has '+(W.pi?'kept his investigator on, though the man now mostly reports that you look well. David reads every report twice.':'stopped asking me questions with numbers in them. He asked instead which locks are the hard ones.')+'\n\nHelen has bought a map of the canal and pinned it up in her hall. She moves a drawing pin whenever she hears where you are. She is usually a week behind.\n\nYours sincerely,\nEleanor Marsh'; }
+  else if(k==='kids3'){ const fav=['R','M','D','H'].sort((a,b)=>got(b)-got(a))[0]; subj='A request from all four'; body='Dear Arthur,\n\nSomething unusual. I have had one letter signed by all four of your children, which in my experience of your family is a first.\n\nThey ask whether, when you reach the end of the canal, one of them might be there to take a rope. They do not say which one. I suspect they have not agreed. '+(got(fav)>1?KIDS[fav]+' wrote the letter out, in any case. I know the handwriting.':'Helen wrote the letter out. Margaret corrected the spelling.')+'\n\nYou need not answer. I am only passing it on, as I am paid to.\n\nYours sincerely,\nEleanor Marsh'; W.peace=Math.min(100,(W.peace||0)+3); }
+  if(!subj) return; wMail('E',subj,body); log('A letter from Eleanor Marsh: '+subj+'. Read it under Life, Family, Letters.','good'); try{ toast('A letter from Eleanor: '+subj); }catch(e){} }
+function elTick(){ if(!S||S.T==null) return; const E=elSt(), d=elDay();
+  if(E.st<2){ if(!S.foot&&!elModalOpen()&&elBurs()&&S.T>3&&E.nag!==d&&!(typeof PUB!=='undefined'&&PUB)&&!(typeof HB!=='undefined'&&HB)) elOffer(); return; }
+  for(const f of E.fol) if(!f.done&&d>=f.d){ f.done=1; elFollow(f.k); break; }
+  if(E.rent&&d>=E.rent){ E.rent=d+30; S.money+=900; log('The rent from the house in Keswick has come in: £900.','good'); } }
 
 // ---- Beau 2026-12-06 2:38 PM: credits replace pounds everywhere. Sums are kept as they were (one pound became one credit); every "£12" the game writes is shown as "12 credits" ----
 (function(){ const RX=/£\s?(-?\d[\d,]*(?:\.\d+)?)(\s?(?:million|bn|k)\b)?/g, fix=t=>t.replace(RX,(m,n,u)=>n+(u||'')+(n==='1'&&!u?' credit':' credits')).replace(/£/g,'');
