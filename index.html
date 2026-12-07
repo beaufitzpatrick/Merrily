@@ -4364,6 +4364,7 @@ function genVeg(){   rideLoop(); const season=E.season, snow=E.snow>0, iced=E.ic
       for(const m of [-1,1]){ const zones= vil? [] : m<0? [[hw+0.55,hw+5.4,0.5],[hw+7,hw+17,0.75]] : hard? [[hw+3.1,hw+5.4,0.5]] : [[hw+0.5,hw+0.95,0.45],[hw+3.0,hw+5.4,0.5],[hw+7,hw+17,0.75]];
         for(let zi=0;zi<zones.length;zi++){ const [la,lb,sp0]=zones[zi]; const stepL=dg>45?sp0*1.6:sp0, fc= zi===zones.length-1&&zones.length>1&&!(m>0&&hard)? HL(fieldCol(Math.floor(sm/96)*2+(m>0?1:0),season,false,upl)) : vergeT;
           for(let l=la;l<lb;l+=stepL){ for(let k=0;k<(dg>45?2:3);k++){ const hh=h2(j*7+k,Math.round(l*10)*m+500), ss=sm+VD*(k/(dg>45?2:3)*2-1+hh*0.6), ll=m*(l+(h2(j*5+k,Math.round(l*10)+3)-0.5)*stepL), fi=clamp(gidx(ss),0,GN-1.001), a=gs[Math.floor(fi)], b=gs[Math.floor(fi)+1], t=fi-Math.floor(fi), c=a.c+(b.c-a.c)*t, sn=a.sn+(b.sn-a.sn)*t, x=a.px+(b.px-a.px)*t+ll*c, z=a.pz+(b.pz-a.pz)*t-ll*sn, y=hb-0.03;
+              if(typeof tmCell==='function'&&tmCell(ss,ll)) continue; /* 2026-12-07: no verge grass grows up through the paving of a model town */
               const fl= fcell>=0&&zi<zones.length-1&&h2(j*11+k,Math.round(l*7)+9)<0.13; const tall=!fl&&hh<0.14;
               if(fl) addGrass(x,y,z,hh*3.14,0.7,(0.42+hh*0.3)*fade,fcell,2,[1,1,1]);
               else addGrass(x,y,z,hh*3.14,0.75+hh*0.4,(tall?0.75:0.34+hh*0.3)*fade*(season===3?0.7:1),tall?6:5,0,mc3(fc,0.8+0.5*h2(j*3+k,Math.round(l*5)))); } } }
