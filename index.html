@@ -7117,6 +7117,99 @@ function deskUI(){ if(document.getElementById('desk')) return; const st=document
 #deskTop{position:absolute;left:14px;top:12px;color:#f3e6c6;font-size:15px;text-shadow:0 1px 6px #000;z-index:2}`; document.head.appendChild(st);
   const el=document.createElement('div'); el.id='desk'; el.innerHTML=`<div id="deskW"><div id="deskMon"></div><div id="deskBook"><div id="deskL"></div><div id="deskR"></div></div><div id="deskFold">MERRILY</div>${DESKH.map(h=>`<div class="hs" data-d="${h[6]}" style="left:${h[1]}%;top:${h[2]}%;width:${h[3]}%;height:${h[4]}%"><span>${h[5]}</span></div>`).join('')}</div><div id="deskTop"></div><div id="deskBar"><button data-d="fig">Go through it with Figaro</button><button data-d="money">Accounts and bills</button><button data-d="wealth">Wealth and pensions</button><button data-d="fc">The year ahead</button><button data-d="docs">Documents</button><button data-d="fam">Family and lawyer</button><button data-d="x">Leave the desk</button></div>`; document.body.appendChild(el);
   el.addEventListener('click',e=>{ const t=e.target.closest('[data-d]'); if(!t) return; const k=t.dataset.d; if(k==='x') return deskClose(); if(k==='urn') return; if(k==='fig') return figTalk('money'); if(k==='fc'){ lifeOpen('money'); setTimeout(()=>{ const sv=document.querySelector('#lifeP svg'); if(sv) sv.scrollIntoView({block:'center'}); },50); return; } if(k==='fam'){ warSt().war.tab='in'; } lifeOpen(k); }); }
+// Beau 2026-12-08 3:29 PM: "Can you make the simulation of the life and insurance on the desk more instructive and educational? I want to have the
+// player learn about exactly what is needed and what to do when managing narrowboat life. Also, dont make the writing simply copy and paste over
+// graphics. Make it more integrated with the desk and papers". The painting's own ink is cleaned off (art/desk2.jpg) and the live writing is laid
+// into the monitor, the ledger pages and the folder in their own perspective, as ink that darkens the paper. Notes in Arthur's hand are Claude's words.
+const DK_HW='"Ink Free","Bradley Hand","Segoe Print","Noteworthy","Segoe Script","Comic Sans MS",cursive';
+const DK_Q={mon:[[803,238],[1110,237],[1107,386],[796,381]],L:[[681,498],[851,497],[841,645],[626,642]],R:[[865,497],[1049,501],[1078,649],[854,647]],fold:[[512,491],[602,494],[601,512],[511,509]]};
+const DK_SZ={mon:[470,228],L:[380,322],R:[380,322],fold:[200,40]};
+function dkH(w,h,q){ const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1], dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3, dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3, den=dx1*dy2-dx2*dy1, g=(dx3*dy2-dx2*dy3)/den, hh=(dx1*dy3-dx3*dy1)/den, a=x1-x0+g*x1, b=x3-x0+hh*x3, d=y1-y0+g*y1, e=y3-y0+hh*y3;
+  return `matrix3d(${a/w},${d/w},0,${g/w},${b/h},${e/h},0,${hh/h},0,0,1,0,${x0},${y0},0,1)`; }
+const DK_DOCS={
+ lic:{h:'BOAT LICENCE',sub:'Canal & River Trust',every:'Every 12 months',lib:'lic',act:['practice','lic','Renew the licence'],notes:['This is her permission to be on the water at all.','They will not sell me one without the insurance and the safety certificate, so those two come first.','No home mooring, so the rule is simple: never more than 14 days in one place.']},
+ ins:{h:'BOAT INSURANCE',sub:'Certificate of insurance',every:'Every 12 months',act:['renew_ins','','Renew the insurance'],notes:['Third-party cover is the part the Trust insists on. It pays if she damages somebody else\'s boat, or somebody.','Mine is comprehensive, so it covers Merrily herself as well.','Let it lapse and the licence goes with it.']},
+ bss:{h:'BOAT SAFETY CERTIFICATE',sub:'Boat Safety Scheme',every:'Every 4 years',lib:'bss',act:['book_bss','','Book the examination'],notes:['An examiner comes aboard and checks the gas, the fuel, the wiring and the fire precautions.','Book it in the last two months and the new four years start when the old ones end.','Fix whatever he finds. It is my own neck in here.']},
+ black:{h:'HULL BLACKING',sub:'Boatyard record',every:'Every 2 to 3 years',notes:['She comes out of the water, the hull is washed down and painted with bitumen. It is what stands between the steel and the canal.','Leave it too long and the rust gets a start that paint will not stop.','Done at a boatyard: moor at one and ask for blacking.']},
+ eng:{h:'ENGINE SERVICE LOG',sub:'Kept with the boat',every:'Every 250 engine hours',lib:'gland',act:['service','','Book a service'],notes:['Oil and filters, and a look at the belt.','A turn on the stern gland greaser after each day\'s cruising. That one costs nothing.','An engine that is looked after starts on a cold morning.']},
+ routine:{h:'THE BOATER\'S ROUTINE',sub:'In Arthur\'s hand',list:[['Every day','Look at the batteries and the bilge. Grease the stern gland after cruising.'],['Every few days','Fill the water tank. Empty the cassette. Take on coal and food when a town has them.'],['Every fortnight','Move on. Fourteen days is the longest stay, less where the signs say.'],['Every month','Add up the month in the ledger and put money by for the big bills.'],['Every year','Licence and insurance. Service the engine as its hours come round.'],['Every 2 to 3 years','Out of the water for blacking.'],['Every 4 years','The safety examination.']]}};
+const DK_ORDER=['lic','ins','bss','black','eng','routine'], DK_SHORT={lic:'Licence',ins:'Insurance',bss:'Safety certificate',black:'Hull blacking',eng:'Engine service',routine:'The routine'};
+function dkCost(k){ return k==='lic'?lLicFee(!!S.life.home):k==='eng'?120:(LCOST.find(x=>x.id===k)||{a:0}).a; }
+function dkLeft(k){ const D=S.life.doc[k]; return D&&D.exp!=null?D.exp-day():null; }
+function dkPutBy(){ return (dkCost('lic')+dkCost('ins')+dkCost('bss')/4+dkCost('black')/2.5+dkCost('eng')*4)/12; }
+let DKDOC=null;
+function dkCSS(){ return `
+#deskW{background-image:url(art/desk2.jpg)!important}
+#deskW .dk{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;mix-blend-mode:multiply}
+#dkMon{font-family:Georgia,"Times New Roman",serif;color:#2b2f2c;opacity:.9;filter:blur(.25px)}
+#dkMon h5{margin:9px 0 6px 16px;font:normal 25px Georgia,serif;color:#1d2420}
+#dkMon table{margin:0 14px;width:442px;border-collapse:collapse;font-size:13.5px}
+#dkMon th{background:#6f8a72;color:#f6f6ee;font-weight:normal;text-align:left;padding:4px 6px}
+#dkMon td{padding:3.5px 6px;border-bottom:1px solid #c9d0c6;border-right:1px solid #d8ddd4;white-space:nowrap;overflow:hidden;max-width:150px;text-overflow:ellipsis}
+#dkMon td.n,#dkMon th.n{text-align:right}
+#dkMon .nx{margin:7px 16px 0;font-size:13.5px;color:#4a2a1c}
+#dkGl{position:absolute;pointer-events:none;left:47.6%;top:24.9%;width:19%;height:16.6%;background:linear-gradient(118deg,rgba(255,255,255,0) 45%,rgba(255,236,200,.13) 78%,rgba(255,236,200,.02) 100%)}
+.dkPg{font-family:${DK_HW};color:#2a2636;font-size:19px;line-height:29px;filter:blur(.2px);background-image:repeating-linear-gradient(transparent 0 28px,rgba(86,104,150,.26) 28px 29px);background-position:0 4px}
+.dkPg .ln{position:relative;height:29px;white-space:nowrap;overflow:hidden;padding-left:10px;pointer-events:auto;cursor:pointer}
+.dkPg .ln i{font-style:normal;position:absolute;right:8px;top:0}
+.dkPg .ln u{text-decoration:none;position:absolute;left:196px;top:0;font-size:16px;opacity:.8}
+.dkPg .hd{color:#5a2a1a;font-size:20px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.dkPg .due{color:#7a2218}.dkPg .due i{text-decoration:underline}
+.dkPg .ok b{font-weight:normal;color:#28502e}
+.dkPg .ft{font-size:17px;opacity:.85}
+.dkPg:before{content:"";position:absolute;top:0;bottom:0;width:1px;background:rgba(170,60,50,.38);left:var(--c1)}
+#dkL{--c1:286px}#dkR{--c1:262px}
+#dkFold{font:italic 27px/38px ${DK_HW};color:#3a2c20;text-align:center;letter-spacing:2px;opacity:.88}
+#dkFold span{border-bottom:1.5px solid rgba(58,44,32,.7);padding:0 14px}
+.dkTab{position:absolute;width:.55%;height:1.5%;border-radius:1px 1px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+#dkDoc{position:absolute;inset:0;z-index:5;display:none;background:rgba(10,7,4,.55);overflow:auto}
+#dkDoc .sh{position:relative;margin:4vh auto;width:min(600px,92vw);transform:rotate(-.5deg);padding:30px 38px 26px;box-sizing:border-box;color:#2a2622;background:linear-gradient(178deg,#f4ecd8,#ebe0c6 60%,#e6d9bc),#efe5cc;box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 60px rgba(120,90,40,.12);font-family:"Courier New",Courier,monospace;font-size:14.5px;line-height:1.5}
+#dkDoc .sh:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(90,70,30,.025) 0 2px,transparent 2px 5px),linear-gradient(90deg,transparent 49.6%,rgba(90,70,30,.08) 50%,transparent 50.4%)}
+#dkDoc h2{margin:0;font:bold 25px Georgia,serif;letter-spacing:3px;text-align:center;border-bottom:2px solid #2a2622;padding-bottom:6px}
+#dkDoc .sb{text-align:center;font-size:13px;letter-spacing:1px;margin:5px 0 16px;color:#5a5044}
+#dkDoc table{width:100%;border-collapse:collapse;margin-bottom:6px}#dkDoc td{padding:3px 0;border-bottom:1px dotted #8a7d66;vertical-align:top}#dkDoc td:first-child{width:38%;color:#5a5044}
+#dkDoc .stp{position:absolute;right:34px;top:92px;transform:rotate(9deg);border:3px double;border-radius:6px;padding:3px 12px;font:bold 19px Georgia,serif;letter-spacing:2px;opacity:.78;mix-blend-mode:multiply}
+#dkDoc .hw{font-family:${DK_HW};font-size:19px;line-height:1.45;color:#27305a;margin:14px 0 4px;transform:rotate(-.4deg)}
+#dkDoc .hw div{margin:2px 0 6px;padding-left:18px;text-indent:-18px}
+#dkDoc .bk{font:13.5px/1.5 Georgia,serif;color:#3a342c;border-left:3px solid #b9a67e;padding:2px 0 2px 12px;margin:12px 0 8px}
+#dkDoc .bk b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#6a5c40;margin-bottom:2px}
+#dkDoc .src{font-size:11.5px;color:#6a6050}#dkDoc .src a{color:#4a4a6a}
+#dkDoc .tabs{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin:16px 0 0;padding-top:10px;border-top:1px solid #8a7d66;font-size:13px}
+#dkDoc .tabs a{cursor:pointer;color:#4a3a22;text-decoration:underline}#dkDoc .tabs a.on{text-decoration:none;font-weight:bold}
+#dkDoc button{font:inherit;font-size:14px;background:#e2d3ac;color:#2e2a24;border:1px solid #8a6a3a;border-radius:3px;padding:6px 13px;cursor:pointer;margin:6px 8px 0 0;box-shadow:0 1px 2px rgba(0,0,0,.25)}#dkDoc button:hover{background:#d8c698}
+#dkDoc .rt td:first-child{font-family:${DK_HW};font-size:18px;color:#5a2a1a;width:34%}#dkDoc .rt td{font-family:${DK_HW};font-size:18px;color:#27305a;border-bottom:1px solid rgba(86,104,150,.3);padding:5px 0}`; }
+function dkSetup(){ const W=document.getElementById('deskW'); if(!W||document.getElementById('dkMon')) return; const st=document.createElement('style'); st.textContent=dkCSS(); document.head.appendChild(st);
+  for(const id of ['deskMon','deskBook','deskFold']){ const e=document.getElementById(id); if(e) e.remove(); }
+  const tray=W.querySelector('.hs[data-d="docs"]'); if(tray) tray.remove();
+  W.insertAdjacentHTML('beforeend',`<div id="dkMon" class="dk"></div><div id="dkGl"></div><div id="dkL" class="dk dkPg"></div><div id="dkR" class="dk dkPg"></div><div id="dkFold" class="dk"><span>Merrily</span></div><div class="dkTab" id="dkT1" style="left:39.9%;top:34.4%"></div><div class="dkTab" id="dkT2" style="left:39.3%;top:38.5%"></div>`
+   +[['money',32.9,31.6,8.2,3.3,'Bank statement: the accounts'],['lic',31.9,35.0,9.2,3.9,'Boat licence: what it is and when it is due'],['ins',31.0,39.0,10,9.6,'Boat insurance: what it covers'],['routine',66.5,61,9,7,'The boater\'s routine']].map(h=>`<div class="hs" data-dk="${h[0]}" style="left:${h[1]}%;top:${h[2]}%;width:${h[3]}%;height:${h[4]}%"><span>${h[5]}</span></div>`).join(''));
+  const D=document.getElementById('desk'); D.insertAdjacentHTML('beforeend','<div id="dkDoc"></div>');
+  const bar=document.getElementById('deskBar'); if(bar){ const b=bar.querySelector('[data-d="docs"]'); if(b){ b.removeAttribute('data-d'); b.dataset.dk='lic'; b.textContent='The boat\'s papers'; } bar.insertAdjacentHTML('afterbegin','<button data-dk="routine">What to do, and when</button>'); }
+  D.addEventListener('click',e=>{ const t=e.target.closest('[data-dk]'); if(!t) return; e.stopPropagation(); const k=t.dataset.dk; if(k==='x'){ DKDOC=null; return dkDocDraw(); } if(k==='money') return lifeOpen('money'); if(k==='wealth') return lifeOpen('wealth'); if(k==='act'){ const c=DK_DOCS[DKDOC]; if(!c||!c.act) return; lifeAct(c.act[0],c.act[1]||undefined); if(c.act[0]==='practice'){ DKDOC=null; dkDocDraw(); lifeOpen('prob'); } else { lifeClose(); dkDocDraw(); desk2Draw(); } return; } DKDOC=k; dkDocDraw(); },true);
+  addEventListener('resize',()=>{ if(deskShown()) desk2Draw(); }); }
+function dkDocDraw(){ const el=document.getElementById('dkDoc'); if(!el) return; if(!DKDOC||!DK_DOCS[DKDOC]){ el.style.display='none'; return; } const k=DKDOC, c=DK_DOCS[k], L=S.life, D=L.doc[k], left=dkLeft(k);
+  let h=`<div class="sh"><h2>${c.h}</h2><div class="sb">${c.sub} · narrowboat ${S.name}</div>`;
+  if(c.list){ h+='<table class="rt">'+c.list.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table><div class="bk"><b>The short of it</b>Three papers keep her legal: the licence, the insurance and the safety certificate. Two jobs keep her afloat: blacking the hull and servicing the engine. Everything else is water, fuel, food and moving on.</div>'; }
+  else { const col=left==null?'#555':left<0?'#8a1c12':left<=30?'#8a5a0a':'#1f5a2a';
+    h+=`<div class="stp" style="color:${col};border-color:${col}">${left==null?'ON FILE':left<0?'EXPIRED':left<=30?'DUE SOON':'IN ORDER'}</div><table><tr><td>Boat</td><td>${S.name}, 30 ft narrowboat</td></tr><tr><td>${k==='black'||k==='eng'?'Due again':'Valid until'}</td><td>${D&&D.exp!=null?'day '+D.exp+' ('+(left<0?(-left)+' days overdue':left+' days from now')+')':'kept with the boat'}</td></tr><tr><td>How often</td><td>${c.every}</td></tr><tr><td>What it costs</td><td>${fmtMoney(dkCost(k))}</td></tr>${D&&D.note?`<tr><td>Note</td><td>${D.note}</td></tr>`:''}</table>`;
+    h+='<div class="hw">'+c.notes.map(n=>`<div>&ndash; ${n}</div>`).join('')+'</div>';
+    const lb=c.lib&&LLIB[c.lib], lc=LCOST.find(x=>x.id===k); if(lb) h+=`<div class="bk"><b>${lb.t}</b>${lb.b.replace('£2,000,000','£2 million')}</div>`; if(lc) h+=`<div class="bk"><b>The price</b>${lc.note} ${lSrc(lc.s)}</div>`; else if(lb&&lb.s) h+=`<div>${lSrc(lb.s)}</div>`;
+    if(c.act) h+=`<button data-dk="act">${c.act[2]} (${fmtMoney(dkCost(k))})</button>`; }
+  h+=`<button data-dk="x">Put it back</button><div class="tabs">${DK_ORDER.map(q=>`<a data-dk="${q}" class="${q===k?'on':''}">${DK_SHORT[q]}</a>`).join('')}</div></div>`;
+  el.innerHTML=h; el.style.display='block'; el.scrollTop=0; }
+function desk2Draw(){ const W=document.getElementById('deskW'); if(!W||!deskShown()) return; dkSetup(); const L=S.life; warSt(); const k=W.clientWidth/1672;
+  for(const id in DK_Q){ const el=document.getElementById(id==='mon'?'dkMon':id==='fold'?'dkFold':'dk'+id), sz=DK_SZ[id]; el.style.width=sz[0]+'px'; el.style.height=sz[1]+'px'; el.style.transform=dkH(sz[0],sz[1],DK_Q[id].map(p=>[p[0]*k,p[1]*k])); }
+  const tx=(L.tx||[]).slice(-4), open=tx.length?tx[0].bal+tx[0].amt:S.money, f2=v=>fmtMoney(Math.abs(v));
+  const docs=['lic','ins','bss','black','eng'].map(q=>[q,dkLeft(q)]).filter(q=>q[1]!=null).sort((a,b)=>a[1]-b[1]), nx=docs[0];
+  document.getElementById('dkMon').innerHTML=`<h5>Boat Accounts</h5><table><tr><th>Day</th><th>Description</th><th class="n">Money In</th><th class="n">Money Out</th><th class="n">Balance</th></tr><tr><td>${tx.length?tx[0].d:day()}</td><td>Opening balance</td><td class="n">–</td><td class="n">–</td><td class="n">${f2(open)}</td></tr>${tx.map(t=>`<tr><td>${t.d}</td><td>${t.desc.replace(/ \(.*$/,'').replace(/[,:].*$/,'').slice(0,26)}</td><td class="n">${t.amt<0?f2(t.amt):'–'}</td><td class="n">${t.amt>0?f2(t.amt):'–'}</td><td class="n">${f2(t.bal)}</td></tr>`).join('')}</table>${nx?`<div class="nx">Next to see to: ${DK_SHORT[nx[0]]}, ${nx[1]<0?'overdue by '+(-nx[1])+' days':'in '+nx[1]+' days'}</div>`:''}`;
+  const row=(q,nm)=>{ const lf=dkLeft(q), due=lf!=null&&lf<=30; return `<div class="ln ${due?'due':'ok'}" data-dk="${q}">${due?'!':'<b>✓</b>'} ${nm}<u>${{lic:'yearly',ins:'yearly',bss:'4 years',black:'2 to 3 years',eng:'250 hours'}[q]}</u><i>${lf==null?'':lf<0?'OVERDUE':lf+' days'}</i></div>`; };
+  document.getElementById('dkL').innerHTML=`<div class="ln hd">Must have, or no licence</div>${row('lic','Licence')}${row('ins','Insurance')}${row('bss','Safety certificate')}<div class="ln"></div><div class="ln hd">Must do, or she suffers</div>${row('black','Hull blacking')}${row('eng','Engine service')}<div class="ln"></div><div class="ln ft" data-dk="routine">The rest is water, fuel, food</div><div class="ln ft" data-dk="routine">and moving on every fortnight.</div>`;
+  const d=day(), m0=lifeMon(d), ms=Object.keys(L.mtd).map(Number).filter(m=>m<m0).slice(-3), ev=ms.length?ms.reduce((a,m)=>a+(L.mtd[m].c.everyday||0),0)/ms.length:180, pen=(LPEN.sp*52+LPEN.wp*12-Math.max(0,LPEN.sp*52+LPEN.wp*12-12570)*0.2)/12, liv=LTIER[L.tier].a, pb=dkPutBy(), over=pen-liv-ev-pb, fc=lForecast();
+  const mr=(nm,v,cls,dk)=>`<div class="ln ${cls||''}" data-dk="${dk||'money'}">${nm}<i>${v}</i></div>`;
+  document.getElementById('dkR').innerHTML=`<div class="ln hd">The month</div>${mr('Pensions in',fmtMoney(pen))}${mr('Living, '+LTIER[L.tier].n.toLowerCase(),'– '+fmtMoney(liv))}${mr('Shops, fuel, pubs','– '+fmtMoney(ev))}${mr('Put by for big bills','– '+fmtMoney(pb),'','routine')}${mr(over>=0?'Left over':'Short by',fmtMoney(Math.abs(over)),over<0?'due':'ok')}<div class="ln"></div><div class="ln hd">Where it stands</div>${mr('In the bank',fmtMoney(S.money))}${mr('Emergency fund',fmtMoney(L.fund))}${mr('In a year, about',fmtMoney(fc[11].bal),'','wealth')}`;
+  const tc=q=>{ const lf=dkLeft(q); return lf<0?'#b02a1c':lf<=30?'#d89a1c':'#4f8a56'; }; document.getElementById('dkT1').style.background=tc('lic'); document.getElementById('dkT2').style.background=tc('ins');
+  document.getElementById('deskTop').textContent='Arthur\'s desk · day '+d+' · '+LMODES[L.mode]+' · click a paper or a line in the ledger'; dkDocDraw(); }
+{ const d0=deskDraw; deskDraw=function(){ if(!deskShown()) return; try{ desk2Draw(); }catch(e){ console.warn('desk',e); } }; const c0=deskClose; deskClose=function(){ DKDOC=null; const e=document.getElementById('dkDoc'); if(e) e.style.display='none'; return c0.apply(this,arguments); }; }
 const deskShown=()=>{ const el=document.getElementById('desk'); return !!el&&el.style.display==='block'; };
 function deskDraw(){ if(!deskShown()) return; const L=S.life; warSt(); const tx=(L.tx||[]).slice(-7); const pen=Math.round((LPEN.sp*52+LPEN.wp*12-Math.max(0,LPEN.sp*52+LPEN.wp*12-12570)*0.2)/12);
   const f2=v=>'£'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
