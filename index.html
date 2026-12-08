@@ -2842,7 +2842,7 @@ function genTerrain(){ const season=E.season, snow=E.snow>0;
       else if(j===15){ if(hard){ mat=14; col=stoneC; } else col=vergeC; }
       else if(j===16){ mat=2; col=gravelC; }
       else { // the bank faces
-        if(hard){ mat=(inCh||nearLk)?(stoneReg?4:3):4; col=HL(mat===3?'#8a4b36':stoneReg?'#9a8f78':'#8f887a'); uvm=1; v0=wl-0.4; if(far) continue; if(window.TOWN_T&&(inCh||nearLk)){ mat=80; col=[0.82,0.82,0.82]; } }
+        if(hard){ mat=(inCh||nearLk)?(stoneReg?4:3):4; col=HL(mat===3?'#8a4b36':stoneReg?'#9a8f78':'#8f887a'); uvm=1; v0=(inCh?LOCKS[lockAt(sm)].hi:nearLk?Math.round(wl*4)/4:wl)-0.4; if(far) continue; if(window.TOWN_T&&(inCh||nearLk)){ mat=80; col=[0.82,0.82,0.82]; } }
         else { mat=22; col=bankC; uvm=1; v0=wl; } }
       if(LT&&!vil&&!hard&&j>=10&&j<=17&&ltZone(mile)===1){ const q=ltTideBank(j,season); mat=q[0]; col=q[1]; uvm=0; } quad(pa[j],pb[j],pb[j+1],pa[j+1],mat,col,uvm,v0); }
     // water
@@ -5162,6 +5162,7 @@ function armFix(Mh){ const J=Mh.J, shY=J.sh[1]; for(const L of Mh.lod){ try{ con
   const cls=i=>{ const d=bw0[i*3]; return d===2||d===4?1:d===3||d===5?2:0; };
   for(let i=0;i<nv;i++){ const d=bw0[i*3], y=Y(i), x=X(i), r=c8(i*3), g=c8(i*3+1), b=c8(i*3+2), lum=r+g+b;
     if((d===2||d===3)&&y>0.22&&r>b*1.6&&lum<330) setB(i,0);            // waistcoat and scarf that had been given to the arm
+    else if((d===4||d===5)&&Math.abs(x)<0.245&&lum<300&&y<0.2) setB(i,y>J.hip[1]?0:(x>0?7:6));   // waistcoat side and trouser hip that had been given to the forearm (the brown lump that rode on his hand, Beau 2026-12-08)
     else if(d===0&&y>0.22&&y<shY&&Math.abs(x)>0.17&&lum>400) setB(i,x>0?3:2); }   // shirt sleeve that had been given to the body
   const nb=[]; for(let i=0;i<nv;i++) nb.push([]); for(let q=0;q<nt;q++){ const a=t0[q*3],b=t0[q*3+1],c=t0[q*3+2]; nb[a].push(b,c); nb[b].push(a,c); nb[c].push(a,b); }
   for(let it=0;it<2;it++){ const cur=new Int8Array(nv); for(let i=0;i<nv;i++) cur[i]=cls(i); for(let i=0;i<nv;i++){ const d=bw0[i*3], y=Y(i); if(y>shY-0.03||y<0.22||!(d===0||d===2||d===3)||!nb[i].length) continue; let na=0; const sd=X(i)>0?2:1; for(const j of nb[i]) if(cur[j]===sd) na++; const f=na/nb[i].length; if(cur[i]===0&&f>0.62) setB(i,sd===2?3:2); else if(cur[i]===sd&&f<0.38) setB(i,0); } }
@@ -5182,12 +5183,13 @@ function armFix(Mh){ const J=Mh.J, shY=J.sh[1]; for(const L of Mh.lod){ try{ con
   if(n>65535){ console.warn('armFix: too many points'); continue; }
   while(G.length<9) G.push([]); G.push(lin); const T=[]; L.tc=G.map(g=>{ for(const q of g) T.push(q); return g.length/3; });
   L.nv=n; L.nt=T.length/3; L.p=Int16Array.from(P); L.n=Int8Array.from(N); L.c=Float32Array.from(C); L.bw=Uint8Array.from(BW); L.t=Uint16Array.from(T); L.wp=new Float32Array(n*3); L.wn=new Float32Array(n*2); L.e2=null; L.armCut=cut.length;
+  /* Beau 2026-12-08: the top of the cane was sculpted inside his right fist; it goes with the cane, so no brown lump is left in his hand when the cane is put down */ { const c=L.c, bw=L.bw, pp=L.p, g8=v=>255*Math.pow(v/0.92,1/2.2); for(let i=0;i<n;i++){ if(bw[i*3]!==4||pp[i*3+1]/32000>0.03) continue; const r=g8(c[i*3]), g=g8(c[i*3+1]), b=g8(c[i*3+2]); if(r+g+b<330&&r>b*1.9&&r<170){ bw[i*3]=12; bw[i*3+1]=12; bw[i*3+2]=255; } } }
  }catch(e){ console.warn('armFix',e); } } }
 R_.l3figLoad=function(buf){ FIGM=meshParse(buf); if(FIGM){ FIGM.mats=MESHMATS.fig; MESH.fig=FIGM; } return !!FIGM; };
 R_.l3figOk=()=>!!FIGM;
 // any of Beau's models: name fig (plain Figaro), art (Arthur), fl (Figaro with the empty litter), fa (Figaro carrying Arthur). img is the model's picture atlas
 R_.meshLoad=function(name,buf,img){ if(name==='boat') return boatMLoad(buf,img); if(name.slice(0,5)==='town-') return townMLoad(name.slice(5),buf,img); const Mh=meshParse(buf); if(!Mh) return false; Mh.mats=MESHMATS[name]; if(name==='art') armFix(Mh); if(img){ try{ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); Mh.tex=t; L3G.mtx[name]=t; if(name==='cfig') window.__CFIGT=t; }catch(e){ console.warn('model picture',name,e); } } MESH[name]=Mh; return true; };
-R_.meshOk=name=>!!MESH[name]; R_.meshDry=(name,o)=>meshDraw(MESH[name],(x,y,z)=>[x,z,y],Object.assign({dry:1},o)); R_.meshDraw=(name,F,o)=>meshDraw(MESH[name],F,o);
+R_.meshOk=name=>!!MESH[name]; R_.meshRaw=name=>MESH[name]; R_.meshDry=(name,o)=>meshDraw(MESH[name],(x,y,z)=>[x,z,y],Object.assign({dry:1},o)); R_.meshDraw=(name,F,o)=>meshDraw(MESH[name],F,o);
 // 3x4 matrices in model space (x to his left, y up, z forward)
 function fgRot(ax,an,p){ const c=Math.cos(an), s=Math.sin(an); let m; if(ax===0) m=[1,0,0, 0,c,-s, 0,s,c]; else if(ax===1) m=[c,0,s, 0,1,0, -s,0,c]; else m=[c,-s,0, s,c,0, 0,0,1];
   return [m[0],m[1],m[2],p[0]-(m[0]*p[0]+m[1]*p[1]+m[2]*p[2]), m[3],m[4],m[5],p[1]-(m[3]*p[0]+m[4]*p[1]+m[5]*p[2]), m[6],m[7],m[8],p[2]-(m[6]*p[0]+m[7]*p[1]+m[8]*p[2])]; }
@@ -5199,11 +5201,12 @@ function meshDraw(Mh,F,o){ if(!Mh) return false; const FIGM=Mh, J=Mh.J, s=(o.s||
   const amp=o.amp||0, ph=o.ph||0, kn=o.kneel||0, st=o.strap||0, run=o.run||0, A=0.46*amp*(1-kn)*(1+1.25*run), sw=Math.sin(ph), cw=Math.cos(ph), I=[1,0,0,0, 0,1,0,0, 0,0,1,0];
   const hipC=[0,J.hip[1],0], torso0=fgMul(fgRot(0,(o.lean||0)+0.3*run+0.12*kn+0.03*amp,hipC),fgRot(1,(0.05+0.13*run)*sw*amp,hipC)), torso=o.bend?fgMul(fgRot(2,o.bend,hipC),torso0):torso0, B=[];
   B[0]=torso; B[1]=fgMul(torso,fgRot(0,-(((o.lean||0)+0.3*run)*0.8+0.1*kn)+(o.nod||0),J.neck));
+  const HTH=[0,0], HSP=[0,0];
   for(let sd=0;sd<2;sd++){ const g=sd?1:-1, m=sd?1:-1, P=q=>[q[0]*g,q[1],q[2]];
     // arms: swing against the legs, or folded up to the shoulder straps
     const aF=o.arm?o.arm[sd]:0, eF=o.elb?o.elb[sd]:0, swA=-0.55*A*m*sw*(o.cane&&sd===0?0.25:1)*(1-run)-run*(1.05*m*sw+0.15), /* sprint: arms pump hard from the shoulder, elbows locked near a right angle */ up=fgMul(fgMul(fgRot(0,-(swA*(1-st)+0.3*st+0.25*kn*(1-st)*(o.arm?0:1)+aF),P(J.sh)),fgRot(2,-g*((Mh.aAdd==null?0.2:Mh.aAdd)+0.12*st+(o.out?o.out[sd]:0)),P(J.sh))),fgRot(1,-g*(0.75*st+(o.inw?o.inw[sd]:0)),P(J.sh))), UA=fgMul(torso,up); B[2+sd]=UA; B[4+sd]=fgMul(UA,fgRot(0,-(0.22+0.25*amp*Math.max(0,m*sw)*(1-st)+2.3*st+0.5*kn*(1-st)*(o.arm?0:1)+eF+run*(1.35+0.35*m*sw)),P(J.el)));
     // legs: thigh swing, the knee folds while the leg comes forward, the boot stays near level
-    const th=A*m*sw+kn*0.62+(sit?1.45:0)+(o.th||0)+(o.thS?o.thS[sd]:0), splv=(o.spl||0)+(o.splS?o.splS[sd]:0), kf=(o.kfS?o.kfS[sd]:0)+A*1.5*Math.max(0,m*cw)*(0.5+0.5*amp)+run*(0.25+1.55*Math.max(0,m*cw))+kn*2.25+0.04+(sit===1?1.45:sit===2?0.1:0)+(o.kf||0), TH0=splv?fgMul(fgRot(2,-g*splv,P(J.hip)),fgRot(0,-th,P(J.hip))):fgRot(0,-th,P(J.hip)), TH=o.rotS&&o.rotS[sd]?fgMul(fgRot(1,g*o.rotS[sd],P(J.hip)),TH0):TH0, SH=fgMul(TH,fgRot(0,kf,P(J.kn))); B[6+sd]=TH; B[8+sd]=SH; B[10+sd]=fgMul(SH,fgRot(0,-(kf-th)*(1-kn)*0.85+kn*0.75,P(J.an))); }
+    const th=A*m*sw+kn*0.62+(sit?1.45:0)+(o.th||0)+(o.thS?o.thS[sd]:0), splv=(o.spl||0)+(o.splS?o.splS[sd]:0), _hq=(HTH[sd]=th,HSP[sd]=splv||(o.rotS&&o.rotS[sd])?1:0), kf=(o.kfS?o.kfS[sd]:0)+A*1.5*Math.max(0,m*cw)*(0.5+0.5*amp)+run*(0.25+1.55*Math.max(0,m*cw))+kn*2.25+0.04+(sit===1?1.45:sit===2?0.1:0)+(o.kf||0), TH0=splv?fgMul(fgRot(2,-g*splv,P(J.hip)),fgRot(0,-th,P(J.hip))):fgRot(0,-th,P(J.hip)), TH=o.rotS&&o.rotS[sd]?fgMul(fgRot(1,g*o.rotS[sd],P(J.hip)),TH0):TH0, SH=fgMul(TH,fgRot(0,kf,P(J.kn))); B[6+sd]=TH; B[8+sd]=SH; B[10+sd]=fgMul(SH,fgRot(0,-(kf-th)*(1-kn)*0.85+kn*0.75,P(J.an))); }
   // keep the lowest boot (or knee) on the ground
   B[12]=o.cane?B[4].slice():[0,0,0,0,0,0,0,0,0,0,0,0];
   let low=1e9; for(let sd=0;sd<2;sd++){ const g=sd?1:-1; for(const q of [[J.an[0]*g,-0.95,dzm-0.1],[J.an[0]*g,-0.95,dzm+0.2]]) low=Math.min(low,fgPt(B[10+sd],q)[1]); low=Math.min(low,fgPt(B[8+sd],[J.kn[0]*g,J.kn[1]-0.03,J.kn[2]+0.08])[1]-0.05); } if(sit) low=Math.min(low,fgPt(torso,[0,J.hip[1]-0.12,dzm-0.1])[1]);
@@ -5212,8 +5215,14 @@ function meshDraw(Mh,F,o){ if(!Mh) return false; const FIGM=Mh, J=Mh.J, s=(o.s||
   if(o.dry){ const s_=s, M=FIGM.M; return {pt:(i,q)=>{ const h=fgPt(M[i],q); return [(h[2]-dzm)*s_,-h[0]*s_,(h[1]+0.95)*s_]; }}; }
   // skin
   const nv=L.nv, p=L.p, n=L.n, bw=L.bw, wp=L.wp, wn=L.wn, M=FIGM.M, k=s/32000, ox=O[0], oy=O[1], oz=O[2];
-  for(let i=0;i<nv;i++){ const i3=i*3, x=p[i3]*k, y=p[i3+1]*k, z=p[i3+2]*k, nx=n[i3], ny=n[i3+1], nz=n[i3+2], A0=M[bw[i3]], w=bw[i3+2]/255; let X,Y,Z,NX,NY,NZ;
-    X=A0[0]*x+A0[1]*y+A0[2]*z+A0[3]*s; Y=A0[4]*x+A0[5]*y+A0[6]*z+A0[7]*s; Z=A0[8]*x+A0[9]*y+A0[10]*z+A0[11]*s; NX=A0[0]*nx+A0[1]*ny+A0[2]*nz; NY=A0[4]*nx+A0[5]*ny+A0[6]*nz; NZ=A0[8]*nx+A0[9]*ny+A0[10]*nz;
+  /* Beau 2026-12-08 "Arthur looks a bit sketchy" (sitting, reading): the model was cut straight across at hip height, so a seated thigh tore away from the seat of his trousers and the cloth crumpled. When he sits, the cloth round each hip joint now turns by a share of the thigh's angle that depends on where it lies round the joint (the seat stretches evenly, the lap folds evenly) */
+  const HQ=sit&&!o.org&&!o.bend&&!HSP[0]&&!HSP[1]&&Mh.J&&Mh.J.hip&&!window.__NOHIP, hla=(o.lean||0)+0.3*run+0.12*kn+0.03*amp, hy0=J.hip[1]*s, hz0=J.hip[2]*s;
+  if(HQ&&!L.hpw){ const hw=L.hpw=new Float32Array(nv), ha=L.hpa=new Float32Array(nv), r0=0.13, r1=0.3; for(let i=0;i<nv;i++){ const b0=bw[i*3], b1=bw[i*3+1]; if(!((b0===0||b0===6||b0===7)&&(b1===0||b1===6||b1===7))) continue; const yy=p[i*3+1]/32000-J.hip[1], zz=p[i*3+2]/32000-J.hip[2], r=Math.hypot(yy,zz); if(r>=r1) continue; const u=r<=r0?0:(r-r0)/(r1-r0); hw[i]=1-u*u*(3-2*u); ha[i]=1-Math.abs(Math.atan2(zz,-yy))/Math.PI; } }
+  const hpw=HQ?L.hpw:null, hpa=HQ?L.hpa:null;
+  for(let i=0;i<nv;i++){ const i3=i*3, x=p[i3]*k, y=p[i3+1]*k, z=p[i3+2]*k, nx=n[i3], ny=n[i3+1], nz=n[i3+2], A0=M[bw[i3]]; let w=bw[i3+2]/255, X,Y,Z,NX,NY,NZ;
+    if(hpw&&hpw[i]>0){ const b0=bw[i3], b1=bw[i3+1], base=b0===0?(b1===0?0:1-w):(b1===0?w:1), f=base+(hpa[i]-base)*hpw[i], sd=b0===7||b1===7?1:b0===6||b1===6?0:(x>0?1:0), an=hla*(1-f)-HTH[sd]*f, cs=Math.cos(an), sn=Math.sin(an), yq=y-hy0, zq=z-hz0;
+      X=x; Y=hy0+cs*yq-sn*zq+dy*s; Z=hz0+sn*yq+cs*zq; NX=nx; NY=cs*ny-sn*nz; NZ=sn*ny+cs*nz; w=2; } else {
+    X=A0[0]*x+A0[1]*y+A0[2]*z+A0[3]*s; Y=A0[4]*x+A0[5]*y+A0[6]*z+A0[7]*s; Z=A0[8]*x+A0[9]*y+A0[10]*z+A0[11]*s; NX=A0[0]*nx+A0[1]*ny+A0[2]*nz; NY=A0[4]*nx+A0[5]*ny+A0[6]*nz; NZ=A0[8]*nx+A0[9]*ny+A0[10]*nz; }
     if(w<0.995){ const A1=M[bw[i3+1]], v=1-w; X=X*w+(A1[0]*x+A1[1]*y+A1[2]*z+A1[3]*s)*v; Y=Y*w+(A1[4]*x+A1[5]*y+A1[6]*z+A1[7]*s)*v; Z=Z*w+(A1[8]*x+A1[9]*y+A1[10]*z+A1[11]*s)*v; NX=NX*w+(A1[0]*nx+A1[1]*ny+A1[2]*nz)*v; NY=NY*w+(A1[4]*nx+A1[5]*ny+A1[6]*nz)*v; NZ=NZ*w+(A1[8]*nx+A1[9]*ny+A1[10]*nz)*v; }
     const a=Z-dzm*s, b=-X, c=Y+0.95*s; wp[i3]=ox+AX[0]*a+AX[3]*b+AX[6]*c; wp[i3+1]=oy+AX[1]*a+AX[4]*b+AX[7]*c; wp[i3+2]=oz+AX[2]*a+AX[5]*b+AX[8]*c;
     const e=octN(AX[0]*NZ-AX[3]*NX+AX[6]*NY,AX[1]*NZ-AX[4]*NX+AX[7]*NY,AX[2]*NZ-AX[5]*NX+AX[8]*NY); wn[i*2]=e[0]; wn[i*2+1]=e[1]; }
@@ -5280,7 +5289,7 @@ function arthurMesh(F0,a,b,c,w,o,Mh0){ const Mh=Mh0?MESH[Mh0]:MESH.art; if(!Mh) 
   if(!o.still&&!o.sit&&!o.kneel){ q.amp=0.8; q.ph=animT*5.4+(w.ph||0)*6.283; }
   if(o.sit){ q.arm=[0.3,0.3]; q.elb=[0.75,1.0]; }
   if(hold==='tea'){ const e=sip*sip*(3-2*sip); q.arm[0]=0.15+1.0*e; q.elb[0]=0.8+0.2*e; q.out[0]=0.2+0.8*e; q.nod=-0.14*e;   /* found by search: the fist rests above his knee, and comes up to just in front of his mouth */ if(o.sit){ q.arm[1]=0.22; q.elb[1]=1.05; } }
-  else if(hold==='read'){ /* both hands brought together below the chin, holding the book */ q.arm=[0.3,0.3]; q.elb=[0.8,0.8]; q.out=[0.4,0.4]; q.nod=0.36; }
+  else if(hold==='read'){ /* both hands brought together below the chin, holding the book */ q.arm=[0.3,0.3]; q.elb=[0.8,0.8]; q.out=[0.4,0.4]; q.nod=0.36; if(!Mh0){ /* both hands meet on the book: the model's right forearm was sculpted bent forward (it held the cane) and the left hangs straight, so the left shoulder and elbow are solved until the left hand sits level with the right */ try{ const RP=[-0.265,-0.12,0.155], LP=[0.261,-0.2,0.02], ev=(a,e)=>{ const d=meshDraw(Mh,F,Object.assign({},q,{dry:1,arm:[q.arm[0],a],elb:[q.elb[0],e]})), ha=d.pt(4,RP), hb=d.pt(5,LP); return [hb[0]-ha[0],hb[2]-ha[2]]; }; let a=q.arm[1], e=q.elb[1]+0.5; for(let it=0;it<6;it++){ const f0=ev(a,e); if(Math.abs(f0[0])+Math.abs(f0[1])<0.006) break; const fa=ev(a+0.05,e), fe=ev(a,e+0.05), j00=(fa[0]-f0[0])/0.05, j10=(fa[1]-f0[1])/0.05, j01=(fe[0]-f0[0])/0.05, j11=(fe[1]-f0[1])/0.05, det=j00*j11-j01*j10; if(Math.abs(det)<1e-5) break; const da=-(f0[0]*j11-f0[1]*j01)/det, de=-(j00*f0[1]-j10*f0[0])/det; a=Math.max(-0.3,Math.min(1.4,a+Math.max(-0.4,Math.min(0.4,da)))); e=Math.max(0.1,Math.min(2.2,e+Math.max(-0.4,Math.min(0.4,de)))); } q.arm=[q.arm[0],a]; q.elb=[q.elb[0],e]; }catch(e_){} } }
   else if(hold==='read'||hold==='write'){ q.arm=[0.55,0.55]; q.elb=[1.2,1.45]; q.nod=0.3; }
   else if(hold==='rest'){ q.arm=[0.25,0.25]; q.elb=[0.6,0.9]; }
   else if(hold==='urn'){ /* both hands out in front at waist height, round the walnut box */ q.arm=[0.5,0.5]; q.elb=[0.85,0.85]; q.out=[0.3,0.3]; q.nod=0.22; }
@@ -5314,12 +5323,15 @@ function arthurMesh(F0,a,b,c,w,o,Mh0){ const Mh=Mh0?MESH[Mh0]:MESH.art; if(!Mh) 
     { const a0=Pm(-0.045), a1=Pm(0.045), a2=Pm(0.049), a3=Pm(0.03); cyl(W,a0[0],a0[1],a0[2],a1[0],a1[1],a1[2],0.039*k,0.041*k,6,en,10); cyl(W,a1[0],a1[1],a1[2],a2[0],a2[1],a2[2],0.043*k,0.043*k,6,rim,10); cyl(W,a3[0],a3[1],a3[2],a1[0],a1[1],a1[2],0.034*k,0.034*k,6,HL('#5a3a1e'),8);
       const hx=-ux*0.058*k, hz=-uz*0.058*k, h0=Pm(0.028), h1=Pm(-0.028); cyl(W,h0[0],h0[1],h0[2],h0[0]+hx,h0[1]+hz,h0[2],0.007*k,0.007*k,6,en,5); cyl(W,h1[0],h1[1],h1[2],h1[0]+hx,h1[1]+hz,h1[2],0.007*k,0.007*k,6,en,5); cyl(W,h0[0]+hx,h0[1]+hz,h0[2],h1[0]+hx,h1[1]+hz,h1[2],0.007*k,0.007*k,6,en,5); } }
   if(hold==='read'){ /* an open book held in both hands, its pages turned to his eyes (Beau, 2026-11-29: "he is reading thin air") */
-    const k=kH, Lh=r.pt(4,[-0.265,-0.12,0.155]), Rh=r.pt(5,[0.265,-0.12,0.155]), E=r.pt(1,[0,0.79,0.15]), sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]], dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2], nrm=p=>{ const l=Math.hypot(p[0],p[1],p[2])||1; return [p[0]/l,p[1]/l,p[2]/l]; };
+    const k=kH, Lh=r.pt(4,[-0.265,-0.12,0.155]), Rh=r.pt(5,Mh0?[0.265,-0.12,0.155]:[0.261,-0.2,0.02]), E=r.pt(1,[0,0.79,0.15]), sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]], dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2], nrm=p=>{ const l=Math.hypot(p[0],p[1],p[2])||1; return [p[0]/l,p[1]/l,p[2]/l]; };
     const Lx=nrm(sub(Rh,Lh)), C0=[(Lh[0]+Rh[0])/2,(Lh[1]+Rh[1])/2,(Lh[2]+Rh[2])/2], e0=sub(E,C0), el=dot(e0,Lx), n=nrm([e0[0]-Lx[0]*el,e0[1]-Lx[1]*el,e0[2]-Lx[2]*el]); let u=[Lx[1]*n[2]-Lx[2]*n[1],Lx[2]*n[0]-Lx[0]*n[2],Lx[0]*n[1]-Lx[1]*n[0]]; if(-dot(u,e0)+u[1]*0.5<0) u=[-u[0],-u[1],-u[2]];
     const C=[C0[0]+n[0]*0.035*k+u[0]*0.03*k,C0[1]+n[1]*0.035*k+u[1]*0.03*k,C0[2]+n[2]*0.035*k+u[2]*0.03*k], P=(la,up,nn)=>[C[0]+(Lx[0]*la+u[0]*up+n[0]*nn)*k,C[1]+(Lx[1]*la+u[1]*up+n[1]*nn)*k,C[2]+(Lx[2]*la+u[2]*up+n[2]*nn)*k], cov=HL('#6e2a22'), pg=HL('#efe6cc'), ink=HL('#8d877a'), hw=0.15, hh=0.11, lift=0.045;
-    for(const sg of [-1,1]){ const two=(p0,p1,p2,p3,col)=>{ quad(p0,p1,p2,p3,6,col,0); quad(p3,p2,p1,p0,6,col,0); };
-      two(P(0,-hh,-0.006),P(sg*hw,-hh,lift-0.006),P(sg*hw,hh,lift-0.006),P(0,hh,-0.006),cov); two(P(sg*0.004,-hh+0.008,0.003),P(sg*(hw-0.008),-hh+0.008,lift+0.002),P(sg*(hw-0.008),hh-0.008,lift+0.002),P(sg*0.004,hh-0.008,0.003),pg);
-      for(let i=0;i<7;i++){ const v=hh-0.03-i*0.022, t0=0.02/hw, t1=(hw-0.022-(i===6?0.04:0))/hw; quad(P(sg*hw*t0,v-0.004,lift*t0+0.0045),P(sg*hw*t1,v-0.004,lift*t1+0.0045),P(sg*hw*t1,v,lift*t1+0.0045),P(sg*hw*t0,v,lift*t0+0.0045),6,ink,0); quad(P(sg*hw*t0,v,lift*t0+0.0045),P(sg*hw*t1,v,lift*t1+0.0045),P(sg*hw*t1,v-0.004,lift*t1+0.0045),P(sg*hw*t0,v-0.004,lift*t0+0.0045),6,ink,0); } } }
+    /* Beau 2026-12-08: the book has a thickness: board covers, a block of pages with its edges showing, a spine, and fine lines of print */
+    for(const sg of [-1,1]){ const two=(p0,p1,p2,p3,col)=>{ quad(p0,p1,p2,p3,6,col,0); quad(p3,p2,p1,p0,6,col,0); }, pgE=HL('#d8cfb4'),
+        slab=(l0,l1,n0,n1,t0,t1,u0,u1,col,ecol)=>{ const a=sg*l0, b=sg*l1; two(P(a,u0,n0+t0),P(b,u0,n1+t1),P(b,u1,n1+t1),P(a,u1,n0+t0),col); two(P(a,u0,n0),P(b,u0,n1),P(b,u1,n1),P(a,u1,n0),col); two(P(b,u0,n1),P(b,u1,n1),P(b,u1,n1+t1),P(b,u0,n1+t1),ecol); two(P(a,u0,n0),P(b,u0,n1),P(b,u0,n1+t1),P(a,u0,n0+t0),ecol); two(P(a,u1,n0),P(b,u1,n1),P(b,u1,n1+t1),P(a,u1,n0+t0),ecol); };
+      slab(0,hw,-0.013,lift-0.013,0.005,0.005,-hh,hh,cov,cov); slab(0.002,hw-0.007,-0.008,lift-0.008,0.012,0.006,-hh+0.007,hh-0.007,pg,pgE);
+      two(P(0,-hh,-0.016),P(sg*0.006,-hh,-0.013),P(sg*0.006,hh,-0.013),P(0,hh,-0.016),cov);
+      const tn=la=>-0.008+lift*la/hw+(0.012-0.006*(la-0.002)/(hw-0.009))+0.0009; for(let i=0;i<12;i++){ const v=hh-0.024-i*0.0152, l0=0.016, l1=hw-0.02-(i===11?0.05:i===5?0.02:0), th_=0.0026; if(i===0&&sg<0){ two(P(sg*0.04,v-0.004,tn(0.04)),P(sg*(hw-0.045),v-0.004,tn(hw-0.045)),P(sg*(hw-0.045),v+0.001,tn(hw-0.045)),P(sg*0.04,v+0.001,tn(0.04)),ink); continue; } two(P(sg*l0,v-th_,tn(l0)),P(sg*l1,v-th_,tn(l1)),P(sg*l1,v,tn(l1)),P(sg*l0,v,tn(l0)),ink); } } }
   return true; }
 
 R_.l3gl={quad,cyl,ball,personGL,HL,mc3,fx,setCYLK:k=>{CYLK=k;}};
@@ -5766,17 +5778,17 @@ function panelHTML(){
   }
   if(!S.moored){
     h+=(S.weed?`<button data-a="weed" class="primary" style="display:block;width:100%;margin:0 0 8px;background:#b5482f;border-color:#e89a7a;color:#fff;font-weight:600"><kbd>X</kbd>${S.weedQ?'Stopping to clear the propeller…':'Clear weed from the propeller'}</button>`:'');
-    h+=`<h3>Cruising</h3><div class="sub">${cruiseHint()}</div>`;
+    h+=`<h3>Cruising</h3><div class="sub">${cruiseHint()}</div><!--pg:Boat-->`;
     h+=btn('<kbd>M</kbd>Moor here','moor',undefined,!!canMoorHere()||Math.abs(S.speed)>0.35,'primary');
     h+=btn(`<kbd>H</kbd>Headlight ${S.headlight?'off':'on'}`,'light');
-    if(PERI&&!S.inside){ if(S.peri.onRoof){ h+='<div class="sect">On the roof</div>'+btn('Rest (1h)','roofdo','rest')+btn('Read a book (1h)','roofdo','read',false,'primary')+btn('Drink a tea (20 min)','roofdo','tea',S.water<1)+btn('Write in your journal (45 min)','roofdo','write')+btn(camMode()===14?'Watch Arthur from outside':'Look out from the cushion','roofeye')+btn('Climb down','roofdown'); } else if(S.auto) h+=btn('Go up to the Thai cushion','roofup',undefined,false,'primary'); }
+    h+='<!--pg:Merrily-->'; if(PERI&&!S.inside){ if(S.peri.onRoof){ h+='<div class="sect">On the roof</div>'+btn('Rest (1h)','roofdo','rest')+btn('Read a book (1h)','roofdo','read',false,'primary')+btn('Drink a tea (20 min)','roofdo','tea',S.water<1)+btn('Write in your journal (45 min)','roofdo','write')+btn(camMode()===14?'Watch Arthur from outside':'Look out from the cushion','roofeye')+btn('Climb down','roofdown'); } else if(S.auto) h+=btn('Go up to the Thai cushion','roofup',undefined,false,'primary'); }
     if(PERI) h+=btn('<kbd>C</kbd>Talk to Figaro','figtalk',undefined,false,'primary');
     try{ h+=phoneBtn(); }catch(e){}
-    h+=btn(`<kbd>T</kbd>${S.auto?'Take the tiller yourself':PERI?'Let Figaro steer':'Let the driver steer'}`,'auto');
-    h+=btn(`<kbd>F</kbd>${SB?'Time ×'+S.ffwd:S.ffwd>1?'Normal speed':'Fast-forward'}`,'ffwd'); h+=btn(`<kbd>[ ]</kbd>Clock ×${CLKS[CLKI]}`,'clk'); h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd'); h+=btn('Music '+(gmWanted()?'on':'off'),'gmus'); if(PERI) h+=btn('Chatter: '+DUO_NAMES[duoLevel()],'duo');
-    h+=btn(`<kbd>V</kbd>${CAMN[camMode()]}`,'view'); h+=btn('<kbd>I</kbd>Go below','below'); if(PERI&&camMode()!==14&&!S.peri.onRoof) h+=btn('Sit on the roof','obs'); h+=btn('Bridge camera '+(S.brCam===0?'off':'on'),'brcam'); h+=btn('Graphics: '+['Performance','High','Ultra','Cinematic'][S.gq==null?1:S.gq],'gq'); 
-    if(S.deliveries.length) h+=`<div class="sub" style="margin-top:6px">Parcels: ${S.deliveries.map(d=>d.what+' → '+PL(d.to).name+' (day '+d.due+')').join('; ')}</div>`;
-    return h;
+    h+='<!--pg:Boat-->'; h+=btn(`<kbd>T</kbd>${S.auto?'Take the tiller yourself':PERI?'Let Figaro steer':'Let the driver steer'}`,'auto');
+    h+=btn(`<kbd>F</kbd>${SB?'Time ×'+S.ffwd:S.ffwd>1?'Normal speed':'Fast-forward'}`,'ffwd'); h+=btn(`<kbd>[ ]</kbd>Clock ×${CLKS[CLKI]}`,'clk'); h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd'); h+=btn('Music '+(gmWanted()?'on':'off'),'gmus'); if(PERI) h+=btn('Chatter: '+DUO_NAMES[duoLevel()],'duo');
+    h+=btn(`<kbd>V</kbd>${CAMN[camMode()]}`,'view'); h+='<!--pg:Below deck-->'+btn('<kbd>I</kbd>Go below','below'); if(PERI&&camMode()!==14&&!S.peri.onRoof) h+='<!--pg:Outside-->'+btn('Sit on the roof','obs'); h+='<!--pg:Settings-->'; h+=btn('Bridge camera '+(S.brCam===0?'off':'on'),'brcam'); h+=btn('Graphics: '+['Performance','High','Ultra','Cinematic'][S.gq==null?1:S.gq],'gq'); 
+    if(S.deliveries.length) h+=`<!--pg:Boat--><div class="sub" style="margin-top:6px">Parcels: ${S.deliveries.map(d=>d.what+' → '+PL(d.to).name+' (day '+d.due+')').join('; ')}</div>`;
+    return albumize(h);
   }
   const p=placeNear(S.x); const hr=hourF();
   h+=`<h3>${p?p.name:'Moored on the towpath'}</h3><!--pg:Boat-->${p?'':'<div class="sub">Quiet countryside. Just you, the hedges and the water.</div>'}`;
@@ -9419,7 +9431,7 @@ function panelsInit(){ let st={}; try{ st=JSON.parse(localStorage.getItem('merri
   document.addEventListener('mousemove',e=>{ const t=e.target.closest&&e.target.closest('[data-tip]'); if(!t||!t.dataset.tip||document.body.classList.contains('photo')){ if(cur){ tip.style.display='none'; cur=null; } return; } cur=t; show(t.dataset.tip,e.clientX,e.clientY); },{passive:true});
   document.addEventListener('pointerdown',()=>{ tip.style.display='none'; cur=null; },{passive:true}); }
 /* Beau 2026-12-08: the moored actions panel is a smaller panel that leafs like an album: The boat, Merrily, Below deck, Outside, Roof garden, Town. The Helm sits inside the You and the boat panel. */
-let APGN='Boat', APGD=0; const APG_O=['Boat','Merrily','Below deck','Outside','Roof garden','Town'], APG_T={Boat:'The boat',Merrily:'Merrily','Below deck':'Below deck',Outside:'Outside','Roof garden':'Roof garden',Town:'Town'};
+let APGN='Boat', APGD=0; const APG_O=['Boat','Merrily','Below deck','Outside','Roof garden','Town','Settings'], APG_T={Boat:'The boat',Merrily:'Merrily','Below deck':'Below deck',Outside:'Outside','Roof garden':'Roof garden',Town:'Town',Settings:'View and sound'};
 function albumize(h){ const parts=h.split(/<!--pg:([^>]*?)-->/); if(parts.length<3) return h; const head=parts[0], pg={}; for(let i=1;i<parts.length;i+=2) pg[parts[i]]=(pg[parts[i]]||'')+parts[i+1];
   const names=APG_O.filter(n=>pg[n]&&/<button/.test(pg[n])); if(!names.length) return h; if(!names.includes(APGN)) APGN=names[0]; const i=names.indexOf(APGN); window.__APGL=names; const an=APGD; APGD=0;
   const nav=`<div class="apnav"><button data-a="apg" data-arg="prev" class="apb" ${i<=0?'disabled':''} data-tip="Previous page">‹</button><div class="apt"><b>${APG_T[APGN]}</b><span>${names.map((n,k)=>`<button data-a="apg" data-arg="${k}" class="apd${k===i?' on':''}" data-tip="${APG_T[n]}"></button>`).join('')}</span></div><button data-a="apg" data-arg="next" class="apb" ${i>=names.length-1?'disabled':''} data-tip="Next page">›</button></div>`;
