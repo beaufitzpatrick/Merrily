@@ -1123,7 +1123,7 @@ function maybeSpawnAnimal(dt){
   if(!cands.length) return;
   if(GLR.ok&&S.gfx!==0){ for(let i=cands.length-1;i>=0;i--) if(cands[i]==='swan'||cands[i]==='heron'||cands[i]==='owl'||cands[i]==='mallard'||cands[i]==='moorhen') cands.splice(i,1); if(!cands.length) return; }
   const id=pick(cands); const ahead=1;
-  if(GLR.ok&&S.gfx!==0){ if(R()<0.5) spotWild(id); return; } // these animals have no life-size model yet, so nothing is drawn for them
+  if(GLR.ok&&S.gfx!==0){ if(id==='kingfisher'&&GLR.kfSpawn){ GLR.kfSpawn(); return; } if(R()<0.5) spotWild(id); return; } // these animals have no life-size model yet, so nothing is drawn for them
   animal={id, x:wrap(S.x+S.dir*(22+R()*45)), life:id==='kingfisher'?6:11, vx:0, t:0, born:S.T}; animal.life0=animal.life;
   if(id==='kingfisher'){ animal.x=wrap(S.x+S.dir*70); animal.vx=-9*S.dir; } if(id==='owl') animal.vx=3; if(id==='bats') animal.vx=0;
 }
@@ -2099,20 +2099,24 @@ void main(){ vec3 d=normalize(uF+uR*vP.x*uTan.x+uU*vP.y*uTan.y); d.y*=uFlip; vec
   o=vec4(tone(c),1.); }`;
 const VS_WATER=`layout(location=0) in vec3 aPos; layout(location=1) in vec2 aUV; layout(location=2) in float aMat; layout(location=3) in vec3 aCol;
 uniform mat4 uVP; out vec3 vW; out vec2 vUV; out vec3 vCol; void main(){ vW=aPos; vUV=aUV; vCol=aCol; gl_Position=uVP*vec4(aPos,1.); }`;
-const FS_WATER=`in vec3 vW; in vec2 vUV; in vec3 vCol; out vec4 o; uniform sampler2D uRefl; uniform vec2 uRes; uniform vec4 uBoat; uniform vec3 uHull; uniform vec3 uHB; uniform float uRipple,uIce,uReflOn,uLeaf; uniform vec3 uWaterCol;
+const FS_WATER=`in vec3 vW; in vec2 vUV; in vec3 vCol; out vec4 o; uniform sampler2D uRefl; uniform vec2 uRes; uniform vec4 uBoat; uniform vec3 uHull; uniform vec3 uHB; uniform float uRipple,uIce,uReflOn,uLeaf; uniform vec3 uWaterCol; uniform vec4 uOB[3];
+uniform vec4 uWV; float gustF(vec2 p){ vec2 d=uWV.xy; float a=dot(p,d), c=dot(p,vec2(-d.y,d.x)), v=max(uWV.w,1.)*uTime; return clamp(0.5+0.3*sin((a-v)*0.05+sin(c*0.021)*1.7)+0.2*sin((a-v*1.15)*0.13+c*0.043+1.3)+0.12*sin((a-v*0.8)*0.021+c*0.011+4.),0.,1.); }
+float wakeOne(vec4 B,vec2 uv,float hw,inout vec2 n,inout vec2 lap){ if(B.z<0.002) return 0.; float ds=(B.x-uv.x)*B.w, dl=uv.y-B.y, wk=0.; if(ds>-9.&&ds<80.){ float w0=0.9+max(ds+9.,0.)*0.33, e=abs(dl)/w0, fade=B.z*exp(-max(ds,0.)*0.03)*smoothstep(-9.,-5.,ds); float arm=exp(-(e-0.95)*(e-0.95)*30.)*(0.45+0.55*sin(ds*2.2-uTime*4.4+e*8.)), tr=smoothstep(1.,0.3,e)*0.3*sin(ds*1.25-uTime*3.2); wk=fade*(arm+tr); float pw=B.z*smoothstep(1.4,0.2,abs(dl))*exp(-max(ds,0.)*0.08)*step(-1.,ds); vec2 tb=texture(uNoise,uv*vec2(0.7,1.4)+vec2(uTime*0.11*B.w,uTime*0.05)).rg-0.5; n+=vec2(wk*0.9,sign(dl)*wk*0.9)+tb*pw*1.6; lap.x=max(lap.x,pw*0.35*smoothstep(0.35,0.75,texture(uNoise,uv*vec2(1.3,2.1)-vec2(uTime*0.07*B.w,0.)).b)); } if(hw>0.){ float sd=uv.y>=0.?1.:-1., bd=hw-abs(uv.y), reach=abs(sd*hw-B.y), x=ds-(max((reach-0.9)/0.33-9.,0.)+1.); if(bd<2.4&&x>-3.&&x<120.){ float A=min(1.,B.z*1.8)*smoothstep(-4.,1.5,x)*exp(-max(x,0.)*0.022), run=0.5+0.5*sin(ds*0.62-uTime*2.3+sd*1.7), run2=0.5+0.5*sin(ds*1.37-uTime*3.1+1.1); n+=vec2(cos(bd*6.5-uTime*3.6+ds*0.45),sin(ds*1.15-uTime*2.9))*A*exp(-bd*1.4)*0.9; lap.x=max(lap.x,A*(1.-smoothstep(0.0,0.2+(0.75*run+0.45*run2)*min(A*2.,1.),bd))); lap.y=max(lap.y,A*exp(-bd*0.9)*(0.6+0.4*run)); } } return wk; }
 void main(){ vec3 V=normalize(uEye-vW); float dist=length(uEye-vW);
   if(uHull.z>0.5){ vec2 hd=vec2(vUV.x-(uBoat.x+uBoat.w*uHB.x),vUV.y-uBoat.y); float ha=uBoat.w*(hd.x*uHull.x+hd.y*uHull.y), hb=uBoat.w*(-hd.x*uHull.y+hd.y*uHull.x); if(abs(hb)<1.0&&abs(ha-uHB.z)<uHB.y) discard; }
   vec2 n=(texture(uNoise,vUV*0.11+uTime*vec2(0.012,0.006)).rg-0.5)+(texture(uNoise,vUV*0.37-uTime*vec2(0.02,0.013)).gb-0.5)*0.7+(texture(uNoise,vUV*1.9+uTime*vec2(0.05,-0.03)).rb-0.5)*0.35;
-  // the boat's wake: a spreading V astern
-  float ds=(uBoat.x-vUV.x)*uBoat.w, dl=vUV.y-uBoat.y; float wk=0.; if(ds>-9.&&ds<70.){ float w0=0.9+max(ds+9.,0.)*0.22; float e=abs(dl)/w0; wk=uBoat.z*exp(-max(ds,0.)*0.035)*smoothstep(1.25,0.8,e)*(0.5+0.5*sin(ds*1.7-uTime*5.+e*5.)); n+=vec2(wk)*vec2(0.9,sign(dl)*0.9); }
-  float a=uRipple*(1.-uIce*0.9); vec3 N=normalize(vec3(n.x*a,1.,n.y*a));
+  // the wakes of Merrily and up to three passing boats, and their wash lapping both banks
+  float hw=vCol.g<0.99?vCol.g*20.:-1., wk=0.; vec2 nw=vec2(0.), lap=vec2(0.); if(uIce<0.5){ wk=wakeOne(uBoat,vUV,hw,nw,lap); for(int i=0;i<3;i++) wk+=wakeOne(uOB[i],vUV,hw,nw,lap); }
+  // gusts: cat's-paws running across the water in the wind direction, with the same gust field that moves the trees and reeds
+  float gw=gustF(vW.xz), stw=clamp(uWV.z,0.,1.); n+=(texture(uNoise,vW.xz*0.45-uWV.xy*uTime*0.3).gb-0.5)*gw*gw*stw*0.75*(1.-uIce);
+  float a=uRipple*(1.-uIce*0.9)*(0.7+0.8*gw*stw); vec3 N=normalize(vec3(n.x*a+nw.x*0.3,1.,n.y*a+nw.y*0.3));
   float fr=0.03+0.97*pow(1.-max(dot(N,V),0.),5.); float sh=shadow(vW,vec3(0.,1.,0.));
-  vec3 body=uWaterCol*vCol*(uAmbSky*0.9+uSunCol*0.35*sh*max(uSunDir.y,0.))+lights(vW,N)*uWaterCol*2.;
+  vec3 body=uWaterCol*vec3(vCol.r)*(uAmbSky*0.9+uSunCol*0.35*sh*max(uSunDir.y,0.))+lights(vW,N)*uWaterCol*2.;
   vec2 suv=gl_FragCoord.xy/uRes+N.xz*vec2(0.035,0.09)/(1.+dist*0.03);
   vec3 refl=texture(uRefl,clamp(suv,0.001,0.999)).rgb; refl=mix(tone(skyBase(reflect(-V,N))),refl,uReflOn)*(1.-uTun*0.96);
   vec3 Hh=normalize(uSunDir+V); float gl=pow(max(dot(N,Hh),0.),260.)*sh*uSunVis;
   vec3 c=tone(fog(body,vW)); c=mix(c,refl,clamp(fr*1.15+0.12,0.,0.96)*(1.-uTun*0.8));
-  c+=uSunCol*gl*0.5; c=mix(c,vec3(0.86,0.9,0.92)*tone(uAmbSky+uSunCol*0.3*sh),clamp(abs(wk)*1.6-0.25,0.,0.5));
+  c+=uSunCol*gl*0.5; c=mix(c,vec3(0.86,0.9,0.92)*tone(uAmbSky+uSunCol*0.3*sh),clamp(wk*1.5-0.3,0.,0.42)); if(lap.y>0.01) c=mix(c,c*vec3(1.12,1.0,0.72)+vec3(0.012,0.008,0.0),clamp(lap.y*0.75,0.,0.45)); /* stirred-up silt along the bank after the wash */ if(lap.x>0.01){ float fz=texture(uNoise,vUV*vec2(0.8,2.4)+vec2(uTime*0.025,0.)).r*0.7+texture(uNoise,vUV*vec2(3.1,6.)-vec2(0.,uTime*0.06)).g*0.5; c=mix(c,vec3(0.8,0.83,0.8)*tone(uAmbSky+uSunCol*0.35*sh),clamp(lap.x*2.*(fz*1.25-0.12),0.,0.8)); }
   c=mix(c,tone(fog((vec3(0.62,0.72,0.78)*(0.8+0.4*texture(uNoise,vUV*0.3).r))*(uAmbSky+uSunCol*sh*uSunDir.y),vW)),uIce*0.9);
   if(uLeaf>0.&&dist<70.&&uIce<0.5){ vec2 lp=vUV*1.6+vec2(uTime*0.012,sin(uTime*0.05+vUV.x*0.2)*0.05), id=floor(lp), lf=fract(lp); float h=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453), h2=fract(h*91.7), h3=fract(h*37.3);
     float clump=texture(uNoise,vUV*0.035).g; if(h<uLeaf*(0.25+1.5*smoothstep(0.35,0.75,clump))){ vec2 q=lf-vec2(0.25+0.5*h2,0.25+0.5*h3); float an=h2*6.28; q=vec2(q.x*cos(an)-q.y*sin(an),q.x*sin(an)+q.y*cos(an)); float dd=length(q*vec2(1.,1.9))-(0.035+0.03*h3); float m=1.-smoothstep(0.,fwidth(dd)*1.5+0.002,dd); m*=smoothstep(70.,35.,dist);
@@ -2128,7 +2132,8 @@ const ATL_FN=`vec4 atl(sampler2D A,vec2 uv){ float ci=floor(uv.x+0.0001); vec2 f
 `;
 const VS_TREE=`layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec2 aUV; layout(location=3) in vec3 aK; layout(location=4) in vec4 iPS; layout(location=5) in vec4 iRT;
 uniform mat4 uVP; uniform float uTime,uWind,uCellShift; out vec3 vW; out vec3 vN; out vec3 vTint; out vec2 vUV; out vec3 vK; out float vVar;
-void main(){ vVar=fract(sin(dot(iPS.xz,vec2(12.9898,78.233)))*43758.5); float c=cos(iRT.x), s=sin(iRT.x); vec3 p=aPos*iPS.w; p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); vec3 n=vec3(aNrm.x*c+aNrm.z*s,aNrm.y,-aNrm.x*s+aNrm.z*c); vec3 w=iPS.xyz+p; float ph=uTime*1.1+w.x*0.21+w.z*0.17+w.y*0.3; w.xz+=vec2(sin(ph)+0.4*sin(ph*2.7+1.),cos(ph*0.9)+0.4*sin(ph*3.1))*aK.z*uWind; vW=w; vN=n; vUV=aUV+vec2(aK.x>0.5?uCellShift:0.,0.); vK=aK; vTint=iRT.yzw; gl_Position=uVP*vec4(w,1.); }`;
+uniform vec4 uWV; float gustF(vec2 p){ vec2 d=uWV.xy; float a=dot(p,d), c=dot(p,vec2(-d.y,d.x)), v=max(uWV.w,1.)*uTime; return clamp(0.5+0.3*sin((a-v)*0.05+sin(c*0.021)*1.7)+0.2*sin((a-v*1.15)*0.13+c*0.043+1.3)+0.12*sin((a-v*0.8)*0.021+c*0.011+4.),0.,1.); }
+void main(){ vVar=fract(sin(dot(iPS.xz,vec2(12.9898,78.233)))*43758.5); float c=cos(iRT.x), s=sin(iRT.x); vec3 p=aPos*iPS.w; p=vec3(p.x*c+p.z*s,p.y,-p.x*s+p.z*c); vec3 n=vec3(aNrm.x*c+aNrm.z*s,aNrm.y,-aNrm.x*s+aNrm.z*c); vec3 w=iPS.xyz+p; float ph=uTime*1.1+w.x*0.21+w.z*0.17+w.y*0.3, gu=gustF(iPS.xz), st=uWV.z, kz=min(aK.z,2.); w.xz+=vec2(sin(ph)+0.4*sin(ph*2.7+1.),cos(ph*0.9)+0.4*sin(ph*3.1))*kz*uWind*(0.5+1.1*gu)*st+uWV.xy*kz*kz*(0.012+0.07*gu*gu)*st; if(aK.x>0.5){ float fl=sin(uTime*(6.5+3.*fract(iPS.x*0.37))+dot(aPos,vec3(17.,11.,13.)))*0.02*(0.25+gu)*st*min(aK.z,1.5); w+=vec3(fl,fl*0.6,-fl*0.7); } vW=w; vN=n; vUV=aUV+vec2(aK.x>0.5?uCellShift:0.,0.); vK=aK; vTint=iRT.yzw; gl_Position=uVP*vec4(w,1.); }`;
 const FS_TREE=ATL_FN+`in vec3 vW; in vec3 vN; in vec3 vTint; in vec2 vUV; in vec3 vK; in float vVar; out vec4 o; uniform sampler2D uAtlas; uniform sampler2D uBarkT; uniform float uSpecies,uA2C,uBarkC;
 void main(){ if(vW.y<uClipY) discard; vec3 V=normalize(uEye-vW); vec3 N=normalize(vN); vec3 c;
   if(vK.x>0.5){ vec4 t=atl(uAtlas,vUV); float cov=clamp((t.a-0.45)/max(fwidth(t.a),0.001)+0.5,0.,1.); if(uA2C>0.5){ if(cov<0.02) discard; } else if(t.a<0.42) discard; vec3 al=t.rgb/max(t.a,0.01); al=al*al*vTint*0.56; float cl=texture(uNoise,vW.xz*0.06+vW.y*0.045).r, cl2=texture(uNoise,vW.xz*0.83+vW.y*0.61).g, cl3=texture(uNoise,vW.xz*0.021).b; al*=(0.66+0.68*cl)*(0.8+0.4*cl2); al=mix(al,al*vec3(1.3,1.12,0.5),smoothstep(0.5,0.85,cl2)*0.4*vK.y); al=mix(al,al*vec3(0.8,0.95,1.1),smoothstep(0.45,0.8,cl3)*0.5); al=mix(vec3(dot(al,vec3(0.3,0.6,0.1))),al,0.72); al*=mix(mix(vec3(0.92,0.97,0.74),vec3(0.84,0.95,0.9),fract(vVar*3.7)),vec3(1.05,1.0,1.08),vVar*0.6)*(0.84+0.3*fract(vVar*7.3)); float lv=texture(uNoise,vUV*vec2(3.,3.)+vW.xz*0.37).r; al*=0.86+0.28*lv; float cn=texture(uNoise,vW.xz*0.23+vW.y*0.19).b; al*=mix(vec3(0.82,0.92,0.7),vec3(1.1,1.06,1.04),cn);
@@ -2147,8 +2152,9 @@ precision highp float;
 `+ATL_FN+`in vec2 vUV; in vec3 vK; out vec4 o; uniform sampler2D uAtlas; void main(){ if(vK.x>0.5){ if(atl(uAtlas,vUV).a<0.4) discard; } o=vec4(1.); }`;
 const VS_GRASS=`layout(location=0) in vec3 aP; layout(location=4) in vec4 iPS; layout(location=5) in vec4 iSC; layout(location=6) in vec3 iTint;
 uniform mat4 uVP; uniform float uTime,uWind; out vec3 vW; out vec3 vTint; out vec2 vUV; out float vMode; out float vY;
+uniform vec4 uWV; float gustF(vec2 p){ vec2 d=uWV.xy; float a=dot(p,d), c=dot(p,vec2(-d.y,d.x)), v=max(uWV.w,1.)*uTime; return clamp(0.5+0.3*sin((a-v)*0.05+sin(c*0.021)*1.7)+0.2*sin((a-v*1.15)*0.13+c*0.043+1.3)+0.12*sin((a-v*0.8)*0.021+c*0.011+4.),0.,1.); }
 void main(){ vec3 p; float md=iSC.w; if(md>0.5&&md<1.5||md>2.5){ float c=cos(iPS.w), s=sin(iPS.w); vec2 q=vec2(aP.x*iSC.x,(aP.y-0.5)*iSC.x); p=vec3(q.x*c+q.y*s,0.,-q.x*s+q.y*c); }
-  else { float a=iPS.w+aP.z*1.5708; p=vec3(cos(a)*aP.x*iSC.x,aP.y*iSC.y,sin(a)*aP.x*iSC.x); float ph=uTime*1.7+iPS.x*0.6+iPS.z*0.5; p.xz+=vec2(sin(ph)+0.3*sin(ph*2.3),cos(ph*1.3))*aP.y*aP.y*iSC.y*0.14*uWind; }
+  else { float a=iPS.w+aP.z*1.5708; p=vec3(cos(a)*aP.x*iSC.x,aP.y*iSC.y,sin(a)*aP.x*iSC.x); float ph=uTime*1.7+iPS.x*0.6+iPS.z*0.5, gu=gustF(iPS.xz), st=uWV.z, bw=aP.y*aP.y*iSC.y*(0.03+0.22*gu*gu)*st; p.xz+=vec2(sin(ph)+0.3*sin(ph*2.3),cos(ph*1.3))*aP.y*aP.y*iSC.y*0.11*uWind*(0.45+1.1*gu)*(0.45+0.7*st)+uWV.xy*bw; p.y-=bw*0.3; }
   vW=iPS.xyz+p; vUV=vec2(iSC.z+0.01+0.98*(aP.x+0.5),0.01+0.98*(1.-aP.y)); vTint=iTint; vMode=md; vY=aP.y; gl_Position=uVP*vec4(vW,1.); }`;
 const FS_GRASS=ATL_FN+`in vec3 vW; in vec3 vTint; in vec2 vUV; in float vMode; in float vY; out vec4 o; uniform sampler2D uAtlas; uniform float uA2C;
 void main(){ vec4 t=atl(uAtlas,vUV); float cov=clamp((t.a-0.45)/max(fwidth(t.a),0.001)+0.5,0.,1.); if(uA2C>0.5){ if(cov<0.02) discard; } else if(t.a<0.45) discard; vec3 al=t.rgb/max(t.a,0.01); al=al*al; if(vMode<1.5){ al*=vTint*0.95; al=mix(vec3(dot(al,vec3(0.3,0.6,0.1))),al,0.8); } else al*=vTint.g*0.62; 
@@ -2885,7 +2891,7 @@ function genTerrain(){ const season=E.season, snow=E.snow>0;
         else { mat=22; col=bankC; uvm=1; v0=wl; } }
       if(LT&&!vil&&!hard&&j>=10&&j<=17&&ltZone(mile)===1){ const q=ltTideBank(j,season); mat=q[0]; col=q[1]; uvm=0; } quad(pa[j],pb[j],pb[j+1],pa[j+1],mat,col,uvm,v0); }
     // water
-    CB=BWAT; quad(pa[13],pb[13],pb[14],pa[14],0,[inCh?0.8:1,1,1],0); CB=BW;
+    CB=BWAT; quad(pa[13],pb[13],pb[14],pa[14],0,[inCh?0.8:1,Math.min(0.995,canalHalf(sm)/20),1],0); CB=BW;
     // the lock chamber walls drop below the waterline; a simple bed keeps the reflection honest
   } }
 function tunnelStrip(A,B,wl){ const br=HL('#9c6848'), N=6; let pA=[WP(A.s,-2.6,wl),WP(A.s,-2.6,wl+2.4)], pB=[WP(B.s,-2.6,wl),WP(B.s,-2.6,wl+2.4)];
@@ -4288,9 +4294,9 @@ function drawSky(eye,flip){ setCommon(P_sky,null,eye,-1e9); const u=P_sky.u; gl.
 function scenePass(vp,eye,clipY,flip,refl){ setCommon(P_world,vp,eye,clipY); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,signTex); gl.uniform1i(P_world.u.uSign,2); drawBatch(BW); boatMDraw(vp,eye,clipY,false); townMDraw(vp,eye,clipY,false); if(!refl) BOATM.fr++; drawVeg(vp,eye,clipY,refl,false); drawSky(eye,flip); }
 let signTex=tex2D(4,4,new Uint8Array(64));
 function drawVeg(vp,eye,clipY,refl,depthOnly){   const P=depthOnly?P_treeD:P_tree; if(depthOnly){ gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP,false,vp); } else setCommon(P,vp,eye,clipY);
-  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,atlasTex); gl.uniform1i(P.u.uAtlas,3); if(!depthOnly){ gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D,barkTex||atlasTex); gl.uniform1i(P.u.uBarkT,4); } const a2c=!depthOnly&&!refl&&MSAA; if(!depthOnly) gl.uniform1f(P.u.uA2C,a2c?1:0); if(a2c) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(P.u.uTime,animT); gl.uniform1f(P.u.uWind,E.w==='rain'||E.w==='snow'?0.11:0.06);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,atlasTex); gl.uniform1i(P.u.uAtlas,3); if(!depthOnly){ gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D,barkTex||atlasTex); gl.uniform1i(P.u.uBarkT,4); } const a2c=!depthOnly&&!refl&&MSAA; if(!depthOnly) gl.uniform1f(P.u.uA2C,a2c?1:0); if(a2c) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(P.u.uTime,animT); wildWV(P); gl.uniform1f(P.u.uWind,E.w==='rain'||E.w==='snow'?0.11:0.06);
   for(const T of TREES){ if(!T.n) continue; if(!depthOnly){ gl.uniform1f(P.u.uSpecies,T.bark); gl.uniform1f(P.u.uBarkC,barkTex&&BARKCOL[T.sp]!==undefined?BARKCOL[T.sp]:-1); } gl.uniform1f(P.u.uCellShift,T.ever?0:E.season===3?(T.sp===1?3:(T.wc||3)-T.cell):T.sp===7?(E.season===0?1:E.season===2?2:0):0); gl.bindVertexArray(T.vao); if(!T.up){ gl.bindBuffer(gl.ARRAY_BUFFER,T.ib); gl.bufferSubData(gl.ARRAY_BUFFER,0,T.inst,0,T.n*8); T.up=1; } gl.drawArraysInstanced(gl.TRIANGLES,0,T.nv,T.n); }
-  if(!depthOnly&&!refl&&grassN){ setCommon(P_grass,vp,eye,clipY); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,atlasTex); gl.uniform1i(P_grass.u.uAtlas,3); gl.uniform1f(P_grass.u.uA2C,a2c?1:0); gl.uniform1f(P_grass.u.uWind,E.w==='rain'?1.6:1); gl.bindVertexArray(grassVAO); gl.bindBuffer(gl.ARRAY_BUFFER,grassIB); gl.bufferSubData(gl.ARRAY_BUFFER,0,grassI,0,grassN*11); gl.drawArraysInstanced(gl.TRIANGLES,0,12,grassN); }
+  if(!depthOnly&&!refl&&grassN){ setCommon(P_grass,vp,eye,clipY); wildWV(P_grass); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D,atlasTex); gl.uniform1i(P_grass.u.uAtlas,3); gl.uniform1f(P_grass.u.uA2C,a2c?1:0); gl.uniform1f(P_grass.u.uWind,E.w==='rain'?1.6:1); gl.bindVertexArray(grassVAO); gl.bindBuffer(gl.ARRAY_BUFFER,grassIB); gl.bufferSubData(gl.ARRAY_BUFFER,0,grassI,0,grassN*11); gl.drawArraysInstanced(gl.TRIANGLES,0,12,grassN); }
   gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
  }
 // ---- birds: swans on the water and in flight, small birds between the trees (sizes are estimates) ----
@@ -4366,6 +4372,89 @@ function tbirdGL(F,b){ const K=[['#6b5a44','#d8642a'],['#4a78b0','#e8d24a'],['#1
   B(0,0,0,0.075,0.045,0.045,bk); B(0.02,0,-0.012,0.06,0.04,0.038,br); B(0.075,0,0.03,0.035,0.032,0.032,bk); cyl(F,0.1*k,0,0.03*k,0.135*k,0,0.025*k,0.01*k,0.003*k,11,HL(b.kind===2?'#e8a020':'#2a2622'),4);
   quad(P(-0.06,-0.018,0.005),P(-0.06,0.018,0.005),P(-0.16,0.022,0),P(-0.16,-0.022,0),11,bk);
   if(b.to){ const burst=Math.sin(b.u*b.len*0.55)>-0.2, fl=burst?Math.sin(animT*42+b.ph)*1.1:-1.2, cf=Math.cos(fl), sf=Math.sin(fl); for(const m of [-1,1]) quad(P(0.04,m*0.03,0.02),P(-0.04,m*0.03,0.02),P(-0.05,m*(0.03+0.12*cf),0.02+0.12*sf),P(0.03,m*(0.03+0.13*cf),0.02+0.13*sf),11,bk); } }
+// ---- wildlife and moving water (Beau 2026-12-17, "make it come alive"): life-size grey herons that stand on the bank a few boat
+// lengths ahead, lift off as the boat comes up and land again further along; a kingfisher that flashes past low over the water;
+// the wind as travelling gusts (shared with the tree, reed and water shaders); the wakes of Merrily and passing boats.
+// Sizes are life size from field guides (estimates): heron 0.95 m tall, 1.8 m wingspan; kingfisher 0.16 m long.
+const WR=Math.random; const WILDK={her:new Map(),kf:null,wv:[0,1,0.5,3],wvT:-1,lapT:0};
+function heronSpot(b){ if(hash(b*71+5)>0.55) return null; const s=b*420+60+hash(b*13+2)*300; if(!heronOk(s)) return null;
+  let side=hash(b*37+9)<0.72?-1:1; if(side<0&&typeof MOORED!=='undefined'&&MOORED.some(m=>Math.abs(m.x-s)<26)) side=1; return {s,side,b}; }
+function heronOk(s){ try{ return !(lockDist(s)<35||tunAt(s,25)||aqF(s)>0||Math.abs(bridgeDist(s))<16||vilAt(s)||(typeof townQ==='function'&&townQ(s))||(typeof marDist==='function'&&marDist(s)<70)); }catch(e){ return false; } }
+// it stands in the shallow margin just off the bank, legs in the water, clear of the reeds behind
+function heronPlace(s,side){ const hw=canalHalf(s), l=side*(hw-0.32); return {l,h:waterLevelAt(s)-0.13}; }
+function heronTick(dt){ const day=sunlight()>0.06, H=WILDK.her, b0=Math.floor((S.x-450)/420), b1=Math.floor((S.x+450)/420);
+  for(let b=b0;b<=b1;b++){ if(H.has(b)) continue; const sp=heronSpot(b); if(!sp) { H.set(b,null); continue; } const p=heronPlace(sp.s,sp.side); H.set(b,{b,s:sp.s,l:p.l,h:p.h,side:sp.side,mode:'stand',t:0,cool:0,hops:0,neck:0,ph:hash(b*3+1)*6,yaw:sp.side<0?Math.PI/2:-Math.PI/2}); }
+  for(const [b,h] of H){ if(!h){ if(b<b0-2||b>b1+2) H.delete(b); continue; } if(h.mode==='stand'&&Math.abs(h.s-S.x)>700){ H.delete(b); continue; }
+    h.t+=dt; h.cool=Math.max(0,h.cool-dt);
+    const f=S.foot, dBoat=Math.hypot(h.s-S.x,h.l-boatLat), dFoot=f&&!f.ride?Math.hypot(h.s-f.s,h.l-f.l):1e9, moving=Math.abs(S.speed||0)>0.25;
+    if(h.mode==='stand'||h.mode==='alert'){ const near=Math.min(dBoat-(moving?0:8),dFoot); h.neck+=((near<48?1:0.12+0.08*Math.sin(animT*0.13+h.ph))-h.neck)*Math.min(1,dt*1.8); h.mode=near<48?'alert':'stand';
+      if(day&&h.cool<=0&&(dBoat<(moving?21:12)||dFoot<13)){ h.mode='lift'; h.t=0; } }
+    else if(h.mode==='lift'){ h.neck+=(0.3-h.neck)*Math.min(1,dt*4); if(h.t>0.55) heronFly(h); }
+    else if(h.mode==='fly'){ h.u+=dt/h.dur; const u=Math.min(1,h.u), e=u<0.5?u*u*2*(1.5-u):u, s=h.from[0]+(h.to[0]-h.from[0])*sstep(0,1,u), l=h.from[1]+(h.to[1]-h.from[1])*sstep(0,1,u);
+      const base=h.from[2]+(h.to[2]-h.from[2])*u, lift=Math.pow(Math.sin(Math.PI*Math.min(1,u*1.15)),0.6)*h.peak; h.vs=(s-h.s)/Math.max(dt,1e-3); h.vl=(l-h.l)/Math.max(dt,1e-3); h.s=s; h.l=l; h.h=base+lift*(u<0.87?1:Math.max(0,(1-u)/0.13)); void e;
+      if(u>0.03&&Math.abs(h.vs)+Math.abs(h.vl)>0.2) h.yaw=Math.atan2(h.vl,h.vs);
+      if(u>=1){ h.mode='stand'; h.t=0; h.cool=4; h.neck=0.8; h.yaw=h.side<0?Math.PI/2:-Math.PI/2; h.h=h.to[2]; } } }
+  if(!day) for(const h of H.values()) if(h&&h.mode==='fly'&&h.u<0.2) h.u=1; }
+function heronFly(h){ const away=Math.sign(h.s-S.x)||S.dir||1; let back=h.hops>=2+(h.b%2), D=back?-(150+WR()*90):(75+WR()*110), ts=h.s+away*D, tries=0;
+  while(!heronOk(ts)&&tries<12){ ts+=away*(back?-25:25); tries++; } if(tries>=12){ back=true; ts=h.s-away*170; }
+  let cross=false; for(let x=Math.min(h.s,ts);x<Math.max(h.s,ts);x+=20) if(tunAt(x)){ cross=true; break; } if(cross){ back=!back; ts=h.s+(back?-away*170:away*120); if(!heronOk(ts)){ h.mode='stand'; h.cool=6; return; } }
+  let br=false; for(const B of BRIDGES){ if(B.x>Math.min(h.s,ts)-4&&B.x<Math.max(h.s,ts)+4){ br=true; break; } }
+  const side=WR()<0.72?-1:1, p=heronPlace(ts,side); h.side=side; h.from=[h.s,h.l,h.h]; h.to=[ts,p.l,p.h]; h.u=0; h.peak=back?9+WR()*4:(br?5.6:2.6+WR()*1.6); h.dur=Math.max(4,Math.hypot(ts-h.s,p.l-h.l)/(7.5+WR()*1.5)); h.mode='fly'; h.hops=back?0:h.hops+1;
+  if(Math.abs(h.s-S.x)<120){ spotWild('heron'); if(WR()<0.75) sndHeron(h); } }
+function sndHeron(h){ if(!SND.ctx||!SND.on) return; const p=clamp((h.l-boatLat)/14,-1,1), v=clamp(1-Math.abs(h.s-S.x)/140,0.15,1);
+  sndTone({f0:520,f1:330,dur:0.32,vol:0.035*v,type:'sawtooth',bp:900,q:1.6,pan:p}); sndBurst({f:1400,q:0.9,dur:0.25,vol:0.012*v,pan:p}); }
+// kingfisher: a low, straight, whirring dash along the far side of the cut, close past the boat
+function kfSpawn(){ if(WILDK.kf||tunAt(S.x,80)) return; const d=Math.abs(S.speed||0)>0.2?(S.dir||1):(WR()<0.5?-1:1), s0=S.x+d*(60+WR()*25); if(lockDist(s0)<12) return;
+  const hw=canalHalf(s0); WILDK.kf={s:s0,v:-d*(9+WR()*3),l:-(hw*0.35+WR()*hw*0.35)*(WR()<0.8?1:-1),h0:0.45+WR()*0.35,t:0,ph:WR()*6,seen:0}; }
+function kfTick(dt){ const k=WILDK.kf; if(!k) return; k.t+=dt; k.s+=k.v*dt; const dd=Math.abs(k.s-S.x);
+  if(!k.seen&&dd<32){ k.seen=1; spotWild('kingfisher'); if(SND.ctx&&SND.on){ const p=clamp((k.l-boatLat)/10,-1,1); sndTone({f0:4300,f1:3700,dur:0.11,vol:0.03,pan:p}); sndTone({t:0.16,f0:4400,f1:3800,dur:0.1,vol:0.025,pan:p}); } }
+  if((k.s-S.x)*Math.sign(k.v)>90||k.t>25||sunlight()<0.1) WILDK.kf=null; }
+function wildTick(dt){ try{ heronTick(dt); }catch(e){ if(!window.__whE){ window.__whE=1; console.warn('heron',e); } } try{ kfTick(dt); }catch(e){ WILDK.kf=null; } }
+// ---- drawing ----
+function heronGL(F,o){ const g=HL('#72777c'), gD=HL('#5a5f64'), pale=HL('#c4c2bb'), wh=HL('#dddcd5'), bk=HL('#1c1d1f'), pr=HL('#2a2c30'), bill=HL('#cf9e3a'), leg=HL('#9c8c60'), eye=HL('#e3cc3c'), near=o.near!==false;
+  const B=(a,b,c,ra,rb,rc,col,n,G)=>ball(G||F,a,b,c,ra,rb,rc,11,col,near?(n||7):5), C=(p,q,r0,r1,col,n,G)=>cyl(G||F,p[0],p[1],p[2],q[0],q[1],q[2],r0,r1,11,col,near?(n||5):4);
+  const head=(H,tilt)=>{ B(H[0],0,H[2],0.05,0.034,0.036,wh); for(const m of [-1,1]){ C([H[0]+0.012,m*0.029,H[2]+0.012],[H[0]-0.075,m*0.018,H[2]+0.006],0.008,0.006,bk,4); B(H[0]+0.026,m*0.03,H[2]+0.008,0.007,0.005,0.007,eye,4); }
+    C([H[0]-0.04,0,H[2]+0.022],[H[0]-0.18,0.008,H[2]-0.02+tilt],0.006,0.0015,bk,4); C([H[0]-0.04,0,H[2]+0.018],[H[0]-0.16,-0.01,H[2]-0.03+tilt],0.005,0.0015,bk,4);
+    C([H[0]+0.038,0,H[2]-0.002],[H[0]+0.165,0,H[2]-0.024],0.016,0.002,bill,6); };
+  if(!o.fly){ const cr=o.cr||0, p=clamp(o.neck||0,0,1), bc=0.6-0.1*cr, ti=0.42+0.18*p, cp=Math.cos(ti), sp=Math.sin(ti), Fr=(a,b,c)=>F(a*cp-c*sp,b,bc+a*sp+c*cp);
+    for(const m of [-1,1]){ const ft=[0,m*0.06,0], an=[-0.012+0.07*cr,m*0.062,0.27-0.06*cr], kn=[0.02,m*0.05,bc-0.08]; C(ft,an,0.009,0.011,leg,4); C(an,kn,0.011,0.016,leg,4);
+      if(near){ C(ft,[0.095,m*0.075,0.004],0.005,0.003,leg,3); C(ft,[0.05,m*0.115,0.004],0.005,0.003,leg,3); C(ft,[-0.05,m*0.055,0.004],0.005,0.003,leg,3); } }
+    B(0,0,0,0.2,0.1,0.11,g,8,Fr); B(0.1,0,-0.035,0.11,0.085,0.085,pale,7,Fr); B(0.06,0,-0.1,0.08,0.05,0.06,pale,6,Fr);
+    for(const m of [-1,1]){ B(-0.04,m*0.07,0.02,0.2,0.045,0.1,g,7,Fr); B(0.08,m*0.083,0.03,0.05,0.022,0.04,bk,5,Fr); B(-0.2,m*0.05,-0.005,0.13,0.03,0.045,pr,5,Fr); }
+    B(-0.25,0,-0.02,0.08,0.05,0.025,gD,5,Fr);
+    const L=(x,y)=>x+(y-x)*p, P=[[0.15,0,bc+0.08],[L(0.21,0.23),0,L(bc+0.13,bc+0.26)],[L(0.16,0.2),0,L(bc+0.19,bc+0.38)],[L(0.18,0.245),0,L(bc+0.23,bc+0.47)]];
+    for(let i=0;i<3;i++) C(P[i],P[i+1],0.042-i*0.006,0.036-i*0.006,pale,6); if(near) for(let i=0;i<3;i++){ const q=P[i], r=P[i+1]; for(const t of [0.3,0.75]) B(q[0]+(r[0]-q[0])*t+0.03,0,q[2]+(r[2]-q[2])*t,0.01,0.007,0.016,bk,4); }
+    head(P[3],0); return; }
+  // in flight: neck drawn back onto the shoulders, legs trailing, broad bowed wings
+  const ph=o.ph||0, gl_=o.glide||0, fl=gl_>0.5?-0.12:Math.sin(ph), f2=gl_>0.5?-0.2:Math.sin(ph-0.7);
+  B(0,0,0,0.22,0.1,0.1,g,8); B(0.06,0,-0.035,0.14,0.08,0.065,pale,7); B(0.17,0,-0.01,0.09,0.06,0.07,pale,6); B(-0.22,0,0,0.07,0.06,0.02,gD,5); head([0.25,0,0.02],0.02);
+  const dl=o.legs||0; for(const m of [-1,1]){ const e=[-0.62+0.2*dl,m*0.03,-0.05-0.3*dl]; C([-0.12,m*0.03,-0.04],e,0.011,0.009,leg,4); C(e,[e[0]-0.07+0.06*dl,m*0.03,e[2]-0.01-0.05*dl],0.006,0.003,leg,3); }
+  for(const m of [-1,1]){ const zw=fl*0.36-0.02, zt=zw+f2*0.34-0.09, P=(a,b,c)=>F(a,m*b,c);
+    const cv=HL('#7a7f84'), sec=HL('#3b3e43'); quad(P(0.13,0.08,0.02),P(0.15,0.47,zw),P(-0.09,0.47,zw),P(-0.1,0.08,0.01),11,cv); quad(P(-0.1,0.08,0.01),P(-0.09,0.47,zw),P(-0.2,0.47,zw-0.004),P(-0.22,0.08,0.0),11,sec);
+    quad(P(0.135,0.09,0.025),P(0.155,0.46,zw+0.004),P(0.125,0.46,zw+0.004),P(0.105,0.09,0.024),11,HL('#a4a8ab'));
+    const z8=zw+(zt-zw)*0.75; quad(P(0.15,0.47,zw),P(0.05,0.8,z8),P(-0.12,0.8,z8),P(-0.2,0.47,zw),11,pr);
+    if(near) for(let q=0;q<4;q++){ const a0=0.04-q*0.04; quad(P(a0,0.8,z8),P(a0-0.01,0.98-q*0.03,zt),P(a0-0.035,0.97-q*0.03,zt),P(a0-0.035,0.8,z8),11,pr); } } }
+function kfGL(F,ph,near){ const blue=HL('#1c80ba'), bD=HL('#155f8c'), cyan=HL('#4ccbec'), org=HL('#d4662a'), wh=HL('#f0ece0'), bk=HL('#141414'), B=(a,b,c,ra,rb,rc,col)=>ball(F,a,b,c,ra,rb,rc,11,col,near?6:4);
+  B(0,0,0,0.045,0.021,0.022,blue); B(0.005,0,-0.01,0.04,0.019,0.016,org); B(-0.008,0,0.016,0.04,0.008,0.008,cyan); B(0.046,0,0.008,0.024,0.02,0.021,blue); B(-0.06,0,0.004,0.026,0.012,0.006,bD);
+  if(near) for(const m of [-1,1]){ B(0.052,m*0.016,0.002,0.011,0.005,0.007,org); B(0.036,m*0.017,-0.003,0.007,0.005,0.006,wh); }
+  cyl(F,0.066,0,0.006,0.108,0,0.002,0.0055,0.001,11,bk,4);
+  const fl=Math.sin(animT*58+ph), cf=Math.cos(fl), sf=Math.sin(fl); for(const m of [-1,1]) quad(F(0.025,m*0.02,0.012),F(-0.02,m*0.02,0.012),F(-0.03,m*(0.02+0.1*cf),0.012+0.1*sf),F(0.015,m*(0.02+0.11*cf),0.012+0.11*sf),11,blue); }
+function wildGL(dOf){ const day=sunlight()>0.06;
+  if(day) for(const h of WILDK.her.values()){ if(!h) continue; const d=dOf(h.s); if(d<-30||d>340) continue; const near=d<130&&Math.abs(h.s-S.x)<140;
+    if(h.mode==='fly'){ const u=h.u||0; heronGL(frame3(h.s,h.l,h.h+0.55,h.yaw,1),{fly:1,ph:animT*10.5+h.ph,glide:u>0.8||(u>0.35&&u<0.55&&h.peak<6)?1:0,legs:u>0.84?(u-0.84)/0.16:0,near}); }
+    else heronGL(frame3(h.s,h.l,h.h,h.yaw+0.25*Math.sin(h.ph),1),{neck:h.neck,cr:h.mode==='lift'?Math.min(1,h.t/0.4):0,near}); }
+  const k=WILDK.kf; if(k){ const d=dOf(k.s); if(d>-20&&d<200){ const wl=waterLevelAt(k.s); kfGL(frame3(k.s,k.l+Math.sin(k.t*2.3+k.ph)*0.25,wl+k.h0+Math.sin(k.t*6+k.ph)*0.06,k.v>0?0:Math.PI,1),k.ph,d<90); } } }
+// ---- the wind: one gust field for trees, reeds, grass and the water. Direction and strength come from the weather (S.wind) ----
+function wildWind(){ const t=animT; if(WILDK.wvT===t) return WILDK.wv; const dt=WILDK.wvT<0?1:clamp(t-WILDK.wvT,0,0.5); WILDK.wvT=t;
+  const w=(typeof S!=='undefined'&&S&&S.wind)?S.wind:{from:3.9,sp:6}, to=w.from+Math.PI, ws=w.sp*0.447, st=clamp(ws/5.5,0.22,1.0), V=WILDK.wv, k=Math.min(1,dt*0.4);
+  const dx=Math.sin(to), dz=Math.cos(to); V[0]+=(dx-V[0])*k; V[1]+=(dz-V[1])*k; const n=Math.hypot(V[0],V[1])||1; V[0]/=n; V[1]/=n; V[2]+=(st-V[2])*k; V[3]+=(Math.max(1.5,ws)-V[3])*k; return V; }
+function wildWV(P){ if(!P||!P.u||!P.u.uWV) return; const V=wildWind(); gl.uniform4f(P.u.uWV,V[0],V[1],V[2],V[3]); }
+// up to three other boats' wakes for the water shader: stern position along, across, speed (0..1), direction
+const WAKE_OB=new Float32Array(12);
+function wildOB(P){ if(!P||!P.u||!P.u.uOB) return; WAKE_OB.fill(0); let n=0; if(typeof TRAFFIC!=='undefined'){ const L=TRAFFIC.filter(t=>Math.abs(t.x-S.x)<260&&Math.abs(t.v||0)>0.1).sort((a,b)=>Math.abs(a.x-S.x)-Math.abs(b.x-S.x));
+  for(const t of L){ if(n>=3) break; const d=Math.sign(t.v)||1; WAKE_OB[n*4]=t.x-d*8; WAKE_OB[n*4+1]=t.lat||0; WAKE_OB[n*4+2]=clamp(Math.abs(t.v)/3.5,0,1); WAKE_OB[n*4+3]=d; n++; } }
+  gl.uniform4fv(P.u.uOB,WAKE_OB); }
+R_.wildTick=wildTick; R_.kfSpawn=kfSpawn; R_.WILDK=WILDK; R_.heronSpot=heronSpot;
 function birdsGL(lo,hi,dOf,sl){ const white=HL('#eeeee6'), grey=HL('#8f887c'), roost=sl<0.12;
   for(let b=Math.floor(lo/350); b<=Math.floor(hi/350); b++){ const f=swanFlock(b); if(!f) continue; const d=dOf(f.s); if(d<-30||d>330) continue; const hw=canalHalf(f.s);
     for(let i=0;i<f.n;i++){ const h1=hash(b*101+i*13), h3=hash(b*211+i*29); let s=f.s+(h1-0.5)*16+Math.sin(animT*0.045+h1*20)*5, l=(h3-0.5)*hw*1.2+Math.sin(animT*0.06+h3*20)*hw*0.25; if(roost) l=-(hw-0.7);
@@ -4382,7 +4471,7 @@ function birdsGL(lo,hi,dOf,sl){ const white=HL('#eeeee6'), grey=HL('#8f887c'), r
       const kind=f.moor?3:i>=f.ad?2:(hash(b*77+i*3)<0.55?0:1), kk=f.fam&&i===f.ad-1?1:kind, yaw=Math.atan2(dl,ds), wl=waterLevelAt(s)+Math.sin(animT*1.6+i*1.9)*0.006-0.012;
       duckGL(frame3(s,l,wl,yaw,1),kk,h1*7+i*0.37,Math.abs(s-S.x)>70&&d>70); } }
   if(skein){ const d=dOf(skein.x); if(d>-90&&d<620){ const sg=Math.sign(skein.v); for(let i=0;i<skein.n;i++){ const r=Math.ceil(i/2), sd=i%2?1:-1, s=skein.x-sg*r*2.6, l=skein.l+(i?sd*r*1.9:0), h=waterLevelAt(S.x)+skein.h+Math.sin(animT*0.7+i)*0.3; swanGL(frame3(s,l,h,0,sg),1,white,true,i*0.7); } } }
-  for(const b of tbirds){ const d=dOf(b.s); if(d<-20||d>200) continue; tbirdGL(frame3(b.s,b.l,b.h,Math.atan2(b.dl,b.ds),1),b); } }
+  for(const b of tbirds){ const d=dOf(b.s); if(d<-20||d>200) continue; tbirdGL(frame3(b.s,b.l,b.h,Math.atan2(b.dl,b.ds),1),b); } try{ wildGL(dOf); }catch(e){ if(!window.__wgE){ window.__wgE=1; console.warn('wild gl',e); } } }
 // ---- autumn leaves as real objects in the world (Beau, 2026-11-23): shed by the deciduous trees actually standing nearby, life-size,
 // fluttering and drifting on the wind, then lying on the grass and towpath, floating on the canal, or settling on Merrily's roof.
 // Where there are no trees (in town) none fall. Nothing is drawn in the cabin views.
@@ -4712,7 +4801,7 @@ R_.draw=function(){ { const now=performance.now(), dtf=now-lastT; lastT=now; if(
   // 3: the view
   gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,GW,GH); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   scenePass(vp,[ex,ey,ez],-1e9,1,false);
-  setCommon(P_water,vp,[ex,ey,ez],-1e9); { const u=P_water.u; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,rfTex); gl.uniform1i(u.uRefl,2); gl.uniform2f(u.uRes,GW,GH); gl.uniform3f(u.uHB,PERI?4.57:9,PERI?3.05:8.3,PERI?-0.72:0); gl.uniform1f(u.uLeaf,[0.05,0.07,0.34,0.1][E.season]*(0.08+0.92*LVS.k)); /* leaves on the water only where trees stand near (Beau, 2026-11-23) */ gl.uniform4f(u.uBoat,S.x-S.dir*(PERI?4.57:9),boatLat,clamp(Math.abs(S.speed)/3.5,0,1),S.dir); gl.uniform3f(u.uHull,Math.cos(S.yaw),Math.sin(S.yaw),inCabinView()?1:0); gl.uniform1f(u.uRipple,(E.w==='rain'?0.5:E.w==='clear'?0.2:0.28)); gl.uniform1f(u.uIce,E.iced); gl.uniform1f(u.uReflOn,doRefl?1:0); gl.uniform3fv(u.uWaterCol,E.season===3?[0.05,0.07,0.06]:[0.045,0.075,0.05]); }
+  setCommon(P_water,vp,[ex,ey,ez],-1e9); wildWV(P_water); wildOB(P_water); { const u=P_water.u; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,rfTex); gl.uniform1i(u.uRefl,2); gl.uniform2f(u.uRes,GW,GH); gl.uniform3f(u.uHB,PERI?4.57:9,PERI?3.05:8.3,PERI?-0.72:0); gl.uniform1f(u.uLeaf,[0.05,0.07,0.34,0.1][E.season]*(0.08+0.92*LVS.k)); /* leaves on the water only where trees stand near (Beau, 2026-11-23) */ gl.uniform4f(u.uBoat,S.x-S.dir*(PERI?4.57:9),boatLat,clamp(Math.abs(S.speed)/3.5,0,1),S.dir); gl.uniform3f(u.uHull,Math.cos(S.yaw),Math.sin(S.yaw),inCabinView()?1:0); gl.uniform1f(u.uRipple,(E.w==='rain'?0.5:E.w==='clear'?0.2:0.28)); gl.uniform1f(u.uIce,E.iced); gl.uniform1f(u.uReflOn,doRefl?1:0); gl.uniform3fv(u.uWaterCol,E.season===3?[0.05,0.07,0.06]:[0.045,0.075,0.05]); }
   drawBatch(BWAT);
   drawFX(vp,[ex,ey,ez]);
   gl.bindVertexArray(null);
@@ -6513,7 +6602,7 @@ function openJournal(tab='ambitions'){
   <p><b>Night.</b> It gets dark. Cruise with the headlight on, or better, moor up somewhere quiet. The tunnel is always dark.</p>`; }
   openModal(h,'journal');
 }
-function hintWild(id){ return {mallard:'Common on any stretch.',swan:'Often near villages.',moorhen:'Look along the reeds.',heron:'Not on this water at present.',kingfisher:'Rare, fast, daytime. Be quick.',vole:'Spring and summer days.',otter:'Dusk and dawn, if you are lucky.',deer:'In the half-light, at the field edge.',owl:'Heard after dark, not yet seen.',bats:'At dusk in the warmer months.'}[id]; }
+function hintWild(id){ return {mallard:'Common on any stretch.',swan:'Often near villages.',moorhen:'Look along the reeds.',heron:'Watch the banks a few boat lengths ahead.',kingfisher:'Rare, fast, daytime. Be quick.',vole:'Spring and summer days.',otter:'Dusk and dawn, if you are lucky.',deer:'In the half-light, at the field edge.',owl:'Heard after dark, not yet seen.',bats:'At dusk in the warmer months.'}[id]; }
 
 // ---------- towns on foot: walk-up service points (which services a town has, and where they stand, are estimates) ----------
 function servicePts(p){ if(p._sp) return p._sp; const HM=p.ham||null; /* in a hamlet or small town of its own the pub is its inn and the shop is its shop: you press E at their doors, and their names are lettered on them (marks from re/townre.py) */ const o=[], add=(k,ds,name)=>{ const real=p.at&&p.at[k]; let s=real?X0+real:p.x+ds, n=real?99:0; const mk=HM&&(k==='pub'?HM.inn:k==='shop'?HM.store:null); if(mk){ o.push({k,s:tmInv(HM,mk[0]+mk[3]*1.4,mk[1]-mk[2]*1.4)[0],name,p,mk}); return; } while((lockDist(s)<34||Math.abs(bridgeDist(s))<12||aqF(s)>0)&&n++<14) s+=ds<0?-7:7; o.push({k,s,name,p}); };
@@ -8807,7 +8896,7 @@ function swanFlock(b){ if(hash(b*53+11)>0.42) return null; const s=b*350+40+hash
 function duckFlock(b){ const h=hash(b*61+17); if(h>0.62) return null; const s=b*140+15+hash(b*9+4)*110; if(lockDist(s)<30||tunAt(s,15)||aqF(s)>0||Math.abs(bridgeDist(s))<6) return null; const moor=h>0.46;
   if(moor) return {s,n:1+Math.floor(hash(b*23+2)*2),ad:9,moor:true,b}; const ad=2+Math.floor(hash(b*19+1)*4), fam=seasonIdx()<2&&hash(b*29+3)<0.4; return {s,n:fam?ad+3+Math.floor(hash(b*31+6)*5):ad,ad,fam,moor:false,b}; }
 let duckB=-1;
-function updateBirds(dt){ const day=sunlight()>0.12; if(!(GLR.ok&&S.gfx!==0)){ skein=null; tbirds=[]; return; }
+function updateBirds(dt){ const day=sunlight()>0.12; if(!(GLR.ok&&S.gfx!==0)){ skein=null; tbirds=[]; return; } if(GLR.wildTick&&!tunAt(S.x)) GLR.wildTick(dt);
   { const b=Math.floor(S.x/350), f=swanFlock(b); if(f&&b!==swanB&&Math.abs(f.s-S.x)<45&&day){ swanB=b; spotWild('swan'); } }
   { const b=Math.floor(S.x/140), f=duckFlock(b); if(f&&b!==duckB&&Math.abs(f.s-S.x)<30&&day){ duckB=b; spotWild(f.moor?'moorhen':'mallard'); } }
   if(skein){ skein.x+=skein.v*dt; if(Math.abs(skein.x-S.x)>520) skein=null; }
