@@ -6031,7 +6031,7 @@ function updateHUD(force){ try{ if(S) questDraw(); }catch(e){}
   document.getElementById('status').innerHTML=statusText();
   // panel
   const ph=panelHTML(); if(ph!==lastPanel){ document.getElementById('panelBox').innerHTML=ph; lastPanel=ph; }
-  drawMap(); try{ revTick(); }catch(e){} try{ cutTick(); }catch(e){ if(!window.__ctE){ window.__ctE=1; console.warn('cut',e); } } try{ errTick(); }catch(e){ if(!window.__erE){ window.__erE=1; console.warn('errands',e); } } try{ zzTick(); }catch(e){ if(!window.__zzE){ window.__zzE=1; console.warn('sleep',e); } } try{ hbTick(); }catch(e){ if(!window.__hbE){ window.__hbE=1; console.warn('honesty box',e); } } try{ tmapTick(); }catch(e){ if(!window.__tmE){ window.__tmE=1; console.warn('town map',e); } } }
+  drawMap(); try{ revTick(); }catch(e){} try{ rmTick(); }catch(e){ if(!window.__rmTE){ window.__rmTE=1; console.warn('rm',e); } } try{ cutTick(); }catch(e){ if(!window.__ctE){ window.__ctE=1; console.warn('cut',e); } } try{ errTick(); }catch(e){ if(!window.__erE){ window.__erE=1; console.warn('errands',e); } } try{ zzTick(); }catch(e){ if(!window.__zzE){ window.__zzE=1; console.warn('sleep',e); } } try{ hbTick(); }catch(e){ if(!window.__hbE){ window.__hbE=1; console.warn('honesty box',e); } } try{ tmapTick(); }catch(e){ if(!window.__tmE){ window.__tmE=1; console.warn('town map',e); } } }
 function nextFeature(){ let best=null; const dir=S.dir;
   const cands=[...LOCKS.map(k=>({x:k.x0+CHAMBER/2,n:k.name})),...PLACES.map(p=>({x:p.x,n:p.short||p.name})),...TUNNELS.map(t=>({x:dir>0?t.x0:t.x1,n:t.name}))];
   for(const c of cands){ const d=(c.x-S.x)*dir; if(d>40&&(!best||d<best.d)) best={d,n:c.n}; } return best; }
@@ -7609,6 +7609,145 @@ function cutByePage(el,bs,next){ const C=cutH(), P=cutP(); if(P.bye||C.std<1||C.
   if(P.let.length) L.push('Then the towpath claps the two of them off the quay, and Figaro puts the book of letters in the pack where it will keep dry.'); else L.push('Then the towpath claps the two of them off the quay.');
   el.innerHTML='<div style="font:italic 30px Georgia,serif;margin-bottom:14px">The quay at Tewitfield</div><div style="max-width:620px;padding:0 24px;color:#d8cdb4;font-size:17px;line-height:1.6;text-align:left">'+L.map(t=>'<p style="margin:0 0 11px">'+t+'</p>').join('')+'</div><div><button id="cutbye" style="'+bs+'">Go on</button></div>';
   el.querySelector('#cutbye').onclick=e=>{ e.stopPropagation(); next(); }; try{ save(); }catch(e){} return true; }
+
+// ---------------- Beau 2026-12-17: a world that remembers Arthur (pat/remember.js) ----------------
+// 1. The travelling neighbours follow the journey: each one moves along the same water as Merrily, a stop or two ahead or behind, so they turn up again further along (and on the second map).
+//    Reunions far from the last meeting, on new water, or after a good turn heard on the Telegraph get their own lines.
+// 2. Publicans remember Arthur: what he ate, whether he read by the fire or wrote his journal, how long since; strangers' pubs have heard of him once he is known along the cut.
+//    The pubs at Skipton, Five Rise and Bingley keep an old visitors' book with Merrily's hand in it from Easter 1979; Arthur can write a line under hers.
+// 3. Six more memory films of Merrily, from Beau's own photographs of the two of them, each at a moment of the journey (the last plays on mooring at Tewitfield, just before Figaro's film).
+// All wording here is Claude's, flagged to Beau. Not voiced.
+
+// ---- 1. neighbours who travel with you ----
+function nbStops(){ if(NB.stops) return NB.stops; const ps=PLACES.filter(p=>p.x>END0+80&&p.x<END1-80).slice().sort((a,b)=>a.x-b.x), L=[];
+  for(let i=0;i<ps.length;i++){ const p=ps[i]; L.push({x:p.x+150,n:p.short||p.name}); const q=ps[i+1]; if(q&&q.x-p.x>1400) L.push({x:(p.x+q.x)/2,n:'the towpath between '+(p.short||p.name)+' and '+(q.short||q.name)}); }
+  L.sort((a,b)=>a.x-b.x); for(const s of L) s.x=nbFree(s.x); NB.stops=L; return L; }
+// where a neighbour is tied up on day d. They stay put for their usual number of days, then move a stop or two toward a spot just ahead of (or, for Wren, level with) Merrily,
+// never jumping further than a boat could go in the days since they last moved. Saved per map in S.nb.rt.
+function nbWhere(n,d){ const L=nbStops(); if(!L.length) return null; const st=nbSt(), R=st.rt||(st.rt={}), w=(typeof WORLD!=='undefined'?WORLD:'x'), D=S.dir||1, cl=i=>clamp(i,0,L.length-1);
+  let ai=0, bd=1e18; for(let i=0;i<L.length;i++){ const q=Math.abs(L[i].x-S.x); if(q<bd){ bd=q; ai=i; } }
+  const lead=[1,2,0,3][n.slot]; let r=R[n.id];
+  if(!r||r.w!==w||r.n!==L.length){ r=R[n.id]={w,n:L.length,i:cl(ai+D*(n.slot===2?-1:lead)),mv:d-(n.slot%n.stay),d}; }
+  if(d>r.d){ const dm=d-r.mv; r.d=d;
+    if(dm>=n.stay){ const tgt=cl(ai+D*lead), gap=tgt-r.i; if(gap) r.i=cl(r.i+Math.sign(gap)*Math.min(Math.abs(gap),1+2*Math.floor(dm/n.stay))); else r.i=cl(r.i+(((d+n.slot)&1)?1:-1)); r.mv=d; } }
+  return {x:L[r.i].x+n.slot*27,n:L[r.i].n,i:r.i}; }
+
+const RM_NB={
+ dot:{far:'New water for both of us, then. I had you down for turning round at the first hard lock. I\'ve been wrong before. Once, in 1983.',
+      long:'Let\'s have a look at you. Hmm. Colour in your cheeks. You\'ll do.',
+      word:'I hear you did a good turn for {from}. Don\'t pull that face, the whole cut reads that phone. I\'m proud of you, for what it\'s worth.'},
+ sol:{far:'Different water, same Merrily. If they still let me near a signal box I\'d have cleared the line for you myself.',
+      long:'By my reckoning, anyway. I keep a log. Forty years of writing down what went past, you don\'t stop.',
+      word:'The Telegraph says you did right by {from}. In my day that would have gone down the line in Morse, and the whole valley would have known by teatime.'},
+ wren:{far:'I wondered if I\'d see you on this water. I said to the fiddle, if they come, they come. And here you are.',
+      long:'The water\'s longer than it looks on a map, isn\'t it? So are most things worth doing.',
+      word:'{from} was full of you on the Telegraph. I\'ll not embarrass you by reading it out. I might play it, later.'},
+ hattie:{far:'You came all this way! I mean. You came this way too. Same as me. By accident.',
+      long:'I\'ve been looking out for you. For Merrily, I mean. She\'s a lovely boat.',
+      word:'Everyone\'s on about what you did for {from}. Figaro, was that you? It was you, wasn\'t it.'}
+};
+const RM_NBA={far:['Aye, well. She keeps going, so I keep going.','We took the long way. It\'s the only way I know.'],
+ long:['It\'s a small canal. Too small, some days.','Happen it is.','Aye. And not one of them flat.'],
+ word:['It was nowt.','Figaro did the talking. I did the lifting.','Don\'t believe everything you read on that phone.']};
+function rmNbExtra(n,me,L,pl){ const T=RM_NB[n.id]; if(!T) return; const w=(typeof WORLD!=='undefined'?WORLD:'x');
+  if(me.w&&me.w!==w){ L.push(['B',T.far],['A',pick(RM_NBA.far)]); if(n.id==='hattie') L.push(['F','Entirely by accident, signorina. We are very accidental people.']); diary('Met '+n.name+' again on new water, at '+pl+'.'); }
+  else if(me.x!=null&&me.pl&&me.pl!==pl){ const a=Math.min(me.x,S.x), b=Math.max(me.x,S.x), np=PLACES.filter(p=>p.x>a+100&&p.x<b-100).length; if(np>=2){ const ago=day()-(me.d||day()), i=L.findIndex(x=>x[0]==='B'&&/^That was .* It\'s a small canal\.$/.test(x[1])); if(i>=0) L.splice(i,1); L.push(['B',(ago>20?'Weeks':ago<=1?'A day':ago+' days')+' and '+np+' places since '+me.pl+'. '+T.long],['A',pick(RM_NBA.long)]); } }
+  try{ const C=S.cut; if(C&&C.last&&C.last.from&&C.last.d>(me.d||0)&&(me.wd||0)<C.last.d&&!(NEIGH.some(q=>q.name===C.last.from))){ me.wd=C.last.d; L.push(['B',T.word.replace('{from}',C.last.from)],['A',pick(RM_NBA.word)]); } }catch(e){}
+  try{ const R=S.rev, na=R&&R.art?R.art.length:0; if(na>(me.art||0)){ me.art=na; L.push(['B','I saw Figaro in the Northern Courier. I cut it out. It\'s on the fridge.'],['F','The fridge. Arthur, I am on a fridge.'],['A','Don\'t let it go to your head, lad.']); } }catch(e){} }
+
+// ---- 2. publicans who remember ----
+function rmPubSt(){ if(!S.pubv) S.pubv={}; return S.pubv; }
+const rmPubKey=()=>PUB&&PUB.p?pubWKey(PUB.p):'', rmPubWho=k=>pubHash(k,77)<0.5?'landlady':'landlord';
+function rmWhen(ago){ return ago<=0?'earlier today':ago===1?'yesterday':ago<7?ago+' days back':ago<21?'a couple of weeks back':'a good while back'; }
+function rmPubIn(){ const key=rmPubKey(); if(!key) return; const V=rmPubSt(), d=day(), who=rmPubWho(key), w=key.split(':')[0]; let v=V[key], t='';
+  const std=(S.cut&&S.cut.std)||0;
+  if(v&&v.n){ const ago=d-v.d, l=v.now||{}, bits=[];
+    bits.push(pick(['"Arthur! Back again, are you?"','"Well now. Arthur, isn\'t it? Off Merrily."','"Look what the cut\'s washed in. Hello, Arthur."']));
+    if(l.dn) bits.push('"'+l.dn+' last time, '+rmWhen(ago)+'. Same again?"');
+    if(l.read) bits.push('"Your chair by the fire\'s free, if you want it. Nobody else is allowed it."');
+    else if(l.wrote) bits.push('"Still writing in that little book of yours? I keep meaning to ask what goes in it."');
+    if(v.n>=2) bits.push(pick(['"Is Figaro minding the boat? Tell him the regulars were asking."','"Three times now. We\'ll have to put your name on a stool."','"How\'s that robot of yours? Still bossing you about?"']));
+    t='The '+who+' looks up and smiles. '+bits.join(' '); }
+  else if(std>=3) t='The '+who+' looks up. "You\'ll be Arthur, off Merrily. With the robot. Word gets along the cut faster than the boats do. First one\'s on the house, if you\'re eating."';
+  else { const o=Object.entries(V).filter(([k,q])=>k!==key&&k.split(':')[0]===w&&q.now&&q.now.dn&&d-q.d<=5).sort((a,b)=>b[1].d-a[1].d)[0];
+    if(o&&pubHash(key,d)<0.6) t='The '+who+' looks up. "Were you in '+o[1].nm+' '+rmWhen(d-o[1].d)+'? They rang through. Said a gentleman with a brass robot might be along, and he likes his '+o[1].now.dn.charAt(0).toLowerCase()+o[1].now.dn.slice(1)+'."'; }
+  if(!v) v=V[key]={n:0,d:0,nm:PUB.name,now:{}};
+  v.free=(!v.n&&std>=3)?1:0; v.n++; v.d=d; v.nm=PUB.name; v.pl=(placeNear(PUB.s,400)||{}).name||''; v.last=v.now||{}; v.now={};
+  if(t){ setTimeout(()=>{ try{ if(PUB) log(t,'good'); }catch(e){} },900); } }
+function rmPubNote(k,val){ const key=rmPubKey(); if(!key) return; const v=rmPubSt()[key]; if(!v) return; v.now=v.now||{};
+  if(k==='dish'){ v.now.dish=val; const m=PUB_MENU.find(q=>q[0]===val); v.now.dn=m?m[1]:''; if(v.free===1){ v.free=2; S.money+=crq(PUBR.price); setTimeout(()=>{ try{ log('The '+rmPubWho(key)+' waves your money away. "On the house. For Merrily."','good'); }catch(e){} },600); } }
+  else v.now[k]=1;
+  if(k==='ate') memSoon('friday'); }
+function rmUsual(m){ const key=rmPubKey(), v=key&&rmPubSt()[key]; return (v&&v.last&&v.last.dish===m[0])?m[1]+' <small style="opacity:.75">(same as last time)</small>':m[1]; }
+function rmPubBye(){ const key=rmPubKey(), v=key&&rmPubSt()[key]; if(!v) return ''; const std=(S.cut&&S.cut.std)||0; if(v.n>=2||std>=3) return ' '+pick(['"Mind how you go, Arthur. Give Figaro our best."','"Ta-ra, Arthur. Don\'t leave it so long next time."','"See you next time through, love."']); return ''; }
+
+// the old visitors' books: Skipton, Five Rise and Bingley, where Merrily wrote in Easter 1979
+const RM_BOOK={ski:{wh:'Good Friday, 1979',tx:'Setting off tomorrow in a hired boat with four children and a husband who says he can steer. Pray for us.',sg:'Merrily B., Keswick',mem:'stove'},
+ fiv:{wh:'Easter Monday, 1979',tx:'SNOW! Up the Five Rise this morning. The lock keeper says I work the beams better than my husband. Arthur says to write down that he disagrees.',sg:'Merrily B. (and Arthur, under protest)',mem:'fiverise'},
+ bin:{wh:'Easter Monday, 1979',tx:'Snowed in at Bingley with six of us on a boat built for four. Best holiday we have ever had. One day we will come back, just the two of us.',sg:'Merrily and Arthur B., Keswick',mem:'stove'}};
+const RM_STR=[['August 1977','Lovely pint, lovely people, lost a windlass in the lock. If found please return to the Dawsons, Ilkley.'],['June 1978','Our first time on the canal. Will not be the last. The pie was magnificent.'],['October 1980','Rained for a week. Came in here every night. Regret nothing.'],['May 1983','Third year running. The dog says hello.']];
+function rmBookP(){ const p=PUB&&PUB.p; return p&&RM_BOOK[p.id]?RM_BOOK[p.id]:null; }
+function rmBookBtn(){ return rmBookP()?btn('Leaf through the old visitors\' book','pubx','vbook'):''; }
+function rmBook(){ const B=rmBookP(); if(!B) return; const key=rmPubKey(), V=rmPubSt(), v=V[key]||(V[key]={n:1,d:day(),nm:PUB.name,now:{}}); let el=document.getElementById('rmBk');
+  if(!el){ const st=document.createElement('style'); st.textContent=`#rmBk{position:fixed;inset:0;z-index:62;background:rgba(18,12,8,.66);display:none;font-family:Georgia,serif}
+#rmBk .pg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(700px,94vw);max-height:88vh;overflow:auto;background:#f3ead3;background-image:linear-gradient(rgba(120,90,40,.07) 1px,transparent 1px);background-size:100% 30px;color:#3a2c1c;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.6),inset 0 0 60px rgba(140,100,40,.25);padding:24px 30px}
+#rmBk h2{margin:0 0 2px;font-weight:normal;font-size:23px;color:#5b3a1c}#rmBk .sm{font-size:13px;color:#7d6a4c;margin-bottom:12px;font-style:italic}
+#rmBk .e{margin:0 0 14px;line-height:1.5}#rmBk .e b{display:block;font-weight:normal;font-size:12.5px;color:#8a7350;letter-spacing:.04em}#rmBk .e i{font-family:"Segoe Script","Bradley Hand","Lucida Handwriting",cursive;font-style:normal;font-size:17px;color:#2b3a5a}
+#rmBk .e.m i{color:#1f2f63}#rmBk .e.a i{color:#3a2a1a}#rmBk .n{font-style:italic;color:#5d4a30;margin:8px 0 12px;font-size:15px}
+#rmBk button{font:15px Georgia,serif;background:#0b3438;color:#f6efdf;border:0;border-radius:17px;padding:7px 15px;cursor:pointer;margin:4px 6px 0 0}#rmBk button.q{background:#e6dec9;color:#33302a;border:1px solid #cdbf9d}`; document.head.appendChild(st);
+    el=document.createElement('div'); el.id='rmBk'; document.body.appendChild(el); el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(e.target===el||(b&&b.dataset.k==='x')){ el.style.display='none'; lastPanel=''; return; } if(b&&b.dataset.k==='w'){ rmBookWrite(); } }); }
+  const first=!v.book; v.book=1; const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); const seed=Math.floor(pubHash(key,9)*4);
+  let h='<h2>The visitors\' book</h2><div class="sm">'+E(PUB.name)+'. The '+rmPubWho(key)+' keeps the old ones behind the bar. This one runs from 1976 to 1984.</div>';
+  for(let i=0;i<2;i++){ const q=RM_STR[(seed+i)%RM_STR.length]; h+='<div class="e"><b>'+q[0]+'</b><i>'+E(q[1])+'</i></div>'; }
+  h+='<div class="e m"><b>'+B.wh+'</b><i>'+E(B.tx)+'<br>'+E(B.sg)+'</i></div>';
+  h+='<div class="n">'+(first?'Her handwriting. You would know it anywhere, the loops on the capitals, the way she underlined things twice. You sit with the book open on the table for a long while.':'Her page. You find it straight away now.')+'</div>';
+  if(v.wrote1) h+='<div class="e a"><b>Day '+v.wrote1+', in a book from the shelf above the old one</b><i>'+E(v.wtx||'')+'<br>A.B.</i></div>';
+  h+=(v.wrote1?'':'<button data-k="w">Ask for this year\'s book and write a line for her</button>')+'<button class="q" data-k="x">Close the book</button>';
+  el.innerHTML='<div class="pg">'+h+'</div>'; el.style.display='block';
+  if(first){ log('In the old visitors\' book at '+PUB.name+', a page in Merrily\'s hand: '+B.wh+'.','good'); diary('Found Merrily\'s handwriting in the visitors\' book at '+PUB.name+', from '+B.wh+'.'); S.happy=clamp(S.happy+4,0,100); try{ memSoon(B.mem); }catch(e){} } }
+function rmBookWrite(){ const key=rmPubKey(), v=rmPubSt()[key], B=rmBookP(); if(!v||!B) return; v.wrote1=day();
+  v.wtx=B.mem==='fiverise'?'Came back, love. Worked the beams myself. Badly. You were right.':'Came back, love. Just the two of us, like you said. Well. And Figaro. You would like him. You do like him.';
+  simulate(10,false); log('You write a line in this year\'s book, under today\'s date, and sign it A.B.','good'); diary('Wrote a line for Merrily in the visitors\' book at '+PUB.name+'.'); rmBook(); }
+
+// ---- 3. memory films from Beau's photographs ----
+Object.assign(MEMS,{
+ figaro:{y:'Keswick, four winters ago',shots:[{img:'art/album/a01.jpg',pos:'50% 40%',push:[48,42,1.12,5],t:'The day the crate came. She signed for him herself, and sat him at the kitchen table like a guest.'},
+   {img:'art/album/a01.jpg',pos:'50% 40%',push:[52,58,1.3,5],t:'She drew him a moustache on the back of an envelope. "There. Now you look like somebody."'},
+   {img:'art/album/a01.jpg',pos:'50% 40%',push:[22,36,1.25,5],t:'"His name is Arthur. He will be rude to you. Stay anyway."'}]},
+ vest:{y:'Keswick, winter 1987',shots:[{img:'art/album/a19.jpg',pos:'50% 45%',push:[66,48,1.14,5],t:'Six weeks of knitting in secret. She held it up and waited for him to say something. He could not.'},
+   {img:'art/album/a09.jpg',pos:'50% 45%',push:[34,50,1.16,5],t:'Her name across the back, in cream wool. "So they know whose you are, Arthur."'},
+   {img:'art/album/a12.jpg',pos:'50% 45%',push:[40,45,1.08,4.5],t:'He has worn it every winter since. Darned at both elbows. Never washed hot.'}]},
+ friday:{y:'Elterwater, every Friday',shots:[{img:'art/album/a05.jpg',pos:'50% 45%',push:[62,60,1.15,5],t:'Friday was pie night. Every week for thirty years she ate his chips while he was talking.'},
+   {img:'art/album/a05.jpg',pos:'50% 45%',push:[30,40,1.2,5],t:'"You don\'t even like chips." "I like yours."'}]},
+ rowing:{y:'Rydal Water, 1974',shots:[{img:'art/album/a20.jpg',pos:'50% 50%',push:[60,45,1.12,5],t:'She hired the rowing boat. He rowed, because she said he would only sulk otherwise.'},
+   {img:'art/album/a20.jpg',pos:'50% 50%',push:[28,48,1.22,5],t:'Halfway across she said, "You do know we\'re going round in a circle?" He did not.'},
+   {img:'art/album/a03.jpg',pos:'50% 50%',push:[52,50,1.12,5],t:'They dried their feet on the jetty and ate the sandwiches she had said she had not packed.'}]},
+ fells:{y:'Loughrigg, summer 1999',shots:[{img:'art/album/a16.jpg',pos:'50% 45%',push:[38,40,1.12,5],t:'The long way round. She stopped where the whole lake opened up and said, "There. That\'s why we came back."'},
+   {img:'art/album/a15.jpg',pos:'50% 45%',push:[46,40,1.14,5],t:'Tea from the flask, the sun on the water. "You\'ve gone quiet, Arthur." "I\'m looking."'},
+   {img:'art/album/a07.jpg',pos:'50% 45%',push:[56,46,1.12,5.5],t:'"Take me up into the fells one day. The long way. No hurry."'}]},
+ justus:{y:'The train to Windermere, the last summer',shots:[{img:'art/album/a14.jpg',pos:'50% 40%',push:[45,38,1.14,5],t:'Her head on his shoulder before Oxenholme. She was asleep by Staveley and swore she was not.'},
+   {img:'art/album/a21.jpg',pos:'50% 40%',push:[50,36,1.16,5.5],t:'"One day, Arthur. Just us. No children, no timetable."'},
+   {img:'art/album/a21.jpg',pos:'50% 40%',push:[50,60,1.04,5],t:'Here we are, love.'}]}
+});
+Object.assign(MEMN,{figaro:'The day Figaro came',vest:'Her name on his back',friday:'Pie night',rowing:'Round in a circle',fells:'The long way',justus:'Just us'});
+
+let RM_T=0;
+function rmTick(){ if(!S||(typeof L3!=='undefined'&&L3.on)) return; const now=performance.now(); if(now-RM_T<2000) return; RM_T=now;
+  if(!S.life||!S.life.war||!S.life.war.mem) return; const W=S.life.war, q=id=>{ if(!W.mem.includes(id)&&!W.memQ.includes(id)) memSoon(id); };
+  try{ if(typeof duoSt==='function'&&duoSt().bond>=25) q('figaro'); }catch(e){}
+  if(S.moored&&!S.foot&&!S.zz&&hourF()>=21.5) q('vest');
+  if(typeof LT!=='undefined'&&LT){ if(LT_X1&&S.x>LT_X1+300&&S.x<END1-6000) q('rowing'); const p=placeNear(S.x,700); if(p&&(p.id==='hes'||p.id==='bol')) q('fells'); } }
+// arriving at Tewitfield, the end of the water: her memory of "one day, just us" plays first, then Figaro's film
+{ const tf0=tewFilm; tewFilm=function(){ try{ if(MEMPLAY) return; const W=S.life&&S.life.war; if(W&&W.mem&&!W.mem.includes('justus')&&tewAt()&&!document.getElementById('tewf')){ const qi=W.memQ.indexOf('justus'); if(qi>=0) W.memQ.splice(qi,1); if(memPlay('justus')){ const iv=setInterval(()=>{ if(!MEMPLAY){ clearInterval(iv); tf0(); } },400); return; } } }catch(e){ console.warn('rm tew',e); } return tf0(); }; }
+
+// ---- the Storylines card ----
+function rmLine(){ const M=nbSt().m, met=NEIGH.filter(n=>M[n.id]&&M[n.id].n>0).length, again=NEIGH.filter(n=>M[n.id]&&M[n.id].n>1).length, V=rmPubSt(), pk=Object.keys(V).filter(k=>V[k].n>0), back=pk.filter(k=>V[k].n>1).length, W=S.life&&S.life.war, seen=W&&W.mem?W.mem.filter(id=>id!=='end').length:0, tot=Object.keys(MEMS).length-1, bk=pk.filter(k=>V[k].book).length;
+  const score=again+back+(bk?1:0)+Math.floor(seen/3);
+  let deep; if(!met) deep='Moor near one of the neighbours\' boats and call. They move along the same water as you, so you will meet them again further on.'; else if(!back) deep='Go back into a pub you have eaten in. The '+'landlord or landlady will remember what you had.'; else if(!bk) deep='The pubs at Skipton, Bingley and the Five Rise keep their old visitors\' books behind the bar. Sit down with your meal and ask to see one.'; else deep='Keep going. The neighbours keep pace with you, the pubs keep count, and the journey brings Merrily back at its own moments.';
+  return {k:'rm',t:'Remembered along the way',what:'Old friends turn up again further along, publicans remember what you had and how long you have been away, and now and then the journey brings back a memory of Merrily.',
+    now:met+' neighbour'+(met===1?'':'s')+' met'+(again?', '+again+' met again':'')+'. '+pk.length+' pub'+(pk.length===1?'':'s')+' know'+(pk.length===1?'s':'')+' your face'+(back?', '+back+(back===1?' has':' have')+' seen you twice or more':'')+'. '+seen+' of '+tot+' memories of Merrily.'+(bk?' You have found her page in '+bk+' visitors\' book'+(bk===1?'':'s')+'.':''),
+    lv:score>=8?3:score>=4?2:score>=1?1:0,names:['Passing through','Recognised','Remembered','Part of the place'],deep,act:[]}; }
+{ const f0=cutLines; cutLines=function(){ const L=f0(); try{ const i=L.findIndex(x=>x.k==='nb'); L.splice(i<0?L.length:i+1,0,rmLine()); }catch(e){ if(!window.__rmLE){ window.__rmLE=1; console.warn('rm line',e); } } return L; }; }
 function figTalk(topic){ if(!S) return; warSt(); figUI(); if(topic==='money'&&S.life.mode===2&&!deskShown()) deskOpen(); const el=document.getElementById('figT'); el.style.display='block'; el.dataset.topic=topic||''; try{ arthGest('call',null,2.5,true); }catch(e){}
   if(!topic){ el.innerHTML=`<div class="ln"><b>Figaro:</b> ${figOpener()}</div><div class="g4">${FIGT.map((t,i)=>`<button class="k" data-f="top" data-g="${t.k}"><kbd>${i+1}</kbd>${t.n}</button>`).join('')}</div><div class="row"><button data-f="x">Not now</button></div>`; return; }
   const r=figSay(topic); el.innerHTML=r.lines.map(([w,t])=>`<div class="ln ${w==='A'?'a':''}"><b>${w==='A'?'Arthur':'Figaro'}:</b> ${t}</div>`).join('')+`<div class="row">${r.acts.map(a=>`<button class="k" data-f="${a.f}" data-g="${a.g==null?'':a.g}">${a.n}</button>`).join('')}<button data-f="back">Something else</button><button data-f="x">Thank you, Figaro</button></div>`;
@@ -8115,9 +8254,6 @@ const NEIGH=[
 const NB={day:-1,call:{},wave:{},rt:0,fig:0,stops:null}, nbOf=id=>NEIGH.find(n=>n.id===id);
 function nbSt(){ if(!S.nb) S.nb={home:S.x,m:{}}; for(const n of NEIGH) if(!S.nb.m[n.id]) S.nb.m[n.id]={n:0,d:0,pl:'',last:'',tea:0,ch:0,st:0,fix:0,swapD:0,tipD:0,today:{}}; return S.nb; }
 function nbFree(x,skip){ const bad=q=>q<END0+70||q>END1-70||lockDist(q)<80||bridgeDist(q)<32||tunAt(q,50)||windDist(q)<45||aqF(q)>0||MOORED.some(m=>m!==skip&&!m.nb&&Math.abs(m.x-q)<25); for(let k=0;k<60;k++){ const q=x+(k%2?-1:1)*Math.ceil(k/2)*13; if(!bad(q)) return q; } return x; }
-function nbStops(){ if(NB.stops) return NB.stops; const st=nbSt(), ps=PLACES.filter(p=>p.x>END0+80&&p.x<END1-80).slice().sort((a,b)=>a.x-b.x), L=[]; for(let i=0;i<ps.length;i++){ const p=ps[i]; L.push({x:p.x+150,n:p.short||p.name}); const q=ps[i+1]; if(q&&q.x-p.x>1400) L.push({x:(p.x+q.x)/2,n:'the towpath between '+(p.short||p.name)+' and '+(q.short||q.name)}); }
-  L.sort((a,b)=>Math.abs(a.x-st.home)-Math.abs(b.x-st.home)); const R=L.slice(0,7).sort((a,b)=>a.x-b.x); for(const s of R) s.x=nbFree(s.x); NB.stops=R; return R; }
-function nbWhere(n,d){ const L=nbStops(); if(!L.length) return null; const k=Math.floor((d+n.off)/n.stay)+n.slot*2, m=Math.max(1,(L.length-1)*2), q=((k%m)+m)%m, i=q<L.length?q:m-q; return {x:L[i].x+n.slot*27,n:L[i].n,i}; }
 function nbPlace(){ nbSt(); const d=day(); for(const n of NEIGH){ let m=MOORED.find(q=>q.nb===n.id); const w=nbWhere(n,d); if(!w) continue; if(!m){ m={x:w.x,col:n.col,name:n.boat,smoke:true,nb:n.id,seed:n.seed}; MOORED.push(m); }
     if(NB.day>=0&&d===NB.day+1&&Math.abs(m.x-w.x)>60&&Math.abs(m.x-S.x)<170&&S.nb.m[n.id].n>0) log(n.boat+' slipped her ropes at first light. '+n.name+' has moved on toward '+w.n+'.');
     m.x=w.x; m.at=w.n; } NB.day=d; }
@@ -8155,9 +8291,9 @@ function nbOpen(id){ const n=nbOf(id), m=MOORED.find(q=>q.nb===id); if(!n||!m) r
   if(!nbAwake()){ return say('The curtains are drawn on '+n.boat+' and the stove is banked for the night. Call in the morning.'); }
   let L; const d=day(), pl=(placeNear(S.x,400)||{}).short||(placeNear(S.x,400)||{}).name||m.at||'the towpath';
   if(!me.n) L=n.first.slice();
-  else { const tier=me.n>=4?2:me.n>=2?1:0; L=[['N',n.hello[tier]]]; if(me.d!==d){ const ago=d-me.d, rc=n.recall[me.last]||''; if(rc) L.push(['B',rc.replace('{pl}',me.pl||'the last place')]); if(ago>=2&&me.pl&&me.pl!==pl) L.push(['B','That was '+(ago>20?'weeks':ago+' days')+' back, at '+me.pl+'. And here we both are at '+pl+'. It\'s a small canal.']); if(me.fix&&me.last!=='fix'&&ago>=1) L.push(['B',n.recall.fix.replace('{pl}',me.fixPl||me.pl)]); if(tier===2) L.push(['F','We are becoming regulars, Arthur. I believe this is called having friends.'],['A','Don\'t make a fuss about it.']); } }
+  else { const tier=me.n>=4?2:me.n>=2?1:0; L=[['N',n.hello[tier]]]; if(me.d!==d){ const ago=d-me.d, rc=n.recall[me.last]||''; if(rc) L.push(['B',rc.replace('{pl}',me.pl||'the last place')]); if(ago>=2&&me.pl&&me.pl!==pl) L.push(['B','That was '+(ago>20?'weeks':ago+' days')+' back, at '+me.pl+'. And here we both are at '+pl+'. It\'s a small canal.']); if(me.fix&&me.last!=='fix'&&ago>=1) L.push(['B',n.recall.fix.replace('{pl}',me.fixPl||me.pl)]); try{ rmNbExtra(n,me,L,pl); }catch(e_){ console.warn('rm nb',e_); } if(tier===2) L.push(['F','We are becoming regulars, Arthur. I believe this is called having friends.'],['A','Don\'t make a fuss about it.']); } }
   if(me.d!==d){ me.n++; me.today={}; if(me.n===1) diary('Met '+n.full+' of the narrowboat '+n.boat+' at '+pl+'.'); else if(me.n===2) diary('Met '+n.name+' and '+n.boat+' again, at '+pl+'. '+(n.she==='she'?'She':'He')+' remembered us.'); }
-  me.d=d; me.pl=pl; me.cur=pl; S.happy=clamp(S.happy+2,0,100); nbShow(n,L); try{ arthGest('wave',null,2.5,true); }catch(e){} }
+  me.d=d; me.pl=pl; me.cur=pl; me.w=(typeof WORLD!=='undefined'?WORLD:'x'); me.x=S.x; S.happy=clamp(S.happy+2,0,100); nbShow(n,L); try{ arthGest('wave',null,2.5,true); }catch(e){} }
 function nbShow(n,L,end){ const el=document.getElementById('nbT'), me=nbSt().m[n.id], sw=n.swap, T=me.today||{}; el.dataset.id=n.id; let h=`<h3>${n.full}, narrowboat ${n.boat}<span>${me.pl||''} · day ${day()}</span></h3>`+nbLines(n,L);
   if(end){ h+=`<div class="g"><button class="k" data-n="x">Back to Merrily</button></div>`; }
   else { const b=(k,t,s,dis)=>`<button data-n="${k}" ${dis?'disabled style="opacity:.5"':''}>${t}<small>${s}</small></button>`; h+='<div class="g">';
@@ -8302,8 +8438,8 @@ function pubFireCam(){ const P=PUB, F_=P.fire, c=pubChairPt(), t=F_.t, ca=Math.c
 function pubCan(){ return !!(GLR.ok&&S&&S.gfx!==0); }
 function pubEnter(p){ if(PUB) return; const q=p?servicePts(p).find(x=>x.k==='pub'):null, f=S.foot, s=q?q.s:(f?f.s:S.x);
   PUBR=pubLayout(p); PUB_MENU=PUBR.menu; PUB={p,name:p?pubName(p):'The Navigation',s,l:canalHalf(s)+16,h:groundLevelAt(s)+60,a:PUBR.A0+0.8,b:(PUBR.door.b||0)-0.05,phi:0,pit:-0.04,st:'in',t:0,menu:0,dish:null,ate:0,sv:0,read:0,wrote:0,bob:0};
-  camFrom=null; camT=1; for(const k in ckeys) ckeys[k]=0; lastPanel=''; log('You push open the door of '+PUB.name+(PUBR.d?', '+PUBR.d.charAt(0).toLowerCase()+PUBR.d.slice(1):'')+'. '+PUBR.smell+' Walk up to the bar to order.','good'); updateHUD(true); }
-function pubLeave(){ if(!PUB) return; pubOClose(); const n=PUB.name; PUB=null; camFrom=null; camT=1; for(const k in ckeys) ckeys[k]=0; lastPanel=''; log('You step back out of '+n+' onto the towpath.'); updateHUD(true); }
+  camFrom=null; camT=1; for(const k in ckeys) ckeys[k]=0; lastPanel=''; log('You push open the door of '+PUB.name+(PUBR.d?', '+PUBR.d.charAt(0).toLowerCase()+PUBR.d.slice(1):'')+'. '+PUBR.smell+' Walk up to the bar to order.','good'); try{ rmPubIn(); }catch(e_){ console.warn('rm pub',e_); } updateHUD(true); }
+function pubLeave(){ if(!PUB) return; pubOClose(); const n=PUB.name, by_=(()=>{ try{ return rmPubBye(); }catch(e){ return ''; } })(); PUB=null; camFrom=null; camT=1; for(const k in ckeys) ckeys[k]=0; lastPanel=''; log('You step back out of '+n+' onto the towpath.'+by_); updateHUD(true); }
 function pubBlocked(a,b){ const R=PUBR, m=0.32; if(a<R.A0+m||a>R.A1-m||b<-R.B+m||b>R.B-m) return true;
   for(const o of R.obs||[]) if(a>o[0]&&a<o[1]&&b>o[2]&&b<o[3]) return true;
   for(const c of R.circ||[]) if(Math.hypot(a-c[0],b-c[1])<c[2]) return true;
@@ -8318,20 +8454,20 @@ function pubDo(arg){ const P=PUB; if(!P) return; lastPanel='';
   if(arg==='leave') return pubLeave();
   if(arg==='ask'){ P.menu=1; return updateHUD(true); }
   if(arg==='leave0'){ P.menu=0; return updateHUD(true); }
-  if(PUB_MENU.some(m=>m[0]===arg)){ if(S.money<PUBR.price){ return say("You can't afford that."); } S.money-=crq(PUBR.price); P.dish=arg; P.plate=(PUB_MENU.find(m=>m[0]===arg)||[])[2]||'pie'; P.menu=0; P.st='toseat'; log('"'+PUB_MENU.find(m=>m[0]===arg)[1]+' and a pint of bitter. That\'s '+PUBR.price+' pounds, love. Sit yourself at '+PUBR.tabTxt+'. I\'ll bring it over."','good'); return updateHUD(true); }
+  if(PUB_MENU.some(m=>m[0]===arg)){ if(S.money<PUBR.price){ return say("You can't afford that."); } S.money-=crq(PUBR.price); try{ rmPubNote('dish',arg); }catch(e_){} P.dish=arg; P.plate=(PUB_MENU.find(m=>m[0]===arg)||[])[2]||'pie'; P.menu=0; P.st='toseat'; log('"'+PUB_MENU.find(m=>m[0]===arg)[1]+' and a pint of bitter. That\'s '+PUBR.price+' pounds, love. Sit yourself at '+PUBR.tabTxt+'. I\'ll bring it over."','good'); return updateHUD(true); }
   if(arg==='sit'){ P.st='sit'; P.a=PUBR.seat.a; P.b=PUBR.seat.b; P.phi=PUBR.seat.phi; P.pit=-0.42; P.sv=0.001; log('You settle in with your back to the wall. '+({inn:'The inglenook crackles.',alehouse:'Somebody is doing the crossword out loud.',barn:'The long room hums.',modern:'A boat slides past the window.',cottage:'The range ticks.',local:'The darts start up.',lake:'The fire ticks.'})[PUBR.sty]); return updateHUD(true); }
   if(arg==='stand'){ P.st=P.ate?'done':'toseat'; P.b=PUBR.stand.b; P.a=PUBR.stand.a; P.phi=0; P.pit=-0.04; return updateHUD(true); }
-  if(arg==='eat'){ if(!P.onT||P.ate) return; P.ate=1; simulate(40,false); if(S.bike&&S.bike.w&&S.foot&&S.bike.wh<EB.cap){ const add=Math.min(EB.cap-S.bike.wh,300); S.bike.wh+=add; log('The landlord lets you plug the bike battery in behind the bar: '+Math.round(add)+' Wh.'); } S.happy=clamp(S.happy+9,0,100); S.energy=clamp(S.energy+6,0,100);
+  if(arg==='eat'){ if(!P.onT||P.ate) return; P.ate=1; try{ rmPubNote('ate'); }catch(e_){} simulate(40,false); if(S.bike&&S.bike.w&&S.foot&&S.bike.wh<EB.cap){ const add=Math.min(EB.cap-S.bike.wh,300); S.bike.wh+=add; log('The landlord lets you plug the bike battery in behind the bar: '+Math.round(add)+' Wh.'); } S.happy=clamp(S.happy+9,0,100); S.energy=clamp(S.energy+6,0,100);
     log(({pie:'The pie is all gravy and pepper. You eat every scrap, and mop the plate.',fish:'Batter that shatters, chips that burn your fingers. You eat the lot.',plough:'Crumbly Lancashire, sharp pickle, good bread. You take your time.'})[P.plate||'pie'],'good'); if(R()<.3){ S.money+=crq(10); log('A boater at the bar puts a second pint on your table. Boaters look after each other.'); } return updateHUD(true); }
-  if(arg==='read'){ const bk=PUB_BOOKS[(P.read+day())%PUB_BOOKS.length]; if(!P.fire){ P.fire={t:0,o:0,bk}; log('You take '+bk+' over to the leather armchair by the fire.'); } simulate(30,false); S.happy=clamp(S.happy+3,0,100); S.energy=clamp(S.energy+1,0,100); P.read++; log(pick(['Half an hour of '+P.fire.bk+'. The fire shifts and settles in the grate.','You read '+P.fire.bk+' for half an hour, the heat of the fire on your shins.','Half an hour by the fire with '+P.fire.bk+'. Someone at the bar laughs, and you turn another page.']),'good'); return updateHUD(true); }
+  if(arg==='read'){ const bk=PUB_BOOKS[(P.read+day())%PUB_BOOKS.length]; if(!P.fire){ P.fire={t:0,o:0,bk}; log('You take '+bk+' over to the leather armchair by the fire.'); } simulate(30,false); S.happy=clamp(S.happy+3,0,100); S.energy=clamp(S.energy+1,0,100); P.read++; try{ rmPubNote('read'); }catch(e_){} log(pick(['Half an hour of '+P.fire.bk+'. The fire shifts and settles in the grate.','You read '+P.fire.bk+' for half an hour, the heat of the fire on your shins.','Half an hour by the fire with '+P.fire.bk+'. Someone at the bar laughs, and you turn another page.']),'good'); return updateHUD(true); }
   if(arg==='fback'){ P.fire=null; P.a=PUBR.seat.a; P.b=PUBR.seat.b; P.phi=PUBR.seat.phi; P.pit=-0.42; log('You mark your page and go back to your table.'); return updateHUD(true); }
-  if(arg==='journal') return pubJournal();
-  if(arg==='photos') return pubPhotos(); }
+  if(arg==='journal'){ try{ rmPubNote('wrote'); }catch(e_){} return pubJournal(); }
+  if(arg==='photos') return pubPhotos(); if(arg==='vbook') return rmBook(); }
 function pubPanel(){ const P=PUB, n=pubNear(); let h=`<h3>${P.name}</h3>`;
   if(P.fire){ h+=`<div class="sub" style="margin:4px 0">Arthur is in the armchair by the fire with ${P.fire.bk}. A and D move round him.</div>`+btn('Read another half hour','pubx','read',false,'primary')+btn('Back to your table','pubx','fback')+btn('Leave the pub','pubx','leave'); return h; }
   if(P.st==='sit'){ h+=`<div class="sub" style="margin:4px 0">${P.onT?(P.ate?'An empty plate, the end of your pint, and nowhere you need to be.':'Your meal is on the table.'):'Your meal is on its way from the kitchen.'} A and D look around.</div>`;
-    h+=btn('Eat your meal (40 min)','pubx','eat',!P.onT||!!P.ate,'primary')+btn('Read by the fire (30 min)','pubx','read')+btn('Write in your journal','pubx','journal')+btn('Look at photos of Merrily','pubx','photos')+phoneBtn()+btn('Stand up','pubx','stand'); }
-  else if(P.menu){ h+=`<div class="sect">At the bar</div><div class="sub" style="margin:4px 0">"What can I get you, love?" Each comes with a pint of bitter, £${PUBR.price} (estimated price).${PUBR.v?'':' This pub is invented.'}</div>`; for(const m of PUB_MENU) h+=btn(m[1],'pubx',m[0],S.money<PUBR.price,'primary'); h+=btn('Nothing just now','pubx','leave0'); }
+    h+=btn('Eat your meal (40 min)','pubx','eat',!P.onT||!!P.ate,'primary')+btn('Read by the fire (30 min)','pubx','read')+btn('Write in your journal','pubx','journal')+btn('Look at photos of Merrily','pubx','photos')+rmBookBtn()+phoneBtn()+btn('Stand up','pubx','stand'); }
+  else if(P.menu){ h+=`<div class="sect">At the bar</div><div class="sub" style="margin:4px 0">"What can I get you, love?" Each comes with a pint of bitter, £${PUBR.price} (estimated price).${PUBR.v?'':' This pub is invented.'}</div>`; for(const m of PUB_MENU) h+=btn(rmUsual(m),'pubx',m[0],S.money<PUBR.price,'primary'); h+=btn('Nothing just now','pubx','leave0'); }
   else { h+=`<div class="sub" style="margin:4px 0">${P.st==='in'?'Walk up to the bar to order. W and S walk, A and D turn.':P.st==='toseat'?'Your table is at '+PUBR.tabTxt+'. Walk over and sit down.':'Fed and watered. The door is behind you.'}</div>`;
     if(n==='bar') h+=btn('<kbd>E</kbd>Order at the bar','pubx','ask',false,'primary'); if(n==='seat') h+=btn('<kbd>E</kbd>Sit down at your table','pubx','sit',false,'primary'); if(P.st==='done') h+=btn('Sit back down','pubx','sit'); h+=btn((n==='door'?'<kbd>E</kbd>':'')+'Leave the pub','pubx','leave'); }
   return h; }
