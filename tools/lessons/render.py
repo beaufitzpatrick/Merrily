@@ -5,7 +5,7 @@ dur=[]
 for i,x in enumerate(d['x']):
   fn=f"{out}/l{d['n']:02d}_{i:02d}.mp3"
   vid,model=V[x['w']]
-  txt=(f"[{x['d']}] " if x.get('d') and model=='eleven_v3' else '')+x['t']
+  txt=((f"[strong Italian accent, {x['d']}] " if x.get('d') else '[strong Italian accent] ') if x['w']=='F' else (f"[{x['d']}] " if x.get('d') and model=='eleven_v3' else ''))+x['t']
   if not os.path.exists(fn):
     req=urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_64",data=json.dumps({'text':txt,'model_id':model}).encode(),headers={'xi-api-key':'dummy','Content-Type':'application/json','Accept':'audio/mpeg'})
     for a in range(4):
