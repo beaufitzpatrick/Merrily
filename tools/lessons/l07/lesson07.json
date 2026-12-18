@@ -1,0 +1,189 @@
+{
+ "n": 7,
+ "id": "waterpoint",
+ "title": "The Water Point",
+ "where": "When the water tank runs low",
+ "tp": 1,
+ "img": [
+  "l07_1",
+  "l07_2",
+  "l07_3",
+  "l07_4",
+  "l07_5",
+  "l07_6",
+  "l07_7",
+  "l07_8",
+  "l07_9",
+  "l07_10",
+  "l07_11",
+  "l07_12",
+  "l07_13",
+  "l07_14",
+  "l07_15",
+  "l07_16"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "The tap's coughing at me. Coughing and spitting."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Then the pump is drinking air, Signore. The tank is nearly empty."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Tank? I thought it just... came out. Like at home."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "At home, a pipe runs under the street. Here, every drop you use, we carried. There is a steel tank under the deck. About three hundred litres."
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "That sounds a lot."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "A bath on land is a hundred and fifty. One man who is careful, a week. One man who sings in the shower, three days."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "I don't sing. Much. So where do we get more?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "A water point. A tap on a post by the towpath, every few miles. The map shows them, and your Canal and River Trust key opens the box if it is locked."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "That key again."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "We tie up, bow by the tap."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Then, before anything, you let the tap run for half a minute."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Why waste it?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "Because the last person may have had a dirty hose on it. And we use our own hose. The blue one, food grade, kept only for drinking water. Never, ever the hose from the Elsan."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "I should hope not."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Now the brass cap on the deck, the one stamped WATER. Not the one stamped DIESEL. Every year, somebody on this canal fills his fuel tank with water, or his water tank with diesel."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "Which is worse?"
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "Both are very expensive, and one of them you can taste for a month.",
+   "d": "gravely"
+  },
+  {
+   "w": "A",
+   "p": 10,
+   "t": "WATER. Cap's off, hose is in. How long?"
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "From empty, perhaps half an hour. Some taps are slow, an hour. Nobody can hurry a water point. So we put the kettle on, or wash the windows."
+  },
+  {
+   "w": "A",
+   "p": 12,
+   "t": "And how do I know when she's full?"
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "Listen. The sound in the pipe climbs, like filling a bottle."
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "Then the breather on the side of the hull begins to spit, and she sits a little lower in the water."
+  },
+  {
+   "w": "A",
+   "p": 14,
+   "t": "So the boat tells you herself."
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "She always does, if you listen. Bravo. Then tap off, cap on tight, and drain the hose before you coil it, so nothing grows inside.",
+   "d": "impressed"
+  },
+  {
+   "w": "A",
+   "p": 15,
+   "t": "There's a boat waiting behind us."
+  },
+  {
+   "w": "F",
+   "p": 15,
+   "t": "Then we do not stay for lunch. A water point is for filling, not for mooring. We fill, we move, we wave."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "And if I'm between taps and running low?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Then the rule of the canal: never pass a water point with half a tank. And in winter, when the taps freeze, you will be very glad of that rule."
+  },
+  {
+   "w": "A",
+   "p": 10,
+   "t": "Run the tap, blue hose, WATER not DIESEL, listen for the spit."
+  },
+  {
+   "w": "F",
+   "p": 16,
+   "t": "And turn the tap off when you brush your teeth, Signore. Merrily used to tell you that too.",
+   "d": "warmly"
+  }
+ ],
+ "learn": [
+  "A narrowboat carries its fresh water in a tank. A coughing tap means it is nearly empty.",
+  "Fill up at a water point, a tap on the towpath, sometimes behind a Canal and River Trust key.",
+  "Run the tap first, and use your own food-grade hose that is kept only for drinking water.",
+  "Check the filler cap says WATER, not DIESEL.",
+  "Filling takes half an hour or more. Listen for the rising note and watch the breather.",
+  "Drain the hose before coiling it. Move off when you are full: a water point is not a mooring.",
+  "Top up whenever you pass a tap with half a tank or less, especially in winter."
+ ]
+}
