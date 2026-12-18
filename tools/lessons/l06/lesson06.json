@@ -1,0 +1,181 @@
+{
+ "n": 6,
+ "id": "mooring",
+ "title": "Mooring Up",
+ "where": "The first mooring on the towpath",
+ "tp": 1,
+ "img": [
+  "l06_1",
+  "l06_2",
+  "l06_3",
+  "l06_4",
+  "l06_5",
+  "l06_6",
+  "l06_7",
+  "l06_8",
+  "l06_9",
+  "l06_10",
+  "l06_11",
+  "l06_12",
+  "l06_13",
+  "l06_14",
+  "l06_15",
+  "l06_16",
+  "l06_17"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "That'll do for tonight. Park her here, Figaro."
+  },
+  {
+   "w": "F",
+   "p": 16,
+   "t": "We do not park, Signore. We moor. And not here: this is a bend. The next boat comes round blind and finds us in his way."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Where, then?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Towpath side, on a straight, with deep water at the edge. Never on a lock landing, a bridge landing or a water point. Those are for boats that are working."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "There. Past the hawthorn."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Perfetto. I bring her in slowly, bow first, and stop her with a touch of reverse."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "You step off with the centre line. That one, from the middle of the roof."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Why the middle?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "Because one man holding the middle holds the whole boat. Pull, and she comes in flat against the bank, like a well-behaved horse."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "She's in. Do I tie that off?"
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "No! The centre line is for holding, never for mooring. Tie her by the roof and every passing boat tips her over like a teapot. We moor by the bow and the stern.",
+   "d": "alarmed"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "There's nothing to tie to. Just grass."
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "So we make something. Two mooring pins and the lump hammer."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "Drive each one in well back from the edge, leaning away from the boat, until only a hand's width shows."
+  },
+  {
+   "w": "A",
+   "p": 10,
+   "t": "Leaning away, so the rope pulls it tighter, not out."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Esatto! Now the ropes. Not straight across. The bow rope goes forward, the stern rope goes back, like this. Then she cannot slide along the bank when a boat goes by.",
+   "d": "delighted"
+  },
+  {
+   "w": "A",
+   "p": 12,
+   "t": "How tight?"
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "Snug, with a little give. The water goes up and down in the night. Too tight, and you wake up sleeping on a slope."
+  },
+  {
+   "w": "A",
+   "p": 12,
+   "t": "And the knot?"
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Through the ring on the pin, and back to the boat, and tie it there. Then nobody on the towpath can untie you for a joke."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "People do that?"
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "At closing time, people do everything. One more thing. A walker in the dark cannot see a steel pin. So we put something bright on top. A tennis ball is traditional."
+  },
+  {
+   "w": "A",
+   "p": 13,
+   "t": "A tennis ball. And where there's that steel edging instead of grass?"
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "You noticed the piling! Then no hammer at all. A hook or a chain drops behind the rail, and it will hold in a storm. And in the towns there are rings and bollards waiting for you.",
+   "d": "impressed"
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "Can we stop here as long as we like?"
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Fourteen days in one place, unless a sign says less. By the pubs and the shops it may be two days, or one. Then you move on, and somebody else gets the view."
+  },
+  {
+   "w": "A",
+   "p": 15,
+   "t": "Bend, no. Straight, yes. Centre line to hold, bow and stern to moor. Pins leaning away. Tennis balls."
+  },
+  {
+   "w": "F",
+   "p": 17,
+   "t": "And the kettle, Signore. A boat is not moored until the kettle is on.",
+   "d": "warmly"
+  }
+ ],
+ "learn": [
+  "Moor on the towpath side, on a straight with deep water. Never on a bend, a lock landing, a bridge landing or a water point.",
+  "Step off with the centre line to hold the boat, but never leave her tied by it.",
+  "Moor by the bow and stern. Lead the bow rope forward and the stern rope back.",
+  "Drive mooring pins in well back from the edge, leaning away from the boat, and put something bright on top.",
+  "Keep the ropes snug with a little give, and tie off back on the boat.",
+  "On steel piling use hooks or chains. In towns use the rings and bollards.",
+  "You may stay 14 days in one place unless a sign gives a shorter time."
+ ]
+}
