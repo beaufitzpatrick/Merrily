@@ -1,0 +1,206 @@
+{
+ "n": 9,
+ "id": "tunnel",
+ "title": "The Tunnel",
+ "where": "The mouth of Foulridge Tunnel",
+ "tp": 1,
+ "img": [
+  "l09_1",
+  "l09_2",
+  "l09_3",
+  "l09_4",
+  "l09_5",
+  "l09_6",
+  "l09_7",
+  "l09_8",
+  "l09_9",
+  "l09_10",
+  "l09_11",
+  "l09_12",
+  "l09_13",
+  "l09_14",
+  "l09_15",
+  "l09_16",
+  "l09_17",
+  "l09_18",
+  "l09_19",
+  "l09_20",
+  "l09_21",
+  "l09_22"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Figaro. There's a hole in that hill, and the canal goes into it."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Foulridge Tunnel, Signore. Nearly a mile long, straight under the hill. And that light on the post is red, so we wait."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "A traffic light. On a canal."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "The tunnel is only wide enough for one boat, so the boats take turns. The green comes once an hour, for ten minutes. If we go in on red, we meet somebody in the middle, and one of us reverses for half a mile."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "In the dark. No, thank you. What do we do while we wait?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "We get ready. First, the tunnel lamp on the bow. I tilt it up and a little to the right, so it lights the roof and not the eyes of the next steerer."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Like dipping your headlights."
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "Exactly like that. Then the cabin lights on and the curtains open. The windows light the walls beside us, and you can see how close you are."
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "That's clever. And why are you handing me a coat? It's a fine day."
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "Not in there. The roof drips, and under each air shaft it pours. Coat, hat, and a torch in your pocket in case the lamp fails."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "Air shafts?"
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "Brick chimneys up through the hill."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "The navvies dug down from the top first, then sideways to meet each other, with candles and gunpowder. Five years of digging."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "There's no towpath. Where did the horse go?"
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "You notice everything. The horse walked over the hill, by the lane. The boat went through on the men's legs.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 12,
+   "t": "Their legs?"
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "Two men lay on their backs on a plank across the bow and walked along the walls, sideways, for a mile. It was called legging."
+  },
+  {
+   "w": "A",
+   "p": 13,
+   "t": "Good grief. And I complained about the windlass."
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "There is the green. One long note on the horn, so anybody inside knows we are coming."
+  },
+  {
+   "w": "F",
+   "p": 15,
+   "t": "Then in at a walking pace. A slow boat steers itself; a fast one bounces from wall to wall."
+  },
+  {
+   "w": "A",
+   "p": 16,
+   "t": "I can't see a thing. Where do I look?"
+  },
+  {
+   "w": "F",
+   "p": 17,
+   "t": "Give your eyes one minute. Then do not look at the wall beside you. Look far ahead at the little white dot. That is the other end. Keep the dot in the middle of the arch, and Merrily stays in the middle of the water."
+  },
+  {
+   "w": "A",
+   "p": 18,
+   "t": "Dot in the middle. And hands in, I suppose."
+  },
+  {
+   "w": "F",
+   "p": 18,
+   "t": "Hands, elbows and head inside the boat, always. Nobody on the roof, nobody on the gunwale. The brick does not move out of the way."
+  },
+  {
+   "w": "A",
+   "p": 16,
+   "t": "What if the engine stops in here?"
+  },
+  {
+   "w": "F",
+   "p": 18,
+   "t": "Then we stay aboard and stay calm. The pole pushes off the roof, or we pull along the chain on the wall. Nobody ever swims in a tunnel."
+  },
+  {
+   "w": "A",
+   "p": 18,
+   "t": "Somebody must have fallen in at some time."
+  },
+  {
+   "w": "F",
+   "p": 19,
+   "t": "A cow, Signore! In 1912 a cow called Buttercup fell in the canal at the far end. She did not climb out. She swam the whole tunnel, nearly a mile, and they revived her at the pub with brandy.",
+   "d": "delighted"
+  },
+  {
+   "w": "A",
+   "p": 19,
+   "t": "I'll have what the cow had. Is that dot getting bigger?"
+  },
+  {
+   "w": "F",
+   "p": 20,
+   "t": "It is. Mind your eyes when we come out. After the dark, the daylight hits like a flashbulb."
+  },
+  {
+   "w": "A",
+   "p": 21,
+   "t": "Wait for green, lamp up, lights on, coat on, sound the horn, slow, watch the dot, hands in."
+  },
+  {
+   "w": "F",
+   "p": 22,
+   "t": "A mile under a hill, and he remembers eight things in the dark. Bravo, Signore. Now, shall we go and see about that brandy?",
+   "d": "warmly"
+  }
+ ],
+ "learn": [
+  "A narrow tunnel is one-way. Obey the lights or the posted times, and never enter on red.",
+  "Tunnel lamp on, tilted up and to the right. Cabin lights on, curtains open.",
+  "Waterproofs on and a torch in your pocket. The air shafts pour.",
+  "One long note on the horn, then in at walking pace.",
+  "Steer by the dot of daylight at the far end, not by the wall.",
+  "Hands, elbows and head inside the boat. Nobody on the roof.",
+  "If the engine stops, stay aboard. Use the pole or the wall chain. Never swim.",
+  "Before engines, boats were legged through while the horse walked over the hill."
+ ]
+}
