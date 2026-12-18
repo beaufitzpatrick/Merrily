@@ -24,9 +24,7 @@
   "l09_17",
   "l09_18",
   "l09_19",
-  "l09_20",
-  "l09_21",
-  "l09_22"
+  "l09_20"
  ],
  "x": [
   {
@@ -183,12 +181,12 @@
   },
   {
    "w": "A",
-   "p": 21,
+   "p": 20,
    "t": "Wait for green, lamp up, lights on, coat on, sound the horn, slow, watch the dot, hands in."
   },
   {
    "w": "F",
-   "p": 22,
+   "p": 20,
    "t": "A mile under a hill, and he remembers eight things in the dark. Bravo, Signore. Now, shall we go and see about that brandy?",
    "d": "warmly"
   }
