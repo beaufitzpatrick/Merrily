@@ -1,0 +1,72 @@
+{
+ "n": 12,
+ "id": "batteries",
+ "title": "Batteries and Solar",
+ "where": "When the lights went dim",
+ "tp": 3,
+ "img": [
+  "l12_1",
+  "l12_2",
+  "l12_3",
+  "l12_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "The lights have gone dim, Figaro. Have I broken her?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "No, Signore. The batteries are low. Merrily has two sets: one only starts the engine, the other runs the lights, the pump and the fridge."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "So I can't flatten the starter by reading in bed."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "That is exactly why they are kept apart. This gauge shows the house batteries. Below half, we stop using and start charging.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Charging how?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Two ways. The solar panels on the roof, all day, for nothing. And the engine, whenever she runs."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "And in winter, when there's no sun?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Then we run the engine for an hour or two. But never after eight at night. The neighbours are sleeping."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Never below half, sun and engine, quiet after eight."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "Two sets of batteries: one starts the engine, one runs the cabin.",
+  "Never let the house batteries fall below half.",
+  "Solar panels charge all day. The engine charges whenever it runs.",
+  "No engines between 8 at night and 8 in the morning."
+ ]
+}
