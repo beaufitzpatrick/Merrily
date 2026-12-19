@@ -1,0 +1,83 @@
+{
+ "n": 15,
+ "id": "gas",
+ "title": "Gas Bottles and the Cooker",
+ "where": "In the galley",
+ "tp": 2,
+ "img": [
+  "l15_1",
+  "l15_2",
+  "l15_3",
+  "l15_4",
+  "l15_5"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "The hob's gone out, Figaro. Mid-onion."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "The gas bottle is empty, Signore. Come outside. The bottles live in their own locker on the deck, never in the cabin."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Why out here in the cold?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Because gas is heavier than air. If it leaks, it sinks. This locker has a drain hole at the bottom, so a leak runs overboard and not into the boat."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Two bottles. One working, one spare."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Always. Close the valve, then the spanner. And this nut undoes the wrong way: clockwise to loosen.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Backwards. Right. Is that tight enough?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Now soapy water on the joint. Bubbles mean a leak. No bubbles, we cook."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "And if I ever smell gas inside?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Bottle off, doors open, no flame and no switches."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Spare bottle, backwards nut, soapy water."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Bravo. Now, your onions."
+  }
+ ],
+ "learn": [
+  "Gas bottles live upright in their own locker on deck, which drains overboard.",
+  "Always carry a spare. Close the valve before you change over.",
+  "The bottle nut is left-handed: clockwise to loosen.",
+  "Test the joint with soapy water. If you smell gas: bottle off, doors open, no flame, no switches."
+ ]
+}
