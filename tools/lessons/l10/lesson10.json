@@ -1,0 +1,158 @@
+{
+ "n": 10,
+ "id": "stove",
+ "title": "The Stove",
+ "where": "A cold evening aboard",
+ "tp": 5,
+ "img": [
+  "l10_1",
+  "l10_2",
+  "l10_3",
+  "l10_4",
+  "l10_5",
+  "l10_6",
+  "l10_7",
+  "l10_8",
+  "l10_9",
+  "l10_10",
+  "l10_11",
+  "l10_12",
+  "l10_13",
+  "l10_14"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "I can see my breath in my own kitchen, Figaro."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Then tonight we light the stove, Signore. On a boat she is the central heating, the tumble dryer and the kettle, all in one iron box."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "I've lit a coal fire before. Sixty years ago, mind."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Then you know half of it. First, the ash. Riddle the grate, slide out the ash pan, and tip it in the metal bucket on the deck."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Why not the bin on the towpath?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Because ash that looks dead can stay hot for two days. Metal bucket, lid on, outside."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Metal bucket. Now the fire."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "A firelighter, then kindling in a little tower so the air can climb through. Both vents wide open, the door open a crack."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "She's caught. Listen to that."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Now the coal. Smokeless ovals, a small shovel at a time, on top of the flames. If you bury a young fire, you put it out."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "And the two little wheels on the door?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "The most important question. The bottom wheel feeds air under the coal. The top one feeds air over wood. Open, the fire runs hot. Closed, it slumbers. That is your thermostat.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "And at bedtime?"
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "Fill her up, bottom wheel open one finger, and she will still be glowing at breakfast."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "Now. This white box on the ceiling with the green light."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "The carbon monoxide alarm. A stove that cannot breathe makes a gas with no smell and no colour. Test it every week. If it ever sounds, everybody out first. Questions after."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "And those brass grilles in the doors? There's a draught coming through them."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "That draught is on purpose. The fire breathes the same air as you. Never block a vent, however cold the night."
+  },
+  {
+   "w": "A",
+   "p": 12,
+   "t": "I was about to stuff a sock in it."
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "Everybody is, once. And the flue fills with tar, so we sweep it every month in winter.",
+   "d": "gently"
+  },
+  {
+   "w": "A",
+   "p": 13,
+   "t": "Anything else?"
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "One last rule: nothing drying closer than an arm's length. And the kettle lives on top."
+  },
+  {
+   "w": "A",
+   "p": 14,
+   "t": "Ash out, vents open, small shovels, test the alarm, never block a vent."
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "And the kettle is singing already. You see? The stove has made up her mind about you.",
+   "d": "warmly"
+  }
+ ],
+ "learn": [
+  "Ash goes in a lidded metal bucket outside. It can stay hot for two days.",
+  "Firelighter, kindling, both vents open, door ajar. Add smokeless coal a little at a time.",
+  "Bottom vent feeds coal, top vent feeds wood. Open is hot, closed is slow.",
+  "Bank the fire at bedtime and it will last until morning.",
+  "Test the carbon monoxide alarm every week. If it sounds, get out first.",
+  "Never block the cabin vents.",
+  "Sweep the flue monthly in winter.",
+  "Keep drying clothes an arm's length from the stove. The kettle lives on top."
+ ]
+}
