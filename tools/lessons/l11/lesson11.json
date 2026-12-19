@@ -1,0 +1,72 @@
+{
+ "n": 11,
+ "id": "passing",
+ "title": "Passing Another Boat",
+ "where": "Meeting a boat on the cut",
+ "tp": 2,
+ "img": [
+  "l11_1",
+  "l11_2",
+  "l11_3",
+  "l11_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Boat coming, Figaro. Which side do I take?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "The right, Signore. On the water we pass port to port: his left side to our left side."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Opposite to the road at home, then."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Exactly. But not yet. The deep water is in the middle, so we stay there until he is close."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Now?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Now. Ease the throttle and move over one boat's width, no more. The edge is shallow."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "He's waving."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Then wave back. That is the most important rule of all.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Keep right, slow down, wave."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Three for three. Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "Boats pass on the right, left side to left side.",
+  "Stay in the deep middle until the other boat is close.",
+  "Slow down and move over one boat's width. The edges are shallow.",
+  "Always wave."
+ ]
+}
