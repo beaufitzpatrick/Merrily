@@ -1,0 +1,83 @@
+{
+ "n": 14,
+ "id": "fuelboat",
+ "title": "Diesel and the Fuel Boat",
+ "where": "On the cut",
+ "tp": 2,
+ "img": [
+  "l14_1",
+  "l14_2",
+  "l14_3",
+  "l14_4",
+  "l14_5"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Quarter of a tank, Figaro. And no garage for miles."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "We do not need a garage, Signore. Listen. That slow engine. The fuel boat is coming."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "A petrol station that comes to you?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Diesel, coal and gas, up and down the canal all year. You wave, he ties alongside, and the hose comes across.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Why is the diesel red?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "It is dyed, so the tax man knows it. Diesel for heating is taxed less than diesel for moving. He will ask your split, and you answer honestly."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "I always do. And the coal?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Two bags on the roof, for the stove. A coalman in a boat."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Merrily would have loved that."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "She told me so, Signore. Now pay the man and wipe the cap. Not one drop goes in the canal."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Wave, split, wipe."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Bravo."
+  }
+ ],
+ "learn": [
+  "Fuel boats sell diesel, coal and gas along the canal. Wave and they come alongside.",
+  "Boat diesel is dyed red. You declare how much is for moving and how much for heating.",
+  "Never let the tank fall below a quarter.",
+  "Wipe up every drop. Nothing goes in the canal."
+ ]
+}
