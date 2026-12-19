@@ -1,0 +1,183 @@
+{
+ "n": 5,
+ "id": "swingbridge",
+ "title": "The Swing Bridge",
+ "where": "At the first swing bridge",
+ "tp": 1,
+ "img": [
+  "l05_1",
+  "l05_2",
+  "l05_3",
+  "l05_4",
+  "l05_5",
+  "l05_6",
+  "l05_7",
+  "l05_8",
+  "l05_9",
+  "l05_10",
+  "l05_11",
+  "l05_12",
+  "l05_13",
+  "l05_14",
+  "l05_15"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "There's a road across the canal. A whole road. With a tractor on it."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "A swing bridge, Signore. The canal came first, the farmer came second, and nobody wanted to pay for an arch. So the road moves out of the way."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "The road moves."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "On a pivot, like a gate laid flat. But somebody must get off and move it. Today, that is you."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Go on. Where do I start?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "I put the bow in at the bridge landing. You step off, never jump, with the key. The same Canal and River Trust key as the water point."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "That key does everything."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "It is the most powerful object on the canal."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Now. First you look both ways along the road, and you let that tractor cross. He was here first."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "Then I shut the road."
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "Esatto. Close the barriers on both sides."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "Then the key goes in the lock on the bridge, and it stays there. It will not come out again until the bridge is shut and locked."
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "So I can't sail off and leave the road hanging open."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "You see why! The old engineers trusted nobody.",
+   "d": "delighted"
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "Now put your back against the long beam and walk. Do not shove. Lean, and wait. She weighs many tonnes. She starts slowly, and then she does not want to stop."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "She's going. Light as a feather once she's moving."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "Open her all the way, until she rests. A bridge half open is a bridge that swings back onto a boat."
+  },
+  {
+   "w": "A",
+   "p": 10,
+   "t": "And you bring Merrily through."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Slowly, down the middle, and I wait for you on the far side."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "Then you swing her shut, lock her, open the barriers, and only then does the key come out."
+  },
+  {
+   "w": "A",
+   "p": 12,
+   "t": "And the drivers? They'll be fuming."
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "You give them a wave and a smile. Three minutes of their day."
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "If there is a boat behind us, wave him through too, so the road closes only once."
+  },
+  {
+   "w": "A",
+   "p": 13,
+   "t": "Are they all pushed by hand?"
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "No. Some are wound open with the windlass. Some are electric: you turn the key, hold a button, and lights and sirens do the rest. And one or two have a bridge keeper in a little hut who does everything and wishes you good morning."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "What if I'm on my own one day? The landing's on one bank and the beam's on the other."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "That is the question every single-handed boater asks, and you ask it at your first bridge. Bravo. They manage it with a long rope and a great deal of patience. Or they wait for a walker and ask nicely.",
+   "d": "impressed"
+  },
+  {
+   "w": "A",
+   "p": 15,
+   "t": "Right. Look both ways, barriers, key, back to the beam, all the way open."
+  },
+  {
+   "w": "F",
+   "p": 15,
+   "t": "And the wave, Signore. Never forget the wave.",
+   "d": "warmly"
+  }
+ ],
+ "learn": [
+  "A swing bridge carries a road or track across the canal and pivots aside for boats.",
+  "Step off at the bridge landing with your Canal and River Trust key. Let waiting traffic cross first.",
+  "Close the barriers, then unlock. The key stays trapped until the bridge is shut and locked again.",
+  "Lean your back on the beam and walk. Open the bridge fully.",
+  "Take the boat through slowly, close and lock the bridge, open the barriers, take your key.",
+  "Thank the drivers, and let a following boat through on the same swing.",
+  "Some bridges are wound with a windlass, some are push-button electric, a few have a keeper."
+ ]
+}
