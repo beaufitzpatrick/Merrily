@@ -40,7 +40,8 @@
   {
    "w": "F",
    "p": 3,
-   "t": "Locks. The point shows the way uphill. The tap is a water point, the circling arrow is a winding hole, and the tankard needs no explanation."
+   "t": "Locks. The point shows the way uphill. The tap is a water point, the circling arrow is a winding hole, and the tankard needs no explanation.",
+   "say": "Locks. The point shows the way uphill. The tap is a water point, the circling arrow is a win-ding hole, and the tankard needs no explanation."
   },
   {
    "w": "A",
