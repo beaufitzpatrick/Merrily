@@ -1,8 +1,9 @@
 const {chromium}=require('playwright'); const fs=require('fs'), path=require('path'); const ROOT='/home/user/site';
-(async()=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}); const p=await b.newPage({viewport:{width:1100,height:680}});
+(async()=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}); const p=await b.newPage({viewport:{width:1100,height:680},deviceScaleFactor:+(process.env.DSF||1)});
  p.on('pageerror',e=>console.log('PAGEERR',e.message.slice(0,400)));
  await p.route('http://game.local/**',r=>{ let u=new URL(r.request().url()).pathname; if(u==='/') u='/index.html'; const f=path.join(ROOT,decodeURIComponent(u)); if(fs.existsSync(f)) r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.html')?'text/html':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.jpg')?'image/jpeg':'application/octet-stream'}); else r.fulfill({status:404,body:''}); });
  await p.addInitScript(w=>{ try{ localStorage.setItem('slowwater-world',w); }catch(e){} },process.env.WORLD||'ll');
+ if(process.env.INIT) await p.addInitScript(process.env.INIT);
  await p.goto('http://game.local/'); await p.waitForTimeout(4000); await p.evaluate(()=>{ landClose(); S=newState('Merrily',0); seasStart(); startGame(true); });
  for(let i=0;i<30;i++){ await p.waitForTimeout(1000); if(await p.evaluate(()=>GLR.ok)) break; }
  if(process.env.PRE) console.log('PRE',await p.evaluate(e=>{ try{ return JSON.stringify(eval(e)); }catch(q){ return 'E '+q.message; } },process.env.PRE));
