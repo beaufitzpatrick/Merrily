@@ -4,7 +4,7 @@ from PIL import Image
 N=int(sys.argv[1]); os.makedirs('packs',exist_ok=True); L=[]
 for n in range(1,N+1):
     k=f'l{n:02d}'; d=json.load(open(f'{k}/lesson{n:02d}.json')); dur=json.load(open(f'{k}/vox/dur.json'))
-    for i,x in enumerate(d['x']): x['s']=round(dur[i],2)
+    for i,x in enumerate(d['x']): x['s']=round(dur[i],2); x.pop('say',None)
     buf=b''; pv=[]
     for i in range(len(d['x'])):
         b=open(f'{k}/vox/{k}_{i:02d}.mp3','rb').read(); pv.append([len(buf),len(b)]); buf+=b
