@@ -1,0 +1,84 @@
+{
+ "n": 18,
+ "id": "ropes",
+ "title": "Ropes and Knots",
+ "where": "On the towpath",
+ "tp": 4,
+ "img": [
+  "l18_1",
+  "l18_2",
+  "l18_3",
+  "l18_4",
+  "l18_5",
+  "l18_6"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Three ropes, Figaro. Which is which?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Bow line, stern line, and the centre line on the roof, Signore. The centre line is your third hand. One pull, and the whole boat comes to you."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "So I tie up with that one."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Never overnight. It pulls from the roof, so she tips whenever a boat goes by. For the night, bow and stern only."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Right. And the knot?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "A round turn and two half hitches. Twice around the ring, then two loops back on the rope. It holds all night and comes undone in a moment."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Round, round, hitch, hitch. Done."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Perfetto. Now the rule that saves fingers. Never wrap a rope around your hand. Take a turn around the bollard and let the bollard do the pulling.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "And the loose end?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Coiled on the deck. A rope left in the water finds the propeller."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Third hand, two hitches, no fingers, coil it."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "A narrowboat has a bow line, a stern line and a centre line. The centre line is for handling, not for mooring overnight.",
+  "Tie up with a round turn and two half hitches.",
+  "Never wrap a rope round your hand. Take a turn round a bollard and let it take the strain.",
+  "Coil loose rope on deck so it cannot fall in and foul the propeller."
+ ]
+}
