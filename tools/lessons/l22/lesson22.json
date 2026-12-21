@@ -1,0 +1,84 @@
+{
+ "n": 22,
+ "id": "widelock",
+ "title": "Sharing a Wide Lock",
+ "where": "At the lock",
+ "tp": 2,
+ "img": [
+  "l22_1",
+  "l22_2",
+  "l22_3",
+  "l22_4",
+  "l22_5"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Sol's boat is right behind us, Figaro. Do I go through and leave him to it?"
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "No, Signore. We wait for him. These locks are fourteen feet wide. Two narrowboats fit side by side."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Why bother waiting?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Because every lockful is a great tank of water running downhill, and it is the same tankful for one boat or two. Share, and we save the canal half of it."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Half the water. And half the winding, I suppose."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Two crews, one lock. Now, in we go first, slowly, and keep to our own side. Sol comes in beside us.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "She wants to drift over to him."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "So a rope round the bollard, and hold her. And we open the paddles gently, a little at a time, so the boats do not knock."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Gates open. After you, Sol!"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "One at a time going out, and whoever is last closes the gates."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Wait, share, hold your side, gently."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Bravo, Signore. And you have made a friend at every lock."
+  }
+ ],
+ "learn": [
+  "The Leeds and Liverpool's locks are wide enough for two narrowboats side by side.",
+  "If another boat is close, wait and share: one lockful of water moves two boats.",
+  "Go in one at a time, keep to your own side and hold the boat on a rope.",
+  "Open the paddles gently so the boats do not knock together.",
+  "Leave one at a time, and the last boat closes the gates."
+ ]
+}
