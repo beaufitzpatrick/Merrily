@@ -64,4 +64,31 @@ for A_,B_ in [
   "okAt=(a,q)=>{ const c=at(a,q); return tlOk(G,c[0],c[1])&&!(st.hg&&st.hg[c[1]*G.w+c[0]]); };")]:
     if A_ in s: s=s.replace(A_,B_)
     elif B_ not in s: print('note: no town life in this file (people patch not applied)' if 'function tlInit' not in s else 'WARNING: hedge line not found: '+A_[:60])
+# Beau 2026-12-21 "Put shadows under people's feet": the shadow map needs a wide margin (about 0.7 m along the light, plus the receiver's own lift),
+# so the lowest part of a standing figure cast nothing and every shadow began well away from the feet: people looked as if they hovered.
+# The eight figures nearest the camera now also cast a soft shadow worked out directly from an upright shape at their feet (legs and hips),
+# which joins the feet to the shadow the map gives for the rest of the body. It never darkens the figure itself or ground already in shadow.
+for A_,B_ in [
+ ("uniform vec4 uLamp[8]; uniform int uLampN;", "uniform vec4 uLamp[8]; uniform int uLampN; uniform vec4 uFig[8]; uniform int uFigN;"),
+ ("float shadow(vec3 w,vec3 n){ return shadow0(w,n)*cloudSh(w); }",
+  "float figSh(vec3 w,vec3 n){ float s=1.; float Ly=uSunDir.y; if(Ly<0.1) return 1.; for(int i=0;i<8;i++){ if(i>=uFigN) break; vec3 w0=w-uFig[i].xyz; float h=uFig[i].w, hd=dot(w0.xz,w0.xz); if(hd>20.25||w0.y>h+0.3||w0.y<-1.5) continue; if(hd<0.1&&(w0.y>0.45||n.y<0.7*length(n))) continue; float d=dot(uSunDir,w0), sg=clamp((w0.y-Ly*d)/(h*(1.-Ly*Ly)+1e-4),0.,1.), t=sg*Ly*h-d; if(t<0.02) continue; vec3 q=w0+t*uSunDir-vec3(0.,sg*h,0.); s=min(s,smoothstep(0.13,0.24+0.07*t,length(q))); } return s; }\n"
+  "float shadow(vec3 w,vec3 n){ return min(shadow0(w,n),figSh(w,n))*cloudSh(w); }"),
+ ("gl.uniform4fv(u.uLamp,E.lamps); gl.uniform1i(u.uLampN,E.lampN);",
+  "gl.uniform4fv(u.uLamp,E.lamps); gl.uniform1i(u.uLampN,E.lampN); if(u.uFigN){ if(R_.figSrc!==R_.figList||!R_.figA){ R_.figSrc=R_.figList; const fl=(R_.figList||[]).map(q=>[q[0],q[1],q[2],q[3],Math.hypot(q[0]-CX.x,q[2]-CX.z)]).sort((a,b)=>a[4]-b[4]), out=[]; for(const q of fl){ if(out.length>=8) break; if(out.some(p=>Math.hypot(p[0]-q[0],p[2]-q[2])<0.35&&Math.abs(p[1]-q[1])<0.8)) continue; out.push(q); } const A=R_.figA||(R_.figA=new Float32Array(32)); out.forEach((q,i)=>{ A[i*4]=q[0]; A[i*4+1]=q[1]; A[i*4+2]=q[2]; A[i*4+3]=q[3]; }); R_.figN=window.__NOFIGSH?0:out.length; } gl.uniform4fv(u.uFig,R_.figA); gl.uniform1i(u.uFigN,R_.figN); }"),
+ ("R_.lampList=[]; E.bf=", "R_.lampList=[]; R_.figList=[]; E.bf="),
+ ("function personGL(F0,a,b,c,w,o){  o=o||{};", "function personGL(F0,a,b,c,w,o){  o=o||{}; if(R_.figList&&!o.sit&&!o.floor&&!o.kneel&&!o.ride&&!o.lie){ const O_=F0(a,b,c); R_.figList.push([O_[0],O_[1],O_[2],1.1*(w.h||1)]); }"),
+ ("function meshDraw(Mh,F,o){ if(!Mh) return false;", "function meshDraw(Mh,F,o){ if(!Mh) return false; if(R_.figList&&!o.org&&o.only==null&&!o.dry&&!o.sit&&!o.kneel){ const O_=F(0,0,0); R_.figList.push([O_[0],O_[1],O_[2],1.18*(o.s||1)/(Mh.k||1)]); }")]:
+    if A_ in s and B_ not in s: s=s.replace(A_,B_)
+    elif B_ not in s: print('WARNING: foot shadow line not found: '+A_[:60])
+# Arthur standing high beside a town's paving (seen at Liverpool once the shadows were under his feet): the lawn is drawn as wide flat strips
+# between a few lines running along the canal (14, 22, 34, 50, 75, 110 m out and so on), and under a town model the land is sunk out of the way,
+# so just outside a town's edge the drawn lawn slopes down towards the sunk part while the walker stood at the height the land would have had
+# with no town there: up to half a metre in the air. The walker now stands on the lawn as it is drawn.
+for A_,B_ in [
+ ("function groundH(s,l){ return groundLevelAt(s)-0.3+undul(s,l,upl); }",
+  "function groundH(s,l){ return groundLevelAt(s)-0.3+undul(s,l,upl); } function groundHD(s,l){ const a=Math.abs(l), sg=l<0?-1:1, at=S_=>{ const hw=canalHalf(S_), hb=groundLevelAt(S_)-0.3; if(a<=hw+6.4) return null; let l0=hw+6.4, h0=hb; for(let j=0;j<10;j++){ const l1=Math.max(FARL[9-j],hw+8.4+j*1.5), h1=hb+undul(S_,sg*l1,upl); if(a<=l1) return h0+(h1-h0)*(a-l0)/Math.max(1e-6,l1-l0); l0=l1; h0=h1; } return null; }; try{ if(tunAt(s)||aqF(s)>0) return groundH(s,l); const sa=Math.floor(s/STEP)*STEP, A=at(sa), B=at(sa+STEP); return A==null||B==null||!isFinite(A+B)?groundH(s,l):A+(B-A)*(s-sa)/STEP; }catch(e){ return groundH(s,l); } } R_.groundHD=groundHD;"),
+ ("const g_=GLR.groundH?GLR.groundH(x,l):tg; return g_>tg&&g_<tg+1.6?g_:tg; } return GLR.groundH?GLR.groundH(x,l):groundLevelAt(x)-0.3; }",
+  "const g_=GLR.groundH?(window.__NOGHD?GLR.groundH:GLR.groundHD||GLR.groundH)(x,l):tg; return g_>tg&&g_<tg+1.6?g_:tg; } return GLR.groundH?(window.__NOGHD?GLR.groundH:GLR.groundHD||GLR.groundH)(x,l):groundLevelAt(x)-0.3; }")]:
+    if A_ in s and B_ not in s: s=s.replace(A_,B_)
+    elif B_ not in s: print('WARNING: walker height line not found: '+A_[:60])
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s),list(NEW))
