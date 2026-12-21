@@ -21,4 +21,21 @@ A2="if(w.pp==null||window.__OLDPPL) return pplMesh0(F0,a,b,c,w,o); ppTexLoad(); 
 B2="if(window.__OLDPPL) return pplMesh0(F0,a,b,c,w,o); if(w.pp==null) ppDress(w); ppTexLoad(); const M=ppMesh(w.pp); if(!M) return false;"
 if A2 in s: s=s.replace(A2,B2)
 elif B2 not in s: print('note: no picture people in this file (people patch not applied)' if 'function ppDress' not in s else 'WARNING: pplMesh fallback line not found')
+# Beau 2026-12-21 "yes fix please": (1) the picture people are shaped on Arthur's body and kept the outline of his flat cap, beard and scarf knot.
+# Above the shoulders the body is now reshaped front to back as well: each height band of Arthur's head is fitted to a plain round head and neck,
+# and from the brow up every point is laid on the round of the head, so the cap brim and beard are pressed into an ordinary head and the person's own picture gives the hair. (2) Only 16 people a frame get their
+# picture, in draw order, so the nearest could come out plain while far ones were detailed: people within 22 m now have first call on the 16.
+for A_,B_ in [
+ ("if(x<0) mL[b]=Math.max(mL[b],-x); else mR[b]=Math.max(mR[b],x); } for(let b=0;b<PPL_NB;b++){ mL[b]=Math.max(mL[b],0.03); mR[b]=Math.max(mR[b],0.03); } return L.ppB={mL,mR}; }",
+  "if(x<0) mL[b]=Math.max(mL[b],-x); else mR[b]=Math.max(mR[b],x); const d_=bw[i*3], z_=p[i*3+2]/32000; if(d_<2||d_>5){ if(!zs_[b]){ zs_[b]=1; zF[b]=z_; zB[b]=z_; } else { if(z_>zF[b]) zF[b]=z_; if(z_<zB[b]) zB[b]=z_; } } } for(let b=0;b<PPL_NB;b++){ mL[b]=Math.max(mL[b],0.03); mR[b]=Math.max(mR[b],0.03); } return L.ppB={mL,mR,zF,zB}; }"),
+ ("mL=new Float32Array(PPL_NB), mR=new Float32Array(PPL_NB); for(let i=0;i<nv;i++){ if(bw[i*3]===12) continue;",
+  "mL=new Float32Array(PPL_NB), mR=new Float32Array(PPL_NB), zF=new Float32Array(PPL_NB), zB=new Float32Array(PPL_NB), zs_=new Uint8Array(PPL_NB); for(let i=0;i<nv;i++){ if(bw[i*3]===12) continue;"),
+ ("return (x,y,z)=>{ const s=x<0?at(SL,y):at(SR,y), sz=Math.max(0.82,Math.min(1.2,Math.sqrt((at(SL,y)+at(SR,y))/2))); return [x*s,y,z*sz]; }; }",
+  "return (x,y,z)=>{ const s=x<0?at(SL,y):at(SR,y), sz=Math.max(0.82,Math.min(1.2,Math.sqrt((at(SL,y)+at(SR,y))/2))); let z2=z*sz; if(y>0.6&&B.zF&&!window.__PPCAP){ const t=Math.min(1,(y-0.6)/0.07), zb=at(B.zB,y), zf=at(B.zF,y), e=(y-0.815)/0.142, hh=Math.max(y<0.74?0.066:0,e*e<1?0.108*Math.sqrt(1-e*e):0)+0.004, u=zf-zb>0.02?Math.max(-0.08,Math.min(1.08,(z-zb)/(zf-zb))):0.5, zt=0.004-hh+u*2*hh; z2+=(zt-z2)*t*t*(3-2*t); if(y>0.78){ /* from the brow up every point is laid on the round of the head, so no brim is left */ const t2=Math.min(1,(y-0.78)/0.06), ax=Math.max(0.02,s*(x<0?at(B.mL,y):at(B.mR,y))), r=Math.min(1,Math.abs(x*s)/ax), zs=hh*Math.sqrt(1-r*r); z2+=(0.004+(z>=(zf+zb)/2?zs:-zs)-z2)*t2*t2*(3-2*t2); } } return [x*s,y,z2]; }; }"),
+ ("if(d>60) return false; if(PPLF2.t!==animT){ PPLF2.t=animT; PPLF2.n=0; } if(PPLF2.n>=(window.__PPLN||16)) return false;",
+  "if(d>60) return false; if(PPLF2.t!==animT){ PPLF2.t=animT; PPLF2.n=0; PPLF2.np=PPLF2.nr||0; PPLF2.nr=0; PPLF2.f=0; } const cap_=(window.__PPLN||16), nr_=d<22; if(nr_) PPLF2.nr++; if(PPLF2.n>=cap_||(!nr_&&PPLF2.f>=cap_-Math.min(cap_,PPLF2.np||0))) return false;"),
+ ("cane:false,ppM:M})); if(ok) PPLF2.n++; return ok; }",
+  "cane:false,ppM:M})); if(ok){ PPLF2.n++; if(!nr_) PPLF2.f++; } return ok; }")]:
+    if A_ in s: s=s.replace(A_,B_)
+    elif B_ not in s: print('note: no picture people in this file (people patch not applied)' if 'function ppDress' not in s else 'WARNING: picture people line not found: '+A_[:60])
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s),list(NEW))
