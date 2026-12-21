@@ -38,4 +38,30 @@ for A_,B_ in [
   "cane:false,ppM:M})); if(ok){ PPLF2.n++; if(!nr_) PPLF2.f++; } return ok; }")]:
     if A_ in s: s=s.replace(A_,B_)
     elif B_ not in s: print('note: no picture people in this file (people patch not applied)' if 'function ppDress' not in s else 'WARNING: picture people line not found: '+A_[:60])
+# Beau 2026-12-21 "Clear the small faults I listed", the hand lump: two sets of triangles on a picture person still wore Arthur's own
+# dark brown instead of the person's picture: the patch on the hip where his cane fist was fused (pressed flat, then painted in his trouser colour)
+# and the cloth that closes the gap between his arms and body. Both now take the person's front or back picture like the rest of the body.
+for A_,B_ in [
+ ("let to=g; if(g===0||(g>=3&&g<=8)){", "let to=g; if(g===0||g>=3){"),
+ ("lm_=lmp_&&rest&&(lmp_[t[ti*3]]", "lm_=lmp_&&rest&&Mh.pp==null&&(lmp_[t[ti*3]]")]:
+    if A_ in s: s=s.replace(A_,B_)
+    elif B_ not in s: print('note: no picture people in this file (people patch not applied)' if 'function ppDress' not in s else 'WARNING: hand lump line not found: '+A_[:60])
+# and the head: the body kept Arthur's own surface facings, so the light still picked out his cap brim, beard and scarf as ridges on a head that
+# is now round. From the chin up the facings are turned to those of the plain round head, so the light falls smoothly and the person's own picture gives the face.
+for A_,B_ in [
+ ("ca:{p:cap,ps:cps,n:ca.n,lump:ca.lump},armCut:L0.armCut}; }",
+  "ca:{p:cap,ps:cps,n:window.__PPCAP?ca.n:(()=>{ const n=ca.n.slice(); for(let i=0;i<nv;i++){ const y=cap[i*3+1]/32000; if(y<=0.7||L0.bw[i*3]===12) continue; const t0=Math.min(1,(y-0.7)/0.09), t=t0*t0*(3-2*t0), ex=cap[i*3]/32000/0.0081, ey=(y-0.815)/0.0202, ez=(cap[i*3+2]/32000-0.004)/0.0117, el=Math.hypot(ex,ey,ez)||1, ax=n[i*3]/127*(1-t)+ex/el*t, ay=n[i*3+1]/127*(1-t)+ey/el*t, az=n[i*3+2]/127*(1-t)+ez/el*t, al=Math.hypot(ax,ay,az)||1; n[i*3]=Math.round(ax/al*127); n[i*3+1]=Math.round(ay/al*127); n[i*3+2]=Math.round(az/al*127); } return n; })(),lump:ca.lump},armCut:L0.armCut}; }")]:
+    if A_ in s: s=s.replace(A_,B_)
+    elif B_ not in s: print('note: no picture people in this file (people patch not applied)' if 'function ppDress' not in s else 'WARNING: head facing line not found')
+# townspeople kept out of the canal-side hedge: where a town's own ground reaches across the line of the towpath hedge (Burnley, for one),
+# people could be set down in the hedge or stroll through it. The squares of each town's street map that lie in the hedge are found once and
+# nobody is placed on them or walks onto them.
+for A_,B_ in [
+ ("function tlInit(T,G){ const st={cells:[],plaza:[],P:[],day:-1,mk:null}, w=G.w, h=G.h; for(let y=2;y<h-2;y++) for(let x=2;x<w-2;x++){ if(!tlOk(G,x,y)||G.b0+y*G.cs<7) continue;",
+  "function tlHedge(T,G){ const w=G.w, h=G.h, M=new Uint8Array(w*h); try{ for(let y=0;y<h;y++){ if(G.b0+y*G.cs>40) break; for(let x=0;x<w;x++){ if(!tlOk(G,x,y)) continue; const p=tmInv(T,G.a0+(x+0.5)*G.cs,G.b0+(y+0.5)*G.cs), s=p[0], al=Math.abs(p[1]), hw=canalHalf(s); if(al<hw+4.6||al>hw+7.8) continue; if(lockAt(s)>=0||vilAt(s)||lockDist(s)<40||Math.abs(bridgeDist(s))<12||tunAt(s,30)||(LT&&(ltAqAt(s,6)||ltZone(MI(s))===1))) continue; M[y*w+x]=1; } } }catch(e){} return M; }\n"
+  "function tlInit(T,G){ const st={cells:[],plaza:[],P:[],day:-1,mk:null,hg:tlHedge(T,G)}, w=G.w, h=G.h; for(let y=2;y<h-2;y++) for(let x=2;x<w-2;x++){ if(!tlOk(G,x,y)||G.b0+y*G.cs<7||st.hg[y*w+x]) continue;"),
+ ("okAt=(a,q)=>{ const c=at(a,q); return tlOk(G,c[0],c[1]); };",
+  "okAt=(a,q)=>{ const c=at(a,q); return tlOk(G,c[0],c[1])&&!(st.hg&&st.hg[c[1]*G.w+c[0]]); };")]:
+    if A_ in s: s=s.replace(A_,B_)
+    elif B_ not in s: print('note: no town life in this file (people patch not applied)' if 'function tlInit' not in s else 'WARNING: hedge line not found: '+A_[:60])
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s),list(NEW))
