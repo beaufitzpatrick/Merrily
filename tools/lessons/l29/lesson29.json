@@ -1,0 +1,90 @@
+{
+ "n": 29,
+ "id": "ice",
+ "title": "Winter and Ice",
+ "where": "Aboard",
+ "tp": 1,
+ "img": [
+  "l29_1",
+  "l29_2",
+  "l29_3",
+  "l29_4",
+  "l29_5",
+  "l29_6",
+  "l29_7",
+  "l29_8",
+  "l29_9",
+  "l29_10",
+  "l29_11"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "The canal's gone white, Figaro. Frozen bank to bank. Do we push on through it?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "No, Signore. We stay put. Ice is hard as glass at the edges. It scrapes the blacking off our hull, and the broken sheets slide into other people's boats."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "It's only a skin. Looks thin enough."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Thin ice cuts worst. And nobody walks on it. Ever. A canal does not freeze evenly.",
+   "d": "firmly"
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "So we sit tight. For how long?"
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "A day, a week. This is why a winter boater keeps ahead: water tank full, coal on the roof, food in the cupboard, before the cold arrives."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "And the pipes?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "The stove stays in, day and night, and the pipes stay warm. A frozen pipe splits, and you only find out when it thaws."
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "And outside, mind your feet, I suppose."
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "Frost on the deck and the lockside. Small steps, and one hand for the boat."
+  },
+  {
+   "w": "A",
+   "p": 10,
+   "t": "Stay put, stock up, stove in, no walking on it."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Bravo, Signore. And look how quiet she is."
+  }
+ ],
+ "learn": [
+  "Do not cruise through ice. It scrapes the hull and pushes sharp sheets into moored boats.",
+  "Never walk on a frozen canal.",
+  "Before a cold snap, fill the water tank and stock up on coal and food. You may be stuck for days.",
+  "Keep the stove in day and night so the pipes do not freeze and split.",
+  "Decks and locksides are slippery with frost: small steps, one hand for the boat."
+ ]
+}
