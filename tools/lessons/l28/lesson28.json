@@ -7,7 +7,8 @@
  "img": [
   "l28_1",
   "l28_2",
-  "l28_3"
+  "l28_3",
+  "l28_4"
  ],
  "x": [
   {
@@ -27,13 +28,13 @@
   },
   {
    "w": "F",
-   "p": 1,
+   "p": 4,
    "t": "The opposite. We let it out. A window open a finger's width, and the roof vents never covered.",
    "d": "firmly"
   },
   {
    "w": "A",
-   "p": 1,
+   "p": 4,
    "t": "Even with the stove going? Seems a waste of heat."
   },
   {
