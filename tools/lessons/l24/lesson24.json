@@ -1,0 +1,72 @@
+{
+ "n": 24,
+ "id": "pawl",
+ "title": "Lock Paddles and the Pawl",
+ "where": "At the lock",
+ "tp": 2,
+ "img": [
+  "l24_1",
+  "l24_2",
+  "l24_3",
+  "l24_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "That clicking when I wind the paddle up, Figaro. Is something loose?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "No, Signore. That click is the pawl. A little iron catch that drops into the teeth and holds the paddle up."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "So it's the handbrake."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Exactly. And before you let go, you look: is the pawl sitting in the teeth? Then the windlass comes off. Always off.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Why not leave it on, ready?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Because if the pawl slips, the paddle drops and the windlass spins like a propeller. It breaks arms."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Off it comes. And to let the paddle down?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Take the weight on the windlass, lift the pawl, and wind her down by hand. Never let her fall. That is how the gear gets broken."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Check the catch, windlass off, wind her down."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "The clicking on a paddle is the pawl, a catch that holds the paddle up.",
+  "Check the pawl is in the teeth before you let go of the windlass.",
+  "Never leave a windlass on the spindle: if the pawl slips, it spins hard enough to break an arm.",
+  "Wind a paddle down by hand. Never let it drop."
+ ]
+}
