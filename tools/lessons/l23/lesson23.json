@@ -1,0 +1,84 @@
+{
+ "n": 23,
+ "id": "cill",
+ "title": "The Cill",
+ "where": "In the lock",
+ "tp": 2,
+ "img": [
+  "l23_1",
+  "l23_2",
+  "l23_3",
+  "l23_4",
+  "l23_5",
+  "l23_6"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Going down this time, Figaro. What's that white line painted on the lockside?"
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "The most important line on the canal, Signore. It marks the cill."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "The what?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "A stone ledge under the water, just inside the top gates. The gates close against it. When the lock is full, you cannot see it."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "And when the lock empties?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "The water drops, and the ledge stays. If our stern is sitting over it, the stern stops and the bow keeps going down."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "She'd hang there by her rudder."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "And then she tips, and she fills. This is how boats sink in locks. So going down, we keep her forward of the white line. Always.",
+   "d": "gravely"
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "And if she ever does catch?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Shout, and drop the bottom paddles at once. Stop the water falling. Then we let a little in from the top, slowly, and she floats off."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Forward of the line. Paddles down if she catches."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Bravo, Signore. You will never need the second half."
+  }
+ ],
+ "learn": [
+  "The cill is a stone ledge under the water just inside a lock's top gates.",
+  "A white line on the lockside marks where it ends.",
+  "Going down, keep the whole boat forward of that line, or the stern can hang on the cill as the water drops.",
+  "If the boat catches, close the bottom paddles at once, then refill slowly from the top."
+ ]
+}
