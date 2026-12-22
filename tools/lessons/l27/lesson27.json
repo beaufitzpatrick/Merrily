@@ -1,0 +1,73 @@
+{
+ "n": 27,
+ "id": "rubbish",
+ "title": "Rubbish and Recycling",
+ "where": "Aboard",
+ "tp": 3,
+ "img": [
+  "l27_1",
+  "l27_2",
+  "l27_3",
+  "l27_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "The bin's full, Figaro. And there's no bin lorry on a canal."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "No, Signore. On a boat, the rubbish travels with us until the next rubbish point. They are marked on the map, beside the water taps."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "That could be two days off."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "So we squash it small, tie the bag tight, and it rides in the locker on the bow. Bottles and tins in their own bag."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "What about the peelings? The ducks would have those."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Nothing goes over the side. Not peelings, not ash, not one tea bag. Food in the water brings rats, and a plastic bag in the water finds a propeller.",
+   "d": "firmly"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Our propeller, knowing my luck."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Exactly. And at the rubbish point, if the bins are full, we carry it on to the next one. We never leave a bag beside them."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Carry it, sort it, nothing overboard."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "There is no collection on a canal: rubbish stays aboard until the next rubbish point.",
+  "Rubbish points are marked on the map, usually with the water taps.",
+  "Squash it, bag it, and keep recycling separate.",
+  "Nothing goes over the side, not even food scraps or ash.",
+  "If the bins are full, carry your rubbish on to the next point."
+ ]
+}
