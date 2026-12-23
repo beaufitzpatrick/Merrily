@@ -1,0 +1,99 @@
+{
+ "n": 35,
+ "id": "aqueduct",
+ "title": "Aqueducts",
+ "where": "Lune Aqueduct",
+ "tp": 2,
+ "img": [
+  "l35_1",
+  "l35_2",
+  "l35_3",
+  "l35_4",
+  "l35_5",
+  "l35_6"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Figaro, there's no bank on that side. Just air."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "The Lune Aqueduct, Signore. We are crossing a river on a bridge of water."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "How high up are we?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "About sixty feet. Five stone arches, built by John Rennie in seventeen ninety-seven."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "And what keeps the water in? It's only stone."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Puddle clay. Wet clay, trodden down thick, under us and up the sides. No water passes."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Two hundred years on trodden mud. And if it does leak?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "At each end there are grooves for stop planks. They shut the trough off, and the canal behind stays full."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Clever. Now, how do I take her over?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Look first. It is narrow. If a boat is already on it, we wait at the end."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Then slowly, down the middle. The trough is shallow, and hurrying only drags her down."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Can we stop for the view?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "We look, but we do not moor. Nobody ties up on an aqueduct."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Boats above a river. Whoever thought of that was showing off."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "A little, Signore. Steady now, and enjoy it."
+  }
+ ],
+ "learn": [
+  "An aqueduct carries the canal over a river or road in a stone trough.",
+  "The trough is made watertight with puddle clay, wet clay worked down into a thick lining.",
+  "Stop planks slot into grooves at each end, so the trough can be shut off and drained without emptying the canal.",
+  "Look before you cross. If a boat is already on the aqueduct, wait at the end.",
+  "Cross slowly, down the middle. Do not moor on an aqueduct."
+ ]
+}
