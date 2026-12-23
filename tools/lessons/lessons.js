@@ -29,7 +29,7 @@ function lsnUI(){ if(document.getElementById('lsn')) return; const st=document.c
   el.querySelector('.ctl').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); const k=b.dataset.l; if(k==='n') lsnStep(1); else if(k==='b') lsnStep(-1); else lsnEnd(true); });
   const bk=document.createElement('div'); bk.id='lbk'; document.body.appendChild(bk);
   bk.addEventListener('click',e=>{ if(e.target===bk) return lbClose(); const b=e.target.closest('button'); if(!b) return; const n=+b.dataset.n;
-    if(b.dataset.k==='x') return lbClose(); if(b.dataset.k==='w'){ lbClose(); lsnPlay(n,true); } if(b.dataset.k==='t'){ const t=bk.querySelector('#lbt'+n); if(t) t.classList.toggle('on'); } }); }
+    if(b.dataset.k==='x') return lbClose(); if(b.dataset.k==='all'){ LSN.all=!LSN.all; return lbOpen(); } if(b.dataset.k==='w'){ const q=bk.querySelector('.bk'); LSN.sc=[bk.scrollTop,q?q.scrollTop:0]; lbClose(); lsnPlay(n,true); } if(b.dataset.k==='t'){ const t=bk.querySelector('#lbt'+n); if(t) t.classList.toggle('on'); } }); }
 const lsnEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const lsnKey=L=>'l'+String(L.n).padStart(2,'0');
 function lsnImg(L,p){ const k=LSN.pk[L.n]; if(k&&k.i) return k.i[p-1]; return L.pk?'art/lessons/'+lsnKey(L)+'_t.webp':'art/lessons/'+L.img[p-1]+'.webp'; }
@@ -67,18 +67,18 @@ function lsnStep(dir){ const c=LSN.on; if(!c) return; clearTimeout(c.T); if(!c.r
   c.T=setTimeout(next,((on?x.s:0)||0)*1000+(on?4000:Math.max(2600,900+x.t.length*55))); }
 function lsnEnd(user){ const c=LSN.on; if(!c) return; clearTimeout(c.T); LSN.on=null; if(LSN.a){ LSN.a.onended=null; try{ LSN.a.pause(); }catch(e){} } try{ VX.speaking=false; voxDuck(false); }catch(e){}
   const el=document.getElementById('lsn'); el.classList.remove('on'); el.querySelector('.sub').classList.remove('on');
-  if(!c.replay) try{ toast(`Lesson ${c.L.n}, ${c.L.title}, is in the Boat Book below deck`); }catch(e){} }
+  if(!c.replay) try{ toast(`Lesson ${c.L.n}, ${c.L.title}, is in the Boat Book below deck`); }catch(e){} if(c.replay&&LSN.all) try{ lbOpen(); }catch(e){} }
 window.addEventListener('keydown',e=>{ if(LSN.on){ if(e.key===' '||e.code==='Space'){ e.preventDefault(); e.stopImmediatePropagation(); lsnStep(1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); e.stopImmediatePropagation(); lsnStep(-1); } else if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); lsnEnd(true); } else { e.stopImmediatePropagation(); } return; }
   const bk=document.getElementById('lbk'); if(bk&&bk.classList.contains('on')&&e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); lbClose(); } },true);
 // the Boat Book: every lesson learnt so far, to watch again or read
-function lbOpen(){ lsnUI(); const st=lsnSt(), got=LSN_DATA.filter(l=>st.seen[l.n]); const bk=document.getElementById('lbk');
-  let h=`<div class="bk"><button class="cl" data-k="x" style="float:right">Close</button><h2>The Boat Book</h2><div class="sb">Figaro's lessons · ${got.length} of 100+ learnt</div>`;
+function lbOpen(){ lsnUI(); const st=lsnSt(), nGot=LSN_DATA.filter(l=>st.seen[l.n]).length, got=LSN.all?LSN_DATA:LSN_DATA.filter(l=>st.seen[l.n]); const bk=document.getElementById('lbk');
+  let h=`<div class="bk"><button class="cl" data-k="x" style="float:right">Close</button><h2>The Boat Book</h2><div class="sb">Figaro's lessons · ${nGot} of 100+ learnt</div><div style="margin:6px 0 10px"><button class="g" data-k="all">${LSN.all?'Show only the lessons learnt':'Show every lesson ('+LSN_DATA.length+')'}</button></div>`;
   for(const L of got){ const r=st.seen[L.n]||{};
-    h+=`<div class="ls"><img src="${lsnImg(L,L.tp||L.x[0].p)}" alt=""><div><h3><small>Lesson ${L.n}</small>${lsnEsc(L.title)}</h3><div class="wh">Learnt ${r.at?'at '+lsnEsc(r.at)+', ':''}day ${r.d||1}</div><ul>${L.learn.map(t=>'<li>'+lsnEsc(t)+'</li>').join('')}</ul>`+
-       `<button data-k="w" data-n="${L.n}">Watch again</button><button class="g" data-k="t" data-n="${L.n}">Read the conversation</button>`+
+    h+=`<div class="ls"><img src="${lsnImg(L,L.tp||L.x[0].p)}" alt=""><div><h3><small>Lesson ${L.n}</small>${lsnEsc(L.title)}</h3><div class="wh">${st.seen[L.n]?'Learnt '+(r.at?'at '+lsnEsc(r.at)+', ':'')+'day '+(r.d||1):'Not yet learnt on this journey'}</div><ul>${L.learn.map(t=>'<li>'+lsnEsc(t)+'</li>').join('')}</ul>`+
+       `<button data-k="w" data-n="${L.n}">${st.seen[L.n]?'Watch again':'Watch'}</button><button class="g" data-k="t" data-n="${L.n}">Read the conversation</button>`+
        `<div class="tr" id="lbt${L.n}">${L.x.map(x=>`<p><b>${x.w==='A'?'Arthur':'Figaro'}</b>${x.d?'<i>('+lsnEsc(x.d)+')</i> ':''}${lsnEsc(x.t)}</p>`).join('')}</div></div></div>`; }
   h+=got.length?`<div class="lk">More lessons are waiting along the cut. They join the book as Figaro teaches them.</div>`:`<div class="lk">No lessons yet. Figaro will start at the first lock.</div>`;
-  bk.innerHTML=h+'</div>'; bk.classList.add('on'); }
+  bk.innerHTML=h+'</div>'; bk.classList.add('on'); if(LSN.sc&&LSN.all){ const q=bk.querySelector('.bk'); bk.scrollTop=LSN.sc[0]; if(q) q.scrollTop=LSN.sc[1]; } LSN.sc=null; }
 function lbClose(){ const bk=document.getElementById('lbk'); if(bk) bk.classList.remove('on'); }
 // when each lesson plays: lesson 1 at the first lock landing, with the boat stopped short of the chamber
 function lsnFrame(dt){ if(!S||LSN.on||typeof PERI==='undefined'||!PERI||(typeof VX!=='undefined'&&VX.ch)) return; const st=lsnSt();
