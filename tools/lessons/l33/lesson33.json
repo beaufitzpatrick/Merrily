@@ -1,0 +1,105 @@
+{
+ "n": 33,
+ "id": "wind",
+ "title": "Wind",
+ "where": "On the cut",
+ "tp": 1,
+ "img": [
+  "l33_1",
+  "l33_2",
+  "l33_3",
+  "l33_4",
+  "l33_5",
+  "l33_6",
+  "l33_7",
+  "l33_8",
+  "l33_9",
+  "l33_10",
+  "l33_11"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "She's going sideways, Figaro. I'm pointing straight and we're sliding at the bank."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "The wind, Signore. Merrily is a long flat wall, and the wind leans on it."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "She weighs tons. A bit of breeze shouldn't shift her."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "She floats, and she sits shallow. Nothing under the water holds her against a push from the side."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "So what do I do, slow down?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "No. Slower is worse. The rudder needs water from the propeller. Keep the power on.",
+   "d": "firmly"
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "And steer where?"
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "A little into the wind. We go along like a crab, nose towards it, and she tracks straight."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "Crabbing. Right. And mooring up in this?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "If the wind blows onto the bank, it parks us for free."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "If it blows off the bank, bow in first, and a rope ashore quickly."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "And if it's too much altogether?"
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "Then we wait. The wind often drops by evening. A cup of tea costs less than a dented boat."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "Power on, nose into it, and no shame in waiting."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Bravo, Signore. The wind is not an enemy. Only a strong opinion."
+  }
+ ],
+ "learn": [
+  "A narrowboat has a big flat side and a shallow hull, so a crosswind pushes her sideways.",
+  "Slowing down makes it worse. Keep the power on so the rudder has water to work with.",
+  "Steer a little into the wind and travel at a slight angle (crabbing).",
+  "Mooring: a wind onto the bank helps you in. With a wind off the bank, put the bow in first and get a rope ashore quickly.",
+  "If it is too strong, tie up and wait. Wind often eases by evening."
+ ]
+}
