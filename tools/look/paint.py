@@ -83,7 +83,14 @@ def charts(parts,off,ao,At):
         if At is None: continue
         Q=np.stack([U[:,0]-x,U[:,1]-y,np.zeros(len(U))],1); zb,t,bc=rast(Q,T.astype(np.int64),h,w); A_=np.where(t>=0,(a[src][T[t]]*bc).sum(2),np.nan); ok=t>=0
         from scipy.ndimage import distance_transform_edt as edt; ix=edt(~ok,return_distances=False,return_indices=True); A_=A_[ix[0],ix[1]]; A_=gaussian_filter(A_,1.); X,Y=np.meshgrid(np.linspace(0,1,w),np.linspace(0,1,h)); fl=.30; ln=lambda d,s:np.exp(-(d/s)**2)
-        if MID and nm[:-1]=='sleeve': c=np.array([206,196,178.])+(noise((h,w),.7,31)*3+noise((h,w),(12,3),32)*3-9*(np.sin(np.arange(w)*2*np.pi/9)[None]>.8))[...,None]; c*=(1-.35*ln(Y-.86,.006))[...,None]; fl=.5
+        if VEST and nm in('jacket','lapel'):
+            Pq=p['P'][src] if len(src)!=n else p['P']; pos=(Pq[T[t]]*bc[...,None]).sum(2); pos=pos[ix[0],ix[1]]; F_,B_=tartan()
+            if nm=='jacket':
+                d=np.hypot(*(np.diff(pos[...,k],axis=1,prepend=pos[:,:1,k]) for k in (0,2))); d=np.minimum(d,.01); s=np.cumsum(d,1); L=s[:,-1:]; jf=np.argmin(np.abs(pos[...,0])+(pos[...,2]<0)*9,1); s0=np.take_along_axis(s,jf[:,None],1); a_=s-s0; a_=(a_+L/2)%L-L/2; fr=abs(a_)<L*.25; sb=np.sign(a_)*(L/2-abs(a_)); u=np.where(fr,a_*.314077+.111248,-sb*-.314077*1.+0); u=np.where(fr,u,-sb*.314077+.333784)
+            else: u=pos[...,0]*.314077+.111248; fr=np.ones(u.shape,bool)
+            ys=((.499703-.519963*pos[...,1])*Ht).clip(0,1118); ys=np.where(ys>1008,2016-ys,ys); smp_=lambda im:cv2.remap(im.astype(np.float32),(u*Wd).astype(np.float32)-.5,ys.astype(np.float32)-.5,cv2.INTER_LINEAR); c=np.where(fr[...,None],smp_(F_),smp_(B_)); fl=.62
+            if nm=='lapel': c=c*.80*(1-.25*ln(np.minimum(np.minimum(X,1-X)*w,np.minimum(Y,1-Y)*h)-7,1.6))[...,None]
+        elif MID and nm[:-1]=='sleeve': c=np.array([206,196,178.])+(noise((h,w),.7,31)*3+noise((h,w),(12,3),32)*3-9*(np.sin(np.arange(w)*2*np.pi/9)[None]>.8))[...,None]; c*=(1-.35*ln(Y-.86,.006))[...,None]; fl=.5
         elif nm in('jacket','sleeve0','sleeve1','leg0','leg1','lapel','collar','flap','welt'):
             c=wool(h,w,len(out)*7+3); fl=.42
             if nm=='jacket': c*=(1-.35*ln(X-.0,.0016)-.35*ln(X-1,.0016)-.22*ln(X-.235,.0014)-.22*ln(X-.765,.0014))[...,None]; c*=(1-.12*ln(Y-.985,.0035))[...,None]
@@ -91,7 +98,7 @@ def charts(parts,off,ao,At):
             if nm[:-1]=='leg': c*=(1+.16*ln(X-0,.006)+.16*ln(X-1,.006)+.12*ln(X-.5,.006)-.25*ln(X-.27,.003)-.2*ln(X-.74,.003)-.2*ln(Y-.945,.0025))[...,None]
             if nm in('lapel','flap'): c*=(1-.14*ln(np.minimum(np.minimum(X,1-X)*w,np.minimum(Y,1-Y)*h)-6,1.))[...,None]
         elif nm in('shirt','scollar'):
-            c=np.array([214,209,200.])+(noise((h,w),.7,31)*2.2+noise((h,w),(12,3),32)*3)[...,None]
+            c=np.array([208,198,181.] if VEST else [214,209,200.])+(noise((h,w),.7,31)*2.2+noise((h,w),(12,3),32)*3)[...,None]
             if nm=='shirt': c*=(1-.10*ln(abs(X-.5)-.10,.006))[...,None]
         elif nm=='tie':
             yy,xx=np.mgrid[0:h,0:w]; d=np.sin((xx+yy)*2*np.pi/4); st=(np.sin((xx*1.-yy)*2*np.pi/34)>.86); c=np.array([80,21,30.])*(1+.10*d+.08*noise((h,w),.6,33))[...,None]; c=np.where(st[...,None],c*np.array([1.35,1.5,1.35]),c)
@@ -99,6 +106,34 @@ def charts(parts,off,ao,At):
             c=np.array(SKIN)*(.90+.028*noise((h,w),1.0,34)+.03*noise((h,w),(16,5),35)+.02*noise((h,w),(3,1.2),36))[...,None]; cord=ln(abs(np.minimum(X,1-X)-.085)-.0,.012)*.12-ln(X,.02)*.10-ln(X-1,.02)*.10; c*=(1+cord)[...,None]; c*=(1-ss(.62,.95,Y)[...,None]*np.array([.12,.17,.18])); fl=.45
         At[y:y+h,x:x+w]=c*(fl+(1-fl)*np.clip(A_*1.08,0,1))[...,None]
     return out
+PER=None
+def tartan():   # Beau's waistcoat, unrolled: front and back sheets with the scarf, straps and folds filled from the same check
+    global PER
+    if PER is not None: return PER
+    from scipy.ndimage import distance_transform_edt as edt
+    src=cv2.resize(np.asarray(Image.open(A+'arthur-tex.webp').convert('RGB')).astype(np.float32),(Wd,Ht),interpolation=cv2.INTER_CUBIC).clip(0,255); H_=1120
+    def poly(p,sh=0): m=np.zeros((H_,Wd),np.uint8); cv2.fillPoly(m,[np.array(p,np.int32)*2],1); return cv2.erode(m,np.ones((9,9),np.uint8))>0 if sh else m>0
+    fv=poly([(100,224),(125,224),(160,254),(180,266),(203,302),(224,266),(254,248),(292,216),(300,228),(304,320),(299,420),(314,512),(250,509),(205,538),(165,509),(92,512),(104,420),(100,320)],1); bv=poly([(568,252),(600,243),(650,236),(690,220),(698,230),(697,330),(688,420),(701,512),(474,512),(490,425),(495,385),(499,330),(522,288)],1)
+    fc=fv&~poly([(232,270),(294,270),(294,306),(232,306)])&~poly([(188,240),(220,240),(220,545),(188,545)])&~poly([(90,430),(160,430),(160,470),(90,470)])&~poly([(246,430),(318,430),(318,470),(246,470)]); bc_=bv&~poly([(496,262),(692,262),(692,366),(496,366)])&~poly([(514,444),(672,444),(672,488),(514,488)])
+    g=src[:H_].mean(2)-cv2.GaussianBlur(src[:H_].mean(2),(0,0),60); best=None
+    def score(m,dx,dy):
+        if dy<0: dx,dy=-dx,-dy
+        a=g[:H_-dy,max(0,-dx):Wd-max(0,dx)]; b=g[dy:,max(0,dx):Wd-max(0,-dx)]; ma=m[:H_-dy,max(0,-dx):Wd-max(0,dx)]&m[dy:,max(0,dx):Wd-max(0,-dx)]; return -9 if ma.sum()<6000 else np.corrcoef(a[ma],b[ma])[0,1]
+    out=[]
+    for v,c in ((fv,fc),(bv,bc_)):
+        sc=sorted(((score(c,dx,dy),dx,dy) for dy in range(0,260,6) for dx in range(-150,151,6) if dx*dx+dy*dy>70*70),reverse=True); B_=[]
+        for q in sc:
+            if q[0]<.12 or len(B_)>=6: break
+            if all(np.hypot(q[1]-r[1],q[2]-r[2])>30 for r in B_): B_.append(q)
+        print('check',[(round(q[0],2),q[1],q[2]) for q in B_])
+        L=[(B_[0][1],B_[0][2])]; q=max(((score(c,dx,dy),dx,dy) for dy in range(-120,121,6) for dx in range(48,130,6)),default=None); L.append((q[1],q[2])); print('lattice',L,q[0]); sh=sorted({(a*L[0][0]+b*L[min(1,len(L)-1)][0],a*L[0][1]+b*L[min(1,len(L)-1)][1]) for a in range(-9,10) for b in range(-6,7)},key=lambda t:t[0]**2+t[1]**2)
+        im=src[:H_].copy(); ok=v.copy(); yy,xx=np.mgrid[0:H_,0:Wd]
+        lo_=cv2.GaussianBlur(np.where(c[...,None],src[:H_],0),(0,0),50)/(cv2.GaussianBlur(c.astype(np.float32),(0,0),50)[...,None]+1e-4); mean=src[:H_][c].mean(0)
+        for dx,dy in sh:
+            y=yy+dy; x=xx+dx; k=~ok&(y>=0)&(y<H_)&(x>=0)&(x<Wd); k[k]=c[y[k],x[k]]
+            if k.any(): im[k]=(src[:H_][y[k],x[k]]*(mean/(lo_[y[k],x[k]]+1))).clip(0,255) ; ok|=k
+        out.append(im)
+    PER=out; return out
 def headgroups(P,N,T):
     n=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); n/=np.linalg.norm(n,axis=1)[:,None]+1e-12; n=n*.35+N[T].mean(1)*.65
     s=np.stack([n[:,2]*1.12,-n[:,2]*1.02,n[:,0],-n[:,0],n[:,1]*.86],1); return 3+np.argmax(s,1)
@@ -113,21 +148,25 @@ def headpaint(At,tiles,P,T,hf,bf=None):
     f=pos.reshape(-1,3); im={k:smp(px(k,f).reshape(h,w,2)) for k in (3,4,5,6,7)}
     th=((np.arange(w)+.5)/w-.5)*360; ph=(np.arange(h)+.5)/h*180; TH,PH=np.meshgrid(th,ph); a=abs(TH); fe=54.+0*a; lo=ss(96,120,PH); wf=1-ss(44-6*lo,66-6*lo,a); wb=ss(126,150,a); wt=ss(44,24,PH)*(1-ss(70,40,a)*.65); ws=1-wf-wb
     c=im[3]*wf[...,None]+im[4]*wb[...,None]+np.where((TH>0)[...,None],im[5],im[6])*ws[...,None]; c=c*(1-wt[...,None])+im[7]*wt[...,None]; fl=(hf[src][T2[t]]*bc).sum(2)[ix[0],ix[1]]; fl=gaussian_filter(ss(.35,.65,fl),1.2)[...,None]
-    if bf is not None: b2=(bf[src][T2[t]]*bc).sum(2)[ix[0],ix[1]]; b2=gaussian_filter(ss(.25,.75,b2),2.2)*(.80+.10*noise((h,w),1.2,91)).clip(0,1); g3=c.mean(2,keepdims=True); hrs=noise((h,w),(2.2,.6),92)[...,None]*13+noise((h,w),(.6,1.6),93)[...,None]*8; c=c*(1-b2[...,None])+((176+(g3-g3.mean())*.35+hrs)*np.array([1.02,1,.965]))*b2[...,None]
-    b_=cv2.GaussianBlur(c,(0,0),3); sa=ss(.20,.40,(b_.max(2)-b_.min(2))/(b_.max(2)+1))[...,None]; g_=c.mean(2,keepdims=True); g_=g_*(1-sa)+(95+g_*.62)*sa; c=c*(1-fl)+g_*np.array([1.015,1.,.968])*fl; At[y:y+h,x:x+w]=c; At[y:y+h,x+w:x+w+70]=c[:,:70]
+    if bf is not None: b2=(bf[src][T2[t]]*bc).sum(2)[ix[0],ix[1]]; b2=gaussian_filter(ss(.25,.75,b2),2.2)*((.34+.16*noise((h,w),.8,91)) if LOOK=='stub' else (.80+.10*noise((h,w),1.2,91))).clip(0,1); g3=c.mean(2,keepdims=True); hrs=noise((h,w),(2.2,.6),92)[...,None]*13+noise((h,w),(.6,1.6),93)[...,None]*8; c=c*(1-b2[...,None])+((176+(g3-g3.mean())*.35+hrs)*np.array([1.02,1,.965]))*b2[...,None]
+    b_=cv2.GaussianBlur(c,(0,0),3); sa=ss(.20,.40,(b_.max(2)-b_.min(2))/(b_.max(2)+1))[...,None]; g_=c.mean(2,keepdims=True); g_=g_*(1-sa)+(95+g_*.62)*sa; c=c*(1-fl)+g_*np.array([1.015,1.,.968])*fl; At[y:y+h,x:x+w]=c; ex=min(70,Wd-x-w); At[y:y+h,x+w:x+w+ex]=c[:,:ex]
 def pack(l,At,V=None):
-    K,parts,off,P,T,B=build(l); ao=occl(P,T); N=normals(P,T); ch=charts(parts,off,ao,At)
+    K,parts,off,P,T,B=build(l)
+    if BERET: return dict(P=P,N=normals(P,T),C=(K['C']/.92).clip(0,1)**(1/2.2)*255 ,B=B,X=K['P0'],T=T,tc=[int((K['g']==i).sum()) for i in range(10)])
+    ao=occl(P,T); N=normals(P,T); ch=charts(parts,off,ao,At)
     oP=[];oN=[];oC=[];oB=[];oX=[];oT=[];oG=[]; tot=0
     def put(p,n,c,b,x,t,g):
         nonlocal tot; oP.append(p);oN.append(n);oC.append(c);oB.append(b);oX.append(x);oT.append(t+tot);oG.append(g);tot+=len(p)
     # kept parts
     nk=len(K['P']); kP,kB,kT=K['P'],K['BW'][:,0],K['T']; g=K['g'].copy(); a=ao[:nk]; c=(K['C']/.92).clip(0,1)**(1/2.2)*255; hd=(kB==1); w=K['w']
-    c=np.where((hd&(w>.25))[:,None],np.array(SKIN)*(.45+.55*a[:,None]),c); lum=c.mean(1,keepdims=True); hair=hd&(w<=.25)&((c.max(1)-c.min(1))/(c.max(1)+1)<.2)&(c.max(1)>120); c=np.where(hair[:,None],lum*.9,c)
+    if SCARF: rs=(c[:,0]>c[:,2]*1.45)&(c.max(1)<165)&(K['P0'][:,1]<.70); hd=hd&~rs&(K['P0'][:,1]>.60)
+    c0=c.copy(); c=np.where((hd&(w>.25))[:,None],np.array(SKIN)*(.45+.55*a[:,None]),c); lum=c.mean(1,keepdims=True); hair=hd&(w<=.25)&((c.max(1)-c.min(1))/(c.max(1)+1)<.2)&(c.max(1)>120); c=np.where(hair[:,None],lum*.9,c)
     cloth=(kB==0)|((kB>=6)&(kB<=9))|((kB>=10)&(kB<=11)&(K['P0'][:,1]>-.76)); boot=(kB>=10)&(kB<=11)&~cloth; c=np.where(cloth[:,None],np.array(WOOL)*((.64+.34*a[:,None]) if MID else (.42+.58*a[:,None])),c); c=np.where(boot[:,None],lum*np.array([.50,.38,.33]),c)
-    ht=hd[kT].all(1); g=np.where(cloth[kT].any(1),0,g); g=np.where((g==7)&(kP[kT][:,:,1].max(1)<-.5),0,g); g=np.where(hd[kT].any(1)&~ht,0,g)
+    if VEST or SCARF: c=np.where(hd[:,None],c,c0); cloth=boot=np.zeros(len(hd),bool)
+    ht=hd[kT].all(1); g=np.where(cloth[kT].any(1),0,g); g=g if VEST or SCARF else np.where((g==7)&(kP[kT][:,:,1].max(1)<-.5),0,g); g=np.where(hd[kT].any(1)&~ht,0,g)
     X=np.where(hd[:,None],kP,K['P0']); put(kP,N[:nk],c,K['BW'],X,kT[~ht],g[~ht]); hp=[p for p in parts if p['name']=='hair'][0]; ho=off[1+[p['name'] for p in parts].index('hair')]; HP=np.vstack([kP,hp['P']]); HT=np.vstack([kT[ht],hp['T']+nk]); HN=np.vstack([N[:nk],N[ho:ho+len(hp['P'])]])
-    if At is not None: headpaint(At,At.copy(),HP,HT,np.r_[(hair&hd).astype(float),np.ones(len(hp['P']))],np.r_[(hd&(w>.12)&(((K['C']/.92).clip(0,1)**(1/2.2)).min(1)>.52)&(sat_((K['C']/.92).clip(0,1)**(1/2.2))<.27)).astype(float),np.zeros(len(hp['P']))] if MID else None)
-    t,U,Vv,src,_=headuv(HP,HT); x0,y0,w0,h0,vw=CH['head']; u=(x0+U*w0)/Wd; v=(y0+Vv*h0)/Ht; x=np.zeros((len(u),3)); x[:,0]=(u-.111248)/.314077; x[:,1]=(.499703-v)/.519963; u_=x[:,0]; assert u_.max()<1.022,u_.max(); put(HP[src],HN[src],np.tile(np.array(SKIN,float),(len(src),1)),np.tile([1.,1,255],(len(src),1)),x,t,np.full(len(t),3))
+    if At is not None: headpaint(At,PT if SCARF else At.copy(),HP,HT,np.r_[(hair&hd).astype(float),np.ones(len(hp['P']))],np.r_[(hd&(w>.12)&(((K['C']/.92).clip(0,1)**(1/2.2)).min(1)>.52)&(sat_((K['C']/.92).clip(0,1)**(1/2.2))<.27)).astype(float),np.zeros(len(hp['P']))] if LOOK!='suit' else None)
+    t,U,Vv,src,_=headuv(HP,HT); x0,y0,w0,h0,vw=CH['head']; u=(x0+U*w0)/Wd; v=(y0+Vv*h0)/Ht; x=np.zeros((len(u),3)); ax_=2 if SCARF else 0; x[:,ax_]=(u-(.695249 if SCARF else .111248))/.314077; x[:,1]=(.499703-v)/.519963; u_=x[:,ax_]; assert u_.max()<1.022,u_.max(); put(HP[src],HN[src],np.tile(np.array(SKIN,float),(len(src),1)),np.tile([1.,1,255],(len(src),1)),x,t,np.full(len(t),6 if SCARF else 3))
     for p,o,q in zip(parts,off[1:],ch):
         n=len(p['P']); nn=N[o:o+n]; a=ao[o:o+n]; nm=p['name']
         if q is None:
@@ -143,7 +182,7 @@ def atlas():
     by=int((.499703+.519963*.775)*Ht); b=At[by:,:2796]; g=b.mean(2,keepdims=True); cane=((b[...,0]-b[...,2])>70)&(b[...,0]>120)
     cx=np.zeros(b.shape[:2],bool)
     for x0,x1 in ((0,150),(1420,1560),(1590,1730),(2640,2796)): cx[:,x0:x1]=True
-    At[by:,:2796]=np.where(cx[...,None],b,g*np.array([.62,.46,.40])*1.05)
+    if LOOK=='suit': At[by:,:2796]=np.where(cx[...,None],b,g*np.array([.62,.46,.40])*1.05)
     front,right,V=photos()
     fp=[(75,95),(112,52),(165,28),(230,22),(288,38),(326,75),(342,130),(350,190),(340,232),(325,272),(300,292),(272,318),(210,326),(150,320),(115,292),(85,266),(62,212),(60,150)]
     rp=[(180,48),(240,24),(320,20),(398,38),(442,68),(462,96),(468,165),(480,190),(496,235),(472,290),(462,314),(420,328),(380,334),(320,326),(240,306),(155,288),(118,262),(94,205),(110,142),(140,92)]
@@ -155,14 +194,17 @@ def atlas():
         gy,gx=np.mgrid[0:h,0:w].astype(np.float32); u=20+gx/w*sx+noise((h,w),40,seed).astype(np.float32)*10; v=8+gy/h*sy+noise((h,w),40,seed+1).astype(np.float32)*10
         if flip: u=20+sx-(u-20)
         g=cv2.remap(hv,u.astype(np.float32),v.astype(np.float32),cv2.INTER_AREA if 0 else cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); m=g.mean(2,keepdims=True); lo=cv2.GaussianBlur(m[...,0],(0,0),30)[...,None]; m=m-lo*.6+190*.6-6; m=(m-m.mean())*1.25+178; st=noise((h,w),(5,.7),seed+3)[...,None]*3; return (m+st)*np.array([1.012,1.,.972])
-    At[0:412,980:1410]=hairpic(430,412,690,520,False,51); At[80:560,2960:3380]=hairpic(420,480,640,640,True,57)
+    At[0:412,980:1410]=hairpic(430,412,690,520,False,51); hp7=hairpic(420,480,640,640,True,57); gy,gx=np.mgrid[80:560,2960:3380]; k7=ss(1.12,1.0,np.hypot((gx-3168.6)/145,(gy-266)/170))[...,None] if LOOK!='suit' else 1; At[80:560,2960:3380]=At[80:560,2960:3380]*(1-k7)+hp7*k7
     return At.clip(0,255)
 if MID:
     for k_,v_ in list(CH.items()):
         if v_[1]==414: CH[k_]=(v_[0],414,v_[2],452,v_[4])
-NM='mid' if MID else 'suit'
+if SCARF: CH['head']=(2796,1186,724,940,6)   # his scarf and shoulders keep their own picture, so the head goes in the empty corner
+NM=LOOK
 def main():
-    At=atlas(); m0=pack(0,At); m1=pack(1,None); Image.fromarray(At.clip(0,255).astype(np.uint8)).save('/tmp/w/'+NM+'.png'); import pickle; pickle.dump((m0,m1),open('/tmp/w/'+NM+'.pkl','wb'))
+    global PT; PT=At=atlas()
+    if SCARF or BERET: At=np.asarray(Image.open(A+'arthur-tex.webp').convert('RGB')).astype(np.float32); At=cv2.resize(At,(Wd,Ht),interpolation=cv2.INTER_CUBIC).clip(0,255)
+    m0=pack(0,At); m1=pack(1,None); Image.fromarray(At.clip(0,255).astype(np.uint8)).save('/tmp/w/'+NM+'.png'); import pickle; pickle.dump((m0,m1),open('/tmp/w/'+NM+'.pkl','wb'))
     for m in (m0,m1): print(len(m['P']),len(m['T']),m['tc'])
 def write():
     import pickle,struct; ms=pickle.load(open('/tmp/w/'+NM+'.pkl','rb')); j=json.load(open('/tmp/w/a/J.json')); blob=b''; meta=dict(J=j['J'],k=j['k'],dz=j['dz'],aAdd=j['aAdd'],lod=[])
@@ -174,7 +216,7 @@ def write():
             off.append(len(blob)); blob+=x
         meta['lod'].append(dict(nv=nv,nt=len(m['T']),tc=m['tc'],off=off))
     h=json.dumps(meta,separators=(',',':')).encode(); h+=b' '*((-len(h)-4)%4); body=struct.pack('<I',len(h))+h+blob; raw=struct.pack('<I',len(body))+body; w=1024; hh=int(np.ceil(len(raw)/3/w)); raw+=b'\0'*(w*hh*3-len(raw))
-    Image.fromarray(np.frombuffer(raw,np.uint8).reshape(hh,w,3)).save('/tmp/w/arthur-'+NM+'-mesh.png',optimize=True); Image.open('/tmp/w/'+NM+'.png').save('/tmp/w/arthur-'+NM+'-tex.webp',quality=88,method=5)
+    Image.fromarray(np.frombuffer(raw,np.uint8).reshape(hh,w,3)).save('/tmp/w/arthur-'+NM+'-mesh.png',optimize=True); Image.open('/tmp/w/'+NM+'.png').save('/tmp/w/arthur-'+NM+'-tex.webp',quality=88 if LOOK=='suit' else 80,method=5)
     import os; print(os.path.getsize('/tmp/w/arthur-'+NM+'-mesh.png'),os.path.getsize('/tmp/w/arthur-'+NM+'-tex.webp'))
 def uvw(X,g):
     d={3:X[:,0]*.314077+.111248,4:-X[:,0]*.314077+.333784,5:-X[:,2]*.314077+.526947,6:X[:,2]*.314077+.695249,7:X[:,0]*.314077+.888589,8:X[:,0]*.314077+.888589}[g]; v=X[:,1]*-.519963+.499703 if g<7 else X[:,2]*(.519963 if g==7 else -.519963)+(.138932 if g==7 else .409978); return np.stack([d*Wd,v*Ht],1)

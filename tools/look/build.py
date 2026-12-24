@@ -4,7 +4,7 @@ from scipy.interpolate import PchipInterpolator as PI, LinearNDInterpolator
 from scipy.ndimage import gaussian_filter
 from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
-import os; MID=os.environ.get('LOOK')=='mid'
+import os; LOOK=os.environ.get('LOOK','suit'); VEST=LOOK in('stub','vest'); SCARF=LOOK=='scarf'; BERET=LOOK=='beret'; MID=VEST   # suit; stub: Merrily's vest and stubble; vest: the same with a 14 day beard; scarf: and his scarf; beret: and his beret
 J=json.load(open('/tmp/w/a/J.json'))['J']; sm=lambda a,b,t:np.clip((t-a)/(b-a),0,1); ss=lambda a,b,t:(lambda q:q*q*(3-2*q))(sm(a,b,t))
 def noise(shape,sig,seed,wrap=False):
     g=np.random.default_rng(seed).standard_normal(shape); g=gaussian_filter(g,sig,mode=('nearest','wrap') if wrap else 'nearest'); return g/g.std()
@@ -57,19 +57,22 @@ def headshape(P,N,C,BW,T):
 def kept(l,cuts):
     P,N,C,BW,T,tc=loadlod(l); g=np.repeat(np.arange(len(tc)),tc); b=BW[:,0]; s=(C/.92).clip(0,1)**(1/2.2); x,y,z=P.T
     P2,w=headshape(P,N,C,BW,T)
-    if MID: bd=(s.min(1)>.45)&(sat_(s)<.30)&(w>0); P2=np.where((y<.60)[:,None],P2,P2+(P-P2)*(.50*np.clip(w,0,1))[:,None])
+    if LOOK in('vest','scarf','beret'): bd=(s.min(1)>.45)&(sat_(s)<.30)&(w>0); P2=np.where(((y<.60)&VEST)[:,None],P2,P2+(P-P2)*(.50*np.clip(w,0,1))[:,None])
+    if BERET: P2=lap(P2,T,2,.4,(w>0)*.6); P2=lap(P2,T,16,.5,((b==1)&(y<.70)&(z>.03)&(abs(x)<.085)&(s.min(1)>.38)&(sat_(s)<.32)).astype(float)); return dict(P0=P,P=P2,C=C,BW=BW,T=T,g=g,w=w)
     brown=(b==1)&(s.max(1)<.42)&(y>.78); beret=np.zeros(len(P),bool); beret|=brown
     for _ in range(2): q=beret[T].sum(1)>=2; beret[T[q].ravel()]=True
     beret&=(y>.80)&(b==1)
-    legs=(b>=6)&(b<=11); hips=(b==0)&(y<.075)
+    if SCARF: P2=lap(P2,T,16,.5,((b==1)&(y<.70)&(z>.03)&(abs(x)<.085)&(s.min(1)>.38)&(sat_(s)<.32)).astype(float)); keep=~beret; f=keep[T].all(1); return dict(P0=P,P=P2,C=C,BW=BW,T=T[f],g=g[f],w=w)
+    legs=(b>=6)&(b<=11); hips=(b==0)&(y<(.055 if VEST else .075))
     drop=beret|((b==0)&~hips)
     # scarf ends and shirt neck that were given to the head
     drop|=(b==1)&(((s[:,0]>s[:,2]*1.75)&(s.max(1)<.6)&(y<.70)&(z<.09))|((y<.655)&(z<.02)))
     for sd in (0,1): 
         arm=np.isin(b,[2+sd,4+sd]); drop|=arm&(cuts[sd](P)<0)
-    keep=~drop; cloth=legs|hips; Q=lap(P2,T,6 if l==0 else 1,.5,(cloth&(y>-.76)).astype(float))
+    keep=~drop; cloth=legs|hips; Q=P2.copy() if VEST else lap(P2,T,6 if l==0 else 1,.5,(cloth&(y>-.76)).astype(float))
     m=hips|(legs&(y>-.08)); lim=.112-Q[:,0]**2*1.2; Q[:,2]=np.where(m&(Q[:,2]>lim),lim,Q[:,2])
-    keep&=~((b==1)&(Q[:,1]<.667)&(z>-.02)); keep&=~(np.isin(b,[6,7,8,9,10,11])&(Q[:,1]<-.17)&(y>-.848))
+    keep&=~((b==1)&(Q[:,1]<.667)&(z>-.02)); 
+    if not VEST: keep&=~(np.isin(b,[6,7,8,9,10,11])&(Q[:,1]<-.17)&(y>-.848))
     f=keep[T].all(1)&(g!=9); T=T[f]; g=g[f]
     return dict(P0=P,P=Q,C=C,BW=BW,T=T,g=g,w=w)
 # ---------- sleeves ----------
@@ -102,7 +105,7 @@ def sleeve(sd,nr,nc):
 def shirtcuff(sd,nc):
     f,L=centre(sd); s=np.linspace(L-.03,L+.013,4); P=tube(f,s,np.array([.036,.0372,.038,.038]),nc); c=f(np.array([L]))[0]; tl=f(np.array([L]),1)[0]; tl/=np.linalg.norm(tl); last=P[-nc:]; Q=np.vstack([P,c+(last-c)*.93+tl*.0145,c+(last-c)*.86+tl*.004]); return Q,grid(6,nc,True),armw(Q,sd)
 def cut(sd):
-    f,L=centre(sd); c=f(np.array([L]))[0]; t=f(np.array([L]),1)[0]; t/=np.linalg.norm(t); return lambda P:(P-c)@t+(.030 if MID else .022)
+    f,L=centre(sd); c=f(np.array([L]))[0]; t=f(np.array([L]),1)[0]; t/=np.linalg.norm(t); return lambda P:(P-c)@t+(.006 if MID else .022)
 # ---------- jacket body ----------
 Y =np.array([-.12,-.05,.02,.08,.15,.22,.30,.38,.45,.50,.535,.560])
 WX=np.array([.243,.240,.234,.226,.214,.206,.207,.213,.220,.230,.241,.247])
@@ -138,7 +141,7 @@ def torso(nr,nc):
     last=P[-1]; ctr=np.array([0,0,-.018]); e=last+(ctr-last)*np.array([.03,0,.03])+[0,.001,0]; e2=last+(ctr-last)*np.array([.06,0,.06])+[0,.03,0]
     Q=np.vstack([Q,e,e2]); T=grid(R+2,nc,True); u=np.tile(np.arange(nc)/nc,R+2); v=np.repeat(np.r_[np.arange(R)/(R-1),1.005,1.01],nc)
     return Q,T,v,u
-VT,VB=.565,.235   # opening of the jacket: top and the button
+VT,VB=.565,(.415 if VEST else .235)   # opening of the jacket: top and the button
 def vx(y): t=sm(VB,VT,y); return .060*t**.86+.0
 class Front:
     def __init__(s,P,off=0): m=(P[:,2]>-.03)&(P[:,1]>-.12); q=P[m]; s.k=cKDTree(q[:,:2]); s.q=q; s.f=LinearNDInterpolator(q[:,:2],q[:,2])
@@ -149,7 +152,7 @@ def patch(F,X,Yy,h):   # a piece of cloth laid on the front: grid of x,y and hei
 def edged(P,inn=.006):  # close the edges of a patch down to the cloth
     c=P.copy(); n=np.zeros_like(P); n[...,2]=1; r=np.pad(P,((1,1),(1,1),(0,0)),'edge'); r[0,:,2]-=inn; r[-1,:,2]-=inn; r[1:-1,0,2]-=inn; r[1:-1,-1,2]-=inn; return r
 def lapel(F,g,nr,nc):
-    t=np.linspace(0,1,nr); y0=VB+.004+((.584 if MID else .498)-VB)*t; w=(.030+.008*t) if MID else .094*ss(-.12,1.02,t)**.9*(.35+.65*ss(0,.35,t))
+    t=np.linspace(0,1,nr); y0=VB+.004+((.584 if MID else .498)-VB)*t; w=(.022+.004*t) if MID else .094*ss(-.12,1.02,t)**.9*(.35+.65*ss(0,.35,t))
     u=np.linspace(0,1,nc)[None]; X=(vx(y0)-.002)[:,None]+w[:,None]*u; Yy=y0[:,None]+u*(.024*t[:,None]**3)+0*X
     h=.0105*(1-.55*u)*(.35+.65*ss(0,.12,t)[:,None])+.002; P=patch(F,X*g,Yy,h); return edged(P,.009),X,Yy
 def collar(TP,nr,nc,FF):
@@ -190,7 +193,7 @@ def dome(c,n,r,h,nc=12):
     return np.vstack(rows),grid(5,nc,True)
 def shirt(nr,nc,F):   # what shows in the opening
     y=np.linspace(VB-.0,.572,nr)[:,None]; w=np.maximum((vx(y)+.012 if MID else np.minimum(vx(y)+.022,.074-(y-.47)*.42)),.02); X=w*np.linspace(-1,1,nc)[None]; Z=F(np.zeros(nr),y[:,0])
-    zc=PI([.20,.30,.40,.50,.56,.60],[.144,.140,.130,.108,.086,.070])(y[:,0])-.0; return np.stack([X,y+0*X,zc[:,None]-X**2*3.2+noise((nr,nc),(4,2),9)*.0010],-1)
+    zc=PI([.20,.30,.40,.50,.56,.60],[.144,.140,.130,.108,.086,.070])(y[:,0])-(.014*ss(.50,.44,y[:,0]) if VEST else 0); return np.stack([X,y+0*X,zc[:,None]-X**2*3.2+noise((nr,nc),(4,2),9)*.0010],-1)
 def neck(nr,nc):   # the throat, on the same surface as the chin
     th=np.arange(nc)/nc*2*np.pi; rows=[]
     for q in np.linspace(0,1,nr):
@@ -238,6 +241,9 @@ def assemble(l):
         if s_<0: T=np.asarray(T)[:,::-1]
         parts.append(dict(name=name,P=P,T=np.asarray(T),bw=np.asarray(bw,float),uv=uv,ex=ex))
     K=kept(l,[cut(0),cut(1)])
+    if BERET: return K,parts
+    b1=lambda n:np.tile([1,1,255],(n,1))
+    if SCARF: q,t,h,fl=haircap(*((84,124) if hi else (26,40))); add('hair',q,t,b1(len(q)),None,(h,fl)); return K,parts
     b0=lambda n:np.tile([0,0,255],(n,1)); b1=lambda n:np.tile([1,1,255],(n,1))
     P,T,v,u=torso(*((104,136) if hi else (44,60))); TPf,_,_,_=torso(130,170); F=Front(TPf)
     # open the front
@@ -252,7 +258,7 @@ def assemble(l):
     pg('shirt',shirt(*((40,16) if hi else (10,5)),F)); MID or pg('tie',tie(*((44,9) if hi else (14,4))))
     pg('scollar',shirtcollar(*((48,7) if hi else (16,3))))
     nr,nc=((26,48) if hi else (6,14)); q=neck(nr,nc); w=ss(.60,.68,q[:,1]); add('neck',q,grid(nr,nc,True),np.stack([np.where(w>.5,1,0),np.where(w>.5,0,1),np.maximum(w,1-w)*255],1))
-    if hi:
+    if hi and not MID:
         for yb in ((.215,.160,.105,.050) if MID else (.205,.105)):
             zc=F(np.array([.016]),np.array([yb]))[0]; q,t=dome(np.array([.016,yb,zc+.003]),np.array([0,0,1.]),.0105,.0042); add('button',q,t,b0(len(q)))
     for sd in (0,1):
@@ -264,7 +270,7 @@ def assemble(l):
             for i in range(3):
                 s0=L-.014-i*.0165; c=f(np.array([s0]))[0]; g=1 if sd else -1; n=np.array([g*.72,0,-.69]) if sd else np.array([g*.72,-.55,-.42]); n/=np.linalg.norm(n); q,t=dome(c+n*(.0455+.0012*i),n,.0062,.0030,10); add('button',q,t,armw(q,sd))
     LP=K['P0']; LB=K['BW'][:,0]
-    for sd in (0,1):
+    for sd in (() if VEST else (0,1)):
         nr,nc=((98,46) if hi else (20,14)); ys=np.linspace(-.115,-.868,nr); yk=np.array([-.77,-.72,-.66,-.60,-.54,-.48,-.42,-.36,-.30,-.24,-.18,-.13,-.09]); cen=[];ext=[]
         for y_ in yk:
             q=LP[np.isin(LB,[6+sd,8+sd,10+sd])&(abs(LP[:,1]-y_)<.014)]; lo=np.percentile(q[:,[0,2]],1,axis=0); up=np.percentile(q[:,[0,2]],99,axis=0); cen.append((lo+up)/2); ext.append((up-lo)/2)
