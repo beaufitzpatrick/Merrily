@@ -1,0 +1,188 @@
+{
+ "n": 4,
+ "id": "weedhatch",
+ "title": "The Weed Hatch",
+ "where": "When the propeller fouls",
+ "tp": 4,
+ "img": [
+  "l04_1",
+  "l04_2",
+  "l04_3",
+  "l04_4",
+  "l04_5",
+  "l04_6",
+  "l04_7",
+  "l04_8",
+  "l04_9",
+  "l04_10",
+  "l04_11",
+  "l04_12",
+  "l04_13",
+  "l04_14",
+  "l04_15",
+  "l04_16",
+  "l04_17"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "She's gone all sluggish. And the tiller's shaking like a wet dog."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Si. And look behind us. The wash should be a clean stream. Now it is a cauliflower."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Engine trouble?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "No, Signore. The engine is fine. Something is wrapped around the propeller. Weed, rope, a bag. The canal likes to give presents."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Can't we shake it off?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "We can try. Neutral, then a short burst of reverse, then forward again. Sometimes it spins away... Not today."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "So one of us goes in the water."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "No! This is the clever part. Lift that deck board. There is a steel box that goes straight down to the propeller, with a lid on top. The weed hatch.",
+   "d": "delighted"
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "A trapdoor to the prop. Well, I never."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "But first, the rule above all rules. Engine off. And the key out of the ignition, and into your pocket.",
+   "d": "serious"
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "Off isn't enough?"
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "Your arm will be next to a bronze blade, Arthur. Off is a promise. The key in your pocket is a guarantee."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "Key's in my pocket. What now?"
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "Undo the clamp, lift the lid, sleeve up, and feel. Gently. There may be fishing hooks, or wire."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "It's freezing. And there's... rope. Yards of it. And something soft."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "Turn the propeller by hand and unwind it. If it will not come, the old bread knife. For wire, the hacksaw."
+  },
+  {
+   "w": "A",
+   "p": 12,
+   "t": "Here it comes. Blue rope, a carrier bag, and... is that a jumper?"
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "I have seen a duvet. A bicycle tyre. Once, a whole pair of trousers."
+  },
+  {
+   "w": "A",
+   "p": 14,
+   "t": "Back in the cut with it?"
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "Mai! Then it finds the next boat. On the roof, and in the bin at the next services.",
+   "d": "scandalised"
+  },
+  {
+   "w": "A",
+   "p": 15,
+   "t": "Lid back on, then."
+  },
+  {
+   "w": "F",
+   "p": 15,
+   "t": "And this is the part that sinks boats. Check the rubber seal.",
+   "d": "serious"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "Seat the lid flat. Clamp it down tight. If it is loose, the propeller throws the canal up through the hatch and into your engine room."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "So the hole that saves you is the hole that sinks you."
+  },
+  {
+   "w": "F",
+   "p": 15,
+   "t": "...I am writing that down. Bravo.",
+   "d": "impressed"
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "Seal's good. Lid's flat. Clamp's tight. I gave it a wobble to be sure."
+  },
+  {
+   "w": "F",
+   "p": 16,
+   "t": "Then the key, Signore. Start her up, and look at the wash."
+  },
+  {
+   "w": "A",
+   "p": 16,
+   "t": "Clean as a whistle."
+  },
+  {
+   "w": "F",
+   "p": 17,
+   "t": "Already he gives lids a wobble. Merrily would laugh.",
+   "d": "quietly"
+  }
+ ],
+ "learn": [
+  "A fouled propeller shows as lost speed, a shaking tiller and a boiling, messy wash.",
+  "Try neutral and a short burst of reverse first.",
+  "The weed hatch is a sealed box over the propeller, reached from the stern deck.",
+  "Before opening it: engine off and the key in your pocket.",
+  "Feel carefully (hooks and wire), turn the prop by hand, and cut with a bread knife or hacksaw if needed.",
+  "Take the rubbish to a bin, never back in the canal.",
+  "Check the seal, seat the lid flat and clamp it tight. A loose weed hatch can sink the boat."
+ ]
+}

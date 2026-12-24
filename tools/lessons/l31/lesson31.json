@@ -1,0 +1,95 @@
+{
+ "n": 31,
+ "id": "aground",
+ "title": "Running Aground",
+ "where": "On the cut",
+ "tp": 1,
+ "img": [
+  "l31_1",
+  "l31_2",
+  "l31_3",
+  "l31_4",
+  "l31_5",
+  "l31_6"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "She's stopped, Figaro. Engine's running and we're going nowhere. And she's leaning."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "We are aground, Signore. The bottom of the canal has come up to meet us."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "In the middle of a canal?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "A canal is a saucer, not a box. Deep in the middle, shallow at the edges. And shallowest on the inside of a bend."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Right. More throttle, then. Drive her over it."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "No. Forward only digs us in deeper. Out of gear first.",
+   "d": "firmly"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Out of gear. Now what?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "We go back the way we came. That water floated us in, so it will float us out. Gentle reverse."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "She's not shifting."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Then the pole. Push against the bank, not the mud, and push the end that is stuck."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "And if she's still fast?"
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "We both stand on the side that floats. Our weight lifts the stuck side off."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "She's moving! She's off!"
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Bravo, Signore. And next time, we keep to the middle and the outside of the bend."
+  }
+ ],
+ "learn": [
+  "A canal is deep in the middle and shallow at the edges, and shallowest on the inside of a bend.",
+  "If you run aground, come out of gear. More forward throttle only digs in deeper.",
+  "Reverse off gently, back the way you came.",
+  "If that fails, use the pole: push against the bank or firm ground at the end that is stuck.",
+  "Move your weight to the floating side to lift the stuck side."
+ ]
+}

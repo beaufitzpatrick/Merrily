@@ -1,0 +1,74 @@
+{
+ "n": 16,
+ "id": "winding",
+ "title": "Winding Holes",
+ "where": "On the cut",
+ "tp": 4,
+ "img": [
+  "l16_1",
+  "l16_2",
+  "l16_3",
+  "l16_4",
+  "l16_5"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "How does a boat turn round, Figaro? The canal's barely wider than she is long."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "At a winding hole, Signore. We say \"winding\" like the wind that blows. It is a notch cut into the far bank, and every one is marked on the map.",
+   "say": "At a win-ding hole, Signore. We say win-ding, like the wind that blows. It is a notch cut into the far bank, and every one is marked on the map."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Why the wind?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "They say the old boatmen let the wind push the bow round. We use the engine. Bow into the notch, slowly, until she nearly kisses the bank."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Bow in. Not the stern?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Never the stern. The notch is shallow, and the propeller must stay in deep water. Now tiller hard over, a little power, and she swings round her nose.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "She's coming round. Like a clock hand."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Then a touch of reverse, and away. Merrily is short, so she turns in many wide places. A sixty-foot boat must plan every turn."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "And nobody moors in one."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Never. Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "A winding hole is a notch in the bank for turning. Say it like the wind.",
+  "Put the bow into the notch and keep the stern in deep water.",
+  "Tiller hard over and gentle power swings the boat round her bow.",
+  "Never moor in a winding hole. Long boats must plan their turns from the map."
+ ]
+}

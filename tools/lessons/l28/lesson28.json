@@ -1,0 +1,83 @@
+{
+ "n": 28,
+ "id": "condensation",
+ "title": "Condensation and Ventilation",
+ "where": "Aboard",
+ "tp": 1,
+ "img": [
+  "l28_1",
+  "l28_2",
+  "l28_3",
+  "l28_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "The windows are streaming, Figaro. There's a puddle on the sill. Have we sprung a leak?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "No, Signore. That is us. Breathing, the kettle, the cooking, wet coats. A boat is a steel box sitting in cold water, and warm damp air turns to water on the cold glass."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "So I shut everything tight and keep the damp out."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "The opposite. We let it out. A window open a finger's width, and the roof vents never covered.",
+   "d": "firmly"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Even with the stove going? Seems a waste of heat."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Especially with the stove going. Dry heat and moving air together. And a lid on the pan when you cook."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "And this lot on the glass?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Wipe it off each morning, before it runs down into the wood. Leave it, and you get black mould behind the cushions."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Merrily used to pull the mattress away from the wall. I never knew why."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "So the air could get behind it. She knew."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Crack a window, vents clear, wipe the glass."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "Water on the windows is condensation, not a leak. It comes from breathing, cooking, kettles and wet clothes.",
+  "Let damp air out: keep a window slightly open and never cover the roof vents.",
+  "Run the stove for dry heat and keep lids on pans.",
+  "Wipe the windows every morning so water does not soak into the woodwork.",
+  "Keep bedding and cushions a little away from the hull so air can move behind them."
+ ]
+}

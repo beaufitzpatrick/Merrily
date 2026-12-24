@@ -1,0 +1,84 @@
+{
+ "n": 19,
+ "id": "overboard",
+ "title": "Man Overboard",
+ "where": "On the cut, in the rain",
+ "tp": 3,
+ "img": [
+  "l19_1",
+  "l19_2",
+  "l19_3",
+  "l19_4",
+  "l19_5",
+  "l19_6"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Figaro! That lad's gone in off the hire boat!"
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "Engine to neutral, Signore. Now. The propeller is the danger, not the water."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Neutral. Shall I back up to him?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Never toward him. Throw the life ring, and shout the two words that matter: stand up."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Stand up, lad! Stand up!"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "You see? The canal is rarely deeper than his chest. People in the water forget they can simply stand.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "He's walking to the bank. Do I go in and help?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Nobody jumps in. One in the water is enough. We meet him at the bank and pull him out well away from the boat, so she cannot squeeze him."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "He's out. Shivering like a whippet."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Then a blanket, hot tea, and a good wash. Canal water is not clean."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Neutral, ring, stand up, nobody jumps."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Bravo, Signore. You kept your head."
+  }
+ ],
+ "learn": [
+  "Someone in the water: engine to neutral at once. The propeller is the danger.",
+  "Throw the life ring and shout \"stand up\". Most canals are only chest deep. Locks and rivers are not.",
+  "Nobody jumps in. Help them out at the bank, away from the boat.",
+  "Afterwards: warm, dry, and a good wash."
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "n": 21,
+ "id": "map",
+ "title": "Reading the Canal Map",
+ "where": "On the cut",
+ "tp": 3,
+ "img": [
+  "l21_1",
+  "l21_2",
+  "l21_3",
+  "l21_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Where are we, Figaro? One field looks like the next."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "Look at the bridge, Signore. Every bridge has a number on a little plate. That number is our address."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "One-six-one. And on the map... there. Found us."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Now you can never be lost. And if we ever need help, we give the canal and the bridge number, and they find us.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "What are these little arrowheads across the canal?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Locks. The point shows the way uphill. The tap is a water point, the circling arrow is a winding hole, and the tankard needs no explanation.",
+   "say": "Locks. The point shows the way uphill. The tap is a water point, the circling arrow is a win-ding hole, and the tankard needs no explanation."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "It does not. How long to that tankard?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "The boatman's sum. Count the miles, add the locks, divide by three. That is your hours."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Six miles and three locks. Three hours. We'll make it for the pie."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Bravo, Signore. A man who can read a map and a menu."
+  }
+ ],
+ "learn": [
+  "Every bridge carries a number. Find it on the map and you know where you are.",
+  "In an emergency, give the canal name and the nearest bridge number.",
+  "Map symbols: arrowheads are locks (pointing uphill), a tap is water, a circling arrow is a winding hole.",
+  "Journey time in hours is roughly miles plus locks, divided by three."
+ ]
+}
