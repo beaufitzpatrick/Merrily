@@ -6,7 +6,7 @@ import sys,os,re,json
 H=os.path.dirname(os.path.abspath(__file__)); fn=sys.argv[1]; s=open(fn,encoding='utf-8').read()
 L=json.load(open(H+'/way_lines.json')); V=json.load(open(H+'/way_vo.json'))
 js=open(H+'/way.js',encoding='utf-8').read().strip()
-js=js.replace('/*WAY_LINES*/',','.join(k+':'+json.dumps([w,t]) for k,w,t in L)).replace('/*WAY_VO*/',json.dumps(V)[1:-1]).replace('/*WAY_LEN*/0',str(max(o+n for _,o,n in V.values())))
+js=js.replace('/*WAY_LINES*/',','.join(k+':'+json.dumps([w,t]) for k,w,t in [x[:3] for x in L])).replace('/*WAY_VO*/',json.dumps(V)[1:-1]).replace('/*WAY_LEN*/0',str(max(o+n for _,o,n in V.values())))
 def rep(a,b):
     global s
     c=s.count(a)

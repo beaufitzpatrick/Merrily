@@ -13,7 +13,7 @@ def tts(w,t,fn):
         except urllib.error.HTTPError as e: print(e.code,e.read()[:200],file=sys.stderr); time.sleep(3*(a+1))
     raise SystemExit('fail '+fn)
 def one(j):
-    k,w,t=j; out=f'{D}/{k}.mp3'
+    k,w=j[:2]; t=j[-1]; out=f'{D}/{k}.mp3'
     if os.path.exists(out): return
     parts=[t]
     if w=='F' and len(t)>70:
@@ -26,6 +26,6 @@ def one(j):
     subprocess.run(['ffmpeg','-v','error','-y',*sum([['-i',f] for f in fs],[]),'-filter_complex',''.join(f'[{i}:a]' for i in range(len(fs)))+f'concat=n={len(fs)}:v=0:a=1','-ar','44100','-ac','1','-b:a','64k','-map_metadata','-1','-id3v2_version','0','-write_xing','0',out],check=True)
 with ThreadPoolExecutor(3) as ex: list(ex.map(one,L))
 buf=b''; M={}
-for k,w,t in L:
+for k,w in [x[:2] for x in L]:
     b=open(f'{D}/{k}.mp3','rb').read(); d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{D}/{k}.mp3'])); M[k]=[round(d,2),len(buf),len(b)]; buf+=b
 open(H+'/way.mp3','wb').write(buf); print(json.dumps(M)); print(len(buf),file=sys.stderr)

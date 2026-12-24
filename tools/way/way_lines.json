@@ -77,12 +77,18 @@
 [
 "s3",
 "A",
-"Grisedale Tarn. High up in the fells. That's where I'm taking Merrily's ashes. It's the water she loved best."
+"That lass from Keswick town had one place she was happiest. It had her heart and it has mine. Take me to the Lakes. I'll know where to go from there. Walk it with mi eyes shut.",
+"That lass from Keswick town had one place she was happiest. It had her heart and it has mine. Take me to the Lakes. I'll know where to go from there. Walk it with me eyes shut."
+],
+[
+"s8",
+"F",
+"There are a lot of Lakes in the Lakes, Signore. Want to specify which one specifically?"
 ],
 [
 "s4",
 "F",
-"I see. Would you like me to research the disposal of a loved one's ashes, in Cumbria and the Lake District?"
+"Or would you like me to research the disposal of a loved one's ashes, in Cumbria and the Lake District?"
 ],
 [
 "s5",
