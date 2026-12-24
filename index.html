@@ -11136,6 +11136,8 @@ function maidenPlay(){ if(!maidenCan()) return false; MVS.re=performance.now();
 { const _df=duoFrame; duoFrame=function(dt){ _df(dt); try{ wayFrame(dt); }catch(e){} }; }
 // coming west to Lathom Junction, the turn for the Lancaster Canal is already chosen; the banner still offers the main line
 { const _cb=crzBanner; crzBanner=function(k){ if(k==='lathom'&&S&&S.cruise&&S.cruise.home&&S.dir<0&&!waySt().turn){ waySt().turn=1; S.cruise.branch=true; if(!SKIPDUO()) waySay('f9'); log('Lathom Junction ahead: Figaro means to turn up the Rufford Branch, the way to the Lancaster Canal. Choose the main line if you would rather carry on to Liverpool.','big'); } return _cb(k); }; }
+// on the main page's soundtrack list too (Beau, 2026-12-24), in story order: after the song of leaving the office
+if(!ST_TRACKS.some(t=>t.f==='maiden-voyage.mp3')) ST_TRACKS.splice(ST_TRACKS.findIndex(t=>t.f==='fell-journey-1.mp3')+1,0,{f:'maiden-voyage.mp3',n:'Maiden Voyage',w:'Setting off from Skipton'});
 //</WAY>
 
 // --- pause menu: replay any chapter, and turn the voices on or off
