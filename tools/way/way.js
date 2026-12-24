@@ -36,10 +36,11 @@ function wayPick(d){ if(!S||!S.cruise||!S.moored) return; const W=waySt(); W.pic
   if(S.dir!==d){ S.dir=d; S.yaw=0; } DUO.q.length=0; voxStop(); DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on');
   if(!SKIPDUO()) waySay(...(d<0?['f5']:['a3','f6']));
   log(d<0?'Merrily is pointing west, towards Liverpool and the turn for the Lancaster Canal. Press M to cast off.':'Merrily is pointing east, towards Leeds. The Lancaster Canal is the other way, and you can turn round whenever you like. Press M to cast off.','good'); lastPanel=''; updateHUD(true); }
+// Which tarn it is stays a mystery for the whole game (Beau, 2026-12-24): the player never sees the photo and nobody names it here.
 // setting off for the first time (Beau's exchange, 2026-12-24): it starts just as the song does. Anything left of Figaro's directions follows it.
 function waySetOff(){ if(SKIPDUO()) return; const mine=new Set(['f1','a1','f2','f3','a2','f4'].map(k=>WAY_X[k][1])), rest=DUO.q.filter(q=>mine.has(q.t)); if(DUO.cur&&mine.has(DUO.cur.t)) rest.unshift(DUO.cur);
-  voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); DUO.gapT=1.4; window.voxCap=0.28; waySay('s1','s2','s3','s8','s4','s5','s6','s7'); DUO.q.push(...rest); }
-function wayFrame(dt){ if(window.voxCap&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
+  voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); DUO.gapT=1.4; window.voxCap=0.28; waySay('s1','s2','s3','s8','s9'); DUO.q.push({w:'N',t:'Arthur holds out his phone. Figaro looks at the photo, and does not need to ask.',ph:1}); waySay('s10','s11','s4','s5','s6','s7'); DUO.q.push(...rest); }
+function wayFrame(dt){ if(DUO.cur&&DUO.cur.ph&&!DUO.cur.shown){ DUO.cur.shown=1; try{ arthGest('reach',null,3.4,true); }catch(e){} } if(window.voxCap&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
   if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
   const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
   if(!W.said){ if(!busy&&idle){ W.t=(W.t||0)+dt; if(W.t>1.2){ W.said=1; if(!SKIPDUO()) waySay('f1','a1','f2','f3','a2','f4'); } } else W.t=0; }

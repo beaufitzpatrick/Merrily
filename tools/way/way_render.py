@@ -6,7 +6,7 @@ L=json.load(open(H+'/way_lines.json'))
 V={'A':('dz40BqDw09W1t5J5NiLE','eleven_multilingual_v2'),'F':('iQp7gUSN85HYesMAcg3y','eleven_v3')}
 def tts(w,t,fn):
     if os.path.exists(fn): return
-    vid,m=V[w]; txt=('[strong Italian accent] ' if w=='F' else '')+t
+    vid,m=V[w]; m='eleven_v3' if t.startswith('[') else m; txt=('[strong Italian accent] ' if w=='F' else '')+t
     for a in range(4):
         try:
             b=urllib.request.urlopen(urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_64',data=json.dumps({'text':txt,'model_id':m}).encode(),headers={'xi-api-key':'dummy','Content-Type':'application/json'}),timeout=90).read(); open(fn,'wb').write(b); return

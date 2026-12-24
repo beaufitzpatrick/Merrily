@@ -88,7 +88,7 @@
 [
 "s4",
 "F",
-"Or would you like me to research the disposal of a loved one's ashes, in Cumbria and the Lake District?"
+"And would you like me to research the disposal of a loved one's ashes, in Cumbria and the Lake District?"
 ],
 [
 "s5",
@@ -104,5 +104,21 @@
 "s7",
 "A",
 "That's more like it."
+],
+[
+"s9",
+"A",
+"Not a lake, Figaro. A tarn. Our all time favourite."
+],
+[
+"s10",
+"F",
+"I know that one well. How about we get the boat as close to Rydal as possible and head from there?"
+],
+[
+"s11",
+"A",
+"Sounds good to me.",
+"[whispers] Sounds good to me."
 ]
 ]
