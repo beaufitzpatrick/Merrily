@@ -10527,6 +10527,14 @@ function lsnAnswer(yes){ const k=LSN.ask; if(!k) return; LSN.ask=null; try{ k.el
 // One voice at a time (Beau, 24 Dec 2026): while Figaro asks about a lesson or a lesson plays, every other spoken line is held.
 // The line that was cut off goes back to the front of the queue, and the chatter picks up again once the lesson is over.
 const lsnBusy=()=>!!(LSN.on||LSN.ask);
+// Setting off from Skipton for the first time (Beau, 2026-12-24): while "Maiden Voyage" plays and Arthur and Figaro talk about the ashes,
+// no lesson, no lesson question, no Cream Tea talk and no idle chatter. They come back two minutes after the song and the talk are both over.
+const LSN_BREATH=120000;
+function lsnBreath(){ try{ if(typeof maidenOn==='function'&&maidenOn()) return true;
+    if(!S||!S.cruise||!S.cruise.home||!S.cruise.way) return false; const W=S.cruise.way; if(!W.off) return false;
+    if(W.br==null) W.br=(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<3)?0:-1; // only the real setting off, not an older journey already far along
+    if(W.br<0) return false; if(W.br>1) return Date.now()-W.br<LSN_BREATH;
+    if(!DUO.q.length&&!DUO.cur){ W.br=Date.now(); } return true; }catch(e){ return false; } }
 // the same rule for the Cream Tea (Figaro's scone rules, results and "no" calls) and for the spoken chapters: idle chatter waits its turn
 const lsnTea=()=>{ try{ return !!(TEA.on||(TEA.a&&!TEA.a.paused&&!TEA.a.ended)); }catch(e){ return false; } };
 const lsnQuiet=()=>{ if(lsnBusy()) return true; let q=lsnTea(); try{ q=q||!!VX.ch; }catch(e){} if(q) lsnDuoHold(); return q; };
@@ -10565,6 +10573,9 @@ function lbOpen(){ lsnUI(); const st=lsnSt(), nGot=LSN_DATA.filter(l=>st.seen[l.
 function lbClose(){ const bk=document.getElementById('lbk'); if(bk) bk.classList.remove('on'); }
 // when each lesson plays: lesson 1 at the first lock landing, with the boat stopped short of the chamber
 function lsnFrame(dt){ if(!S||LSN.on||LSN.ask||typeof PERI==='undefined'||!PERI||(typeof VX!=='undefined'&&VX.ch)) return; const st=lsnSt();
+  // a night slept aboard (Beau, 2026-12-24: the morning engine checks come the first morning after they have slept, never on the first day)
+  if(S.zz) LSN.z=1; else if(LSN.z){ LSN.z=0; st.slept=(st.slept||0)+1; }
+  if(lsnBreath()) return;
   if(document.getElementById('escM')&&document.getElementById('escM').style.display==='flex') return;
   if(!st.seen[1]){ let ok=false; try{ const dd=lockDist(S.x), i=_li; ok=i>=0&&dd<45&&dd>0&&((LOCKS[i].x0+LOCKS[i].x1)/2-S.x)*(S.dir||1)>0&&Math.abs(S.speed)<0.4&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
     if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>2200){ LSN.wait=0; lsnAsk(1); } return; } }
@@ -10584,7 +10595,7 @@ function lsnFrame(dt){ if(!S||LSN.on||LSN.ask||typeof PERI==='undefined'||!PERI|
   if(!st.seen[7]){ let low=false; try{ low=S.water<=waterCap()*0.33; }catch(e){}
     if(low){ let ok=false; try{ ok=Math.abs(S.speed)<0.3&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0; }catch(e){}
       if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>2500){ LSN.wait=0; lsnAsk(7); } return; } } }
-  if(!st.seen[8]){ let ok=false; try{ const h=hourF(); ok=day()>=2&&h>=5&&h<11&&!!S.moored&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0; }catch(e){}
+  if(!st.seen[8]){ let ok=false; try{ const h=hourF(); ok=!!st.slept&&h>=5&&h<11&&!!S.moored&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0; }catch(e){}
     if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>2500){ LSN.wait=0; lsnAsk(8); } return; } }
   if(!st.seen[9]){ let ok=false; try{ for(const t of TUNNELS){ if(!/^F/.test(t.name||'')) continue; const d=((S.dir>0?t.x0:t.x1)-S.x)*S.dir; if(d>8&&d<90){ ok=true; break; } }
       ok=ok&&!S.moored&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0; }catch(e){}
@@ -10669,11 +10680,14 @@ function lsnFrame(dt){ if(!S||LSN.on||LSN.ask||typeof PERI==='undefined'||!PERI|
 // while a lesson plays the boat holds still and Figaro leaves the lock alone
 const _lsnPhys=physics; physics=function(dt){ if((LSN.on||LSN.ask)&&S&&!S.moored){ S.speed=0; return; } return _lsnPhys(dt); };
 const _lsnFlk=figLockStep; figLockStep=function(dt){ if(LSN.on||LSN.ask) return; return _lsnFlk(dt); };
+{ const _dtk=duoTalk; duoTalk=function(ev,ctx,force){ if(!force&&lsnBreath()) return false; return _dtk(ev,ctx,force); }; }
+// the Cream Tea code comes later in this script; its frame is wrapped the first time ours runs
+function lsnTeaGate(){ if(LSN.tg) return; LSN.tg=1; try{ if(typeof teaFrame==='function'){ const _tf=teaFrame; teaFrame=function(dt){ if(!TEA.on&&lsnBreath()){ TEA.wait=0; return; } return _tf(dt); }; } }catch(e){} }
 const _lsnSkipDuo=SKIPDUO; SKIPDUO=function(){ return lsnQuiet()||_lsnSkipDuo(); };
 const _lsnVoxSay=voxSay; voxSay=function(w,t,done){ if(lsnBusy()||lsnTea()) return 0; return _lsnVoxSay(w,t,done); };
 const _lsnVoxSeq=voxSeq; voxSeq=function(L,gap){ if(lsnBusy()||lsnTea()) return 0; return _lsnVoxSeq(L,gap); };
 const _lsnVch=vchFrame; vchFrame=function(dt){ if(lsnBusy()) return; return _lsnVch(dt); };
-const _lsnDuoFrame=duoFrame; duoFrame=function(dt){ _lsnDuoFrame(dt); try{ lsnFrame(dt); }catch(e){} };
+const _lsnDuoFrame=duoFrame; duoFrame=function(dt){ lsnTeaGate(); _lsnDuoFrame(dt); try{ lsnFrame(dt); }catch(e){} };
 //</LESSONS>
 
 // --- pause menu: replay any chapter, and turn the voices on or off
