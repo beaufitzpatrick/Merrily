@@ -378,7 +378,7 @@ const SEASON_LEN=28;
 const SEASON_TIPS=['Blossom on the hawthorns, lambs in the fields and lengthening days','Long light evenings, full hedgerows and busy towpaths','Turning leaves, ripe haws and misty mornings','Bare trees, frost, early dark and the chance of ice and snow'];
 let S0T=null;
 function seasPick(){ try{ const v=+localStorage.getItem('merrily-season'); return v>=0&&v<4?v:0; }catch(e){ return 0; } }
-function seasStart(){ const k=seasPick(); if(!k) return; S.T+=k*SEASON_LEN*1440; S.lastLicence=day(); }
+function seasStart(){ const k=seasPick(); if(!k) return; S.T+=k*SEASON_LEN*1440; S.lastLicence=day(); S.cc.since=S.T; }
 const WILD=[
   {id:'mallard',name:'Mallard',note:'The first friend of every boater, always hopeful for bread (bring peas instead).'},
   {id:'swan',name:'Mute swan',note:'Graceful, territorial in spring. Give the cygnets room.'},
@@ -552,7 +552,7 @@ function hourly(){
   if(!S.moored && Math.abs(S.speed)>1 && !S.weed && R()<[.05,.09,.06,.02][seasonIdx()]){ S.weed=true; log("Something's wrapped round the propeller. Press X or the red button to clear it.",'warn'); toast("Weed round the prop!"); }
   // continuous cruising
   if(Math.abs(wd(S.x-S.cc.x))>600){ S.cc={x:S.x,since:S.T,warned:0,lastFine:0}; }
-  else { const days=(S.T-S.cc.since)/1440;
+  else if(trustKnows()){ const days=(S.T-S.cc.since)/1440;
     if(lifeOn()&&!S.life.home){ const L=S.life; if(days>14&&S.cc.warned<2){ S.cc.warned=2; const t='Day '+day()+': reminder letter from the Canal & River Trust. Your boat has been seen in the same place for more than 14 days. Please continue your journey, or contact the Trust if there is a problem.'; L.letters.unshift(t); log('A reminder letter from the Canal & River Trust: you have stayed more than 14 days. It is in your document cabinet.','warn'); toast('Letter from the Canal & River Trust'); } if(days>28&&S.cc.warned<3){ S.cc.warned=3; L.letters.unshift('Day '+day()+': second letter. Boats that keep overstaying may have their next licence restricted to a six-month trial, and later refused.'); log('A second letter from the Trust. Your next licence may be restricted to a six-month trial.','warn'); } }
     else if(days>12 && !S.cc.warned){ S.cc.warned=1; log('Notice from the Waterways Trust: you have overstayed here. Please move on within 2 days.','warn'); toast('Overstay notice from the Waterways Trust'); }
     if(!lifeOn()&&days>14 && S.T-S.cc.lastFine>2*1440){ S.cc.lastFine=S.T; S.money-=crq(40); log('Fined £40 for overstaying. Time to cruise on.','warn'); }
@@ -11105,6 +11105,19 @@ function maidenPlay(){ let had=null; try{ had=localStorage.getItem('merrily-maid
 // coming west to Lathom Junction, the turn for the Lancaster Canal is already chosen; the banner still offers the main line
 { const _cb=crzBanner; crzBanner=function(k){ if(k==='lathom'&&S&&S.cruise&&S.cruise.home&&S.dir<0&&!waySt().turn){ waySt().turn=1; S.cruise.branch=true; if(!SKIPDUO()) waySay('f9'); log('Lathom Junction ahead: Figaro means to turn up the Rufford Branch, the way to the Lancaster Canal. Choose the main line if you would rather carry on to Liverpool.','big'); } return _cb(k); }; }
 //</WAY>
+//<TRUST>
+function trustKnows(){ if(S.trust) return true; if(typeof LT==='undefined'||!LT) return false; const p=PLACES.find(q=>q.id==='lan'); return !!p&&S.x>p.x+260; }
+const TRUSTQ={t:0};
+{ const _zz=zzTick; zzTick=function(){ _zz(); try{ trustTick(); }catch(e){} }; }
+function trustTick(){ if(!S||S.trust||typeof LT==='undefined'||!LT||S.zz) return; const p=placeNear(S.x,260); if(!p||p.id!=='lan') return;
+  const now=performance.now(); if((typeof DUO!=='undefined'&&(DUO.q.length||DUO.cur))||SCENE||(typeof LSN!=='undefined'&&LSN.on)){ TRUSTQ.t=now; return; } // wait for a quiet moment
+  if(!TRUSTQ.t) TRUSTQ.t=now; if(now-TRUSTQ.t<4000) return;
+  S.trust=day(); S.cc={x:S.x,since:S.T,warned:0,lastFine:0};
+  lifeSt().letters.unshift('Day '+day()+': reminder letter from the Canal & River Trust. Your boat is recorded as having no home mooring, and has now been seen at Lancaster. Please remember that you may stay up to 14 days in any one place, or less where signs say so, and must then continue your journey.');
+  log('A letter from the Canal & River Trust has caught up with Merrily at Lancaster. It is in your document cabinet.','warn'); toast('Letter from the Canal & River Trust');
+  if(!SKIPDUO()&&duoLevel()){ const e=(DUO_LINES.letter||[]).find(q=>/They found us/.test(q.x[0][1])); if(e) for(const [w,t] of e.x) DUO.q.push({w,t}); }
+  try{ save(); }catch(e){} }
+//</TRUST>
 
 // --- pause menu: replay any chapter, and turn the voices on or off
 const _voxEscDraw=escDraw;

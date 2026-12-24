@@ -2,7 +2,7 @@
 # Small fixes Beau finds while playing (from 2026-12-24).
 # Apply LAST, after way_apply.py, on both stamped pages. Safe to run again: a fix already in the page is skipped.
 # usage: python3 play_apply.py index.html
-import sys
+import sys,re
 fn=sys.argv[1]; s=open(fn,encoding='utf-8').read()
 def rep(a,b):
     global s
@@ -15,4 +15,23 @@ MUS="h+=btn('Music '+(gmWanted()?'on':'off'),'gmus');"
 rep("'clk'); h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd'); "+MUS,
     "'clk'); "+MUS+" h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd');")
 rep("  h+=btn('Forage (1h)','forage');\n","  h+=btn('Forage (1h)','forage');\n  "+MUS+"\n")
+# the letter from the Trust finds them at Lancaster, not before (Beau, 2026-12-24: "That ups the stakes but lets you enjoy the start")
+# It used to come at once on a summer, autumn or winter start: the season skipped the calendar on, but not the 14 day mooring count.
+rep("S.T+=k*SEASON_LEN*1440; S.lastLicence=day(); }","S.T+=k*SEASON_LEN*1440; S.lastLicence=day(); S.cc.since=S.T; }")
+rep("  else { const days=(S.T-S.cc.since)/1440;","  else if(trustKnows()){ const days=(S.T-S.cc.since)/1440;")
+JS=r"""//<TRUST>
+function trustKnows(){ if(S.trust) return true; if(typeof LT==='undefined'||!LT) return false; const p=PLACES.find(q=>q.id==='lan'); return !!p&&S.x>p.x+260; }
+const TRUSTQ={t:0};
+{ const _zz=zzTick; zzTick=function(){ _zz(); try{ trustTick(); }catch(e){} }; }
+function trustTick(){ if(!S||S.trust||typeof LT==='undefined'||!LT||S.zz) return; const p=placeNear(S.x,260); if(!p||p.id!=='lan') return;
+  const now=performance.now(); if((typeof DUO!=='undefined'&&(DUO.q.length||DUO.cur))||SCENE||(typeof LSN!=='undefined'&&LSN.on)){ TRUSTQ.t=now; return; } // wait for a quiet moment
+  if(!TRUSTQ.t) TRUSTQ.t=now; if(now-TRUSTQ.t<4000) return;
+  S.trust=day(); S.cc={x:S.x,since:S.T,warned:0,lastFine:0};
+  lifeSt().letters.unshift('Day '+day()+': reminder letter from the Canal & River Trust. Your boat is recorded as having no home mooring, and has now been seen at Lancaster. Please remember that you may stay up to 14 days in any one place, or less where signs say so, and must then continue your journey.');
+  log('A letter from the Canal & River Trust has caught up with Merrily at Lancaster. It is in your document cabinet.','warn'); toast('Letter from the Canal & River Trust');
+  if(!SKIPDUO()&&duoLevel()){ const e=(DUO_LINES.letter||[]).find(q=>/They found us/.test(q.x[0][1])); if(e) for(const [w,t] of e.x) DUO.q.push({w,t}); }
+  try{ save(); }catch(e){} }
+//</TRUST>"""
+if '//<TRUST>' in s: s=re.sub(r'//<TRUST>.*?//</TRUST>',lambda m:JS,s,count=1,flags=re.S)
+else: rep('//</WAY>','//</WAY>\n'+JS)
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s))
