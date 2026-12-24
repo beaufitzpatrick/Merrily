@@ -4,16 +4,16 @@
 # usage: python3 play_apply.py index.html
 import sys,re
 fn=sys.argv[1]; s=open(fn,encoding='utf-8').read()
-def rep(a,b):
+def rep(a,b,done=None):
     global s
-    if s.count(b)==1: return
+    if s.count(done or b)==1: return
     c=s.count(a)
     if c!=1: sys.exit('count %d for: %s'%(c,a[:100]))
     s=s.replace(a,b)
 MUS="h+=btn('Music '+(gmWanted()?'on':'off'),'gmus');"
 # music on and off sits on The boat page of the Actions panel, cruising and moored (it was on View and sound, and only while cruising)
 rep("'clk'); h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd'); "+MUS,
-    "'clk'); "+MUS+" h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd');")
+    "'clk'); "+MUS+" h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd');", "'clk'); "+MUS)
 rep("  h+=btn('Forage (1h)','forage');\n","  h+=btn('Forage (1h)','forage');\n  "+MUS+"\n")
 # the letter from the Trust finds them at Lancaster, not before (Beau, 2026-12-24: "That ups the stakes but lets you enjoy the start")
 # It used to come at once on a summer, autumn or winter start: the season skipped the calendar on, but not the 14 day mooring count.
@@ -38,4 +38,24 @@ else: rep('//</WAY>','//</WAY>\n'+JS)
 rep("const D=L.doc[k]; if(D.exp==null) continue; const left=D.exp-d; const key=","const D=L.doc[k]; if(D.exp==null) continue; if(k==='lic'&&!trustKnows()){ D.exp=Math.max(D.exp,d+34); continue; } const left=D.exp-d; const key=")
 # the papers are dated from the day the journey starts, so a summer, autumn or winter start does not begin with them expired
 rep("note:'Kept with the boat'}}; }\n  return S.life; }","note:'Kept with the boat'}}; for(const k in L.doc) if(L.doc[k].exp!=null) L.doc[k].exp+=day()-1; }\n  return S.life; }")
+# nature sounds have their own switch beside the music (Beau, 2026-12-24): birds, sheep, water, wind, leaves and rain. The engine, locks, stove and church bells stay with Sound.
+NAT=" h+=btn('Nature sounds '+(SND.on&&natOn()?'on':'off'),'nats');"
+if NAT not in s:
+    if s.count(MUS)!=2: sys.exit('music buttons %d'%s.count(MUS))
+    rep("'clk'); "+MUS,"'clk'); "+MUS+NAT)
+    rep("  "+MUS+"\n","  "+MUS+"\n "+NAT+"\n")
+rep("else if(a==='gmus'){","else if(a==='nats'){ natToggle(); lastPanel=''; } else if(a==='gmus'){")
+rep("function sndToggle(){","""function natOn(){ return SND.nat!==0; }
+function natToggle(){ const on=!(SND.on&&natOn()); SND.nat=on?1:0; try{ localStorage.setItem('merrily-nature',on?'1':'0'); }catch(e){} if(on&&!SND.on) sndToggle(); log(on?'Nature sounds on.':'Nature sounds off.'); }
+function sndToggle(){""","function natToggle(){")
+rep("const SND={on:localStorage.getItem('slowwater-sound')!=='0',","const SND={on:localStorage.getItem('slowwater-sound')!=='0',nat:localStorage.getItem('merrily-nature')==='0'?0:1,")
+rep("set=(L,v)=>L.g.gain.setTargetAtTime(Math.max(0,v),now,0.25);","set=(L,v)=>L.g.gain.setTargetAtTime(natOn()||L===SND.wash||L===SND.lock?Math.max(0,v):0,now,0.25);")
+rep("if(SND.t.lap<=0&&!iced){","if(SND.t.lap<=0&&!iced&&natOn()){")
+rep("if(SND.t.bird<=0){","if(SND.t.bird<=0&&natOn()){")
+rep("if(SND.t.baa<=0){","if(SND.t.baa<=0&&natOn()){")
+rep("if(skein){ const d=Math.abs(skein.x-S.x); if(d<170){ SND.t.wing","if(skein&&natOn()){ const d=Math.abs(skein.x-S.x); if(d<170){ SND.t.wing")
+rep("function sndTsip(b){ if(!SND.ctx||!SND.on)","function sndTsip(b){ if(!SND.ctx||!SND.on||!natOn())")
+if 'function sndHeron(' in s: # only in pages that have the wildlife patch
+  rep("function sndHeron(h){ if(!SND.ctx||!SND.on)","function sndHeron(h){ if(!SND.ctx||!SND.on||!natOn())")
+  rep("spotWild('kingfisher'); if(SND.ctx&&SND.on){","spotWild('kingfisher'); if(SND.ctx&&SND.on&&natOn()){")
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s))
