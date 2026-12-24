@@ -6799,7 +6799,7 @@ const LLIB={
 };
 function lifeSt(){ if(!S.life){ const L=S.life={mode:lopt().mode,tier:1,fund:1500,home:null,led:{},mtd:{},lastM:S.money,doc:{},bat:{h:0.82,day:{},hist:[]},eng:{belt:0.35,cool:1,glandH:0},prob:null,rec:[],lib:{},comp:0,letters:[],plan:null,seen:{}};
     if(S.money<33600){ L.led.start={d:day(),amt:33600-S.money}; S.money=33600; } // starting balance: game assumption
-    L.doc={lic:{n:'Canal & River Trust licence',exp:20,note:'12 months, no home mooring, '+LLIC.band},ins:{n:'Insurance certificate',exp:31,note:'Comprehensive, £3,000,000 third-party cover (game assumption)'},bss:{n:'Boat Safety Scheme certificate',exp:600,note:'Four years'},black:{n:'Hull last blacked',exp:420,note:'Due again (estimate)'},eng:{n:'Engine service log',exp:90,note:'Oil and filters every 250 engine hours (game assumption)'},sale:{n:'Bill of sale and boat history',exp:null,note:'Kept with the boat'}}; }
+    L.doc={lic:{n:'Canal & River Trust licence',exp:20,note:'12 months, no home mooring, '+LLIC.band},ins:{n:'Insurance certificate',exp:31,note:'Comprehensive, £3,000,000 third-party cover (game assumption)'},bss:{n:'Boat Safety Scheme certificate',exp:600,note:'Four years'},black:{n:'Hull last blacked',exp:420,note:'Due again (estimate)'},eng:{n:'Engine service log',exp:90,note:'Oil and filters every 250 engine hours (game assumption)'},sale:{n:'Bill of sale and boat history',exp:null,note:'Kept with the boat'}}; for(const k in L.doc) if(L.doc[k].exp!=null) L.doc[k].exp+=day()-1; }
   return S.life; }
 const lifeOn=()=>S&&S.life&&S.life.mode>0;
 const lifeMon=d=>Math.floor((d-1)/30.42); // calendar month index from day 1
@@ -8564,7 +8564,7 @@ function crzCard(t,s){ let el=document.getElementById('crzC'); if(!el){ el=docum
 try{ const h=sessionStorage.getItem('merrily-cruise-hand'); if(h){ sessionStorage.removeItem('merrily-cruise-hand'); const o=JSON.parse(h); crzFade(o.w,o.from,false);
   setTimeout(()=>{ let sv=null; try{ sv=JSON.parse(localStorage.getItem(CRZ.key)||'null'); }catch(e){} if(sv&&sv.cruise&&sv.cruise.w===WORLD){ try{ landClose(); }catch(e){} contGame(sv); crzUnfade(); } else { const el=document.getElementById('crzF'); if(el) el.style.display='none'; } },60); } }catch(e){}
 //</CRUISE>
-function lDocs(){ const L=S.life, d=day(); for(const k in L.doc){ const D=L.doc[k]; if(D.exp==null) continue; const left=D.exp-d; const key=k+':'+D.exp+':'+(left<=0?0:left<=14?14:left<=30?30:99);
+function lDocs(){ const L=S.life, d=day(); for(const k in L.doc){ const D=L.doc[k]; if(D.exp==null) continue; if(k==='lic'&&!trustKnows()){ D.exp=Math.max(D.exp,d+34); continue; } const left=D.exp-d; const key=k+':'+D.exp+':'+(left<=0?0:left<=14?14:left<=30?30:99);
     if(left<=30&&!L.seen[key]){ L.seen[key]=1; if(left<=0) { log(D.n+' has expired.','warn'); toast(D.n+' expired'); } else log(D.n+' expires in '+left+' days.','warn'); if(k==='lic'&&!L.prob) lStart('lic'); } } }
 // ---------- problems: Encounter, Acknowledge, Investigate, Learn, Test, Diagnose, Decide, Resolve, Verify, Record ----------
 const LSTG=['Encounter','Acknowledge','Investigate','Learn','Test','Diagnose','Decide','Resolve','Verify','Record'];

@@ -34,4 +34,8 @@ function trustTick(){ if(!S||S.trust||typeof LT==='undefined'||!LT||S.zz) return
 //</TRUST>"""
 if '//<TRUST>' in s: s=re.sub(r'//<TRUST>.*?//</TRUST>',lambda m:JS,s,count=1,flags=re.S)
 else: rep('//</WAY>','//</WAY>\n'+JS)
+# the licence renewal email from the Trust waits for Lancaster too, and comes a few days after the letter
+rep("const D=L.doc[k]; if(D.exp==null) continue; const left=D.exp-d; const key=","const D=L.doc[k]; if(D.exp==null) continue; if(k==='lic'&&!trustKnows()){ D.exp=Math.max(D.exp,d+34); continue; } const left=D.exp-d; const key=")
+# the papers are dated from the day the journey starts, so a summer, autumn or winter start does not begin with them expired
+rep("note:'Kept with the boat'}}; }\n  return S.life; }","note:'Kept with the boat'}}; for(const k in L.doc) if(L.doc[k].exp!=null) L.doc[k].exp+=day()-1; }\n  return S.life; }")
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s))
