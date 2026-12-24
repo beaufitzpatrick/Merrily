@@ -45,7 +45,7 @@ function lsnLoad(L){ if(!L.pk) return Promise.resolve(true); const k=LSN.pk[L.n]
     if(b) k.v=L.pk.v.map(o=>URL.createObjectURL(new Blob([b.slice(o[0],o[0]+o[1])],{type:'audio/mpeg'}))); k.p=null; return true; }).catch(()=>{ k.p=null; k.bad=1; return false; }); }
 function lsnPic(p){ const c=LSN.on; if(!c||c.pic===p) return; c.pic=p; c.flip=1-(c.flip||0); const el=document.getElementById('lsn'), ims=el.querySelectorAll('.im'), a=ims[c.flip], b=ims[1-c.flip];
   a.style.backgroundImage=`url(${lsnImg(c.L,p)})`; a.classList.remove('kb0','kb1'); void a.offsetWidth; a.classList.add('on','kb'+(p%2)); b.classList.remove('on'); }
-function lsnPlay(n,replay){ const L=LSN_DATA.find(l=>l.n===n); if(!L||LSN.on||(typeof VX!=='undefined'&&VX.ch)) return false; lsnUI(); try{ voxStop(); }catch(e){} if(typeof DUO!=='undefined'){ DUO.q.length=0; DUO.cur=null; }
+function lsnPlay(n,replay){ const L=LSN_DATA.find(l=>l.n===n); if(!L||LSN.on||(typeof VX!=='undefined'&&VX.ch)) return false; lsnUI(); lsnHush();
   const c=LSN.on={L,i:-1,T:null,replay:!!replay,pic:0};
   lsnLoad(L).then(ok=>{ if(LSN.on!==c) return; c.rdy=1; if(ok){ for(const u of LSN.pk[L.n].i){ const i=new Image(); i.src=u; } const p=c.pic; c.pic=0; lsnPic(p); } }); const el=document.getElementById('lsn');
   el.querySelector('.hd').textContent=`Figaro's lessons · Lesson ${L.n}`; el.querySelector('.pr').textContent=''; el.querySelector('.sub').classList.remove('on');
@@ -59,11 +59,20 @@ const LSN_ASK='data:audio/mpeg;base64,'+'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjE
 function lsnAsk(n){ const L=LSN_DATA.find(l=>l.n===n); if(!L||LSN.on||LSN.ask||(typeof VX!=='undefined'&&VX.ch)) return false; lsnUI();
   const q=document.createElement('div'); q.id='lsq'; q.innerHTML=`<b>Figaro</b><p>Would you like me to go through the latest lesson?</p><em>Lesson ${L.n} · ${lsnEsc(L.title)}</em><button class="y" data-q="y">Yes<small>Y</small></button><button data-q="n">No<small>N</small></button>`;
   document.body.appendChild(q); LSN.ask={n,el:q}; q.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; e.stopPropagation(); lsnAnswer(b.dataset.q==='y'); });
-  let on=true; try{ on=voxOn(); }catch(e){} if(on){ try{ voxStop(); }catch(e){} const a=lsnAudio(); a.onended=null; a.onerror=null; try{ a.pause(); }catch(e){} a.src=LSN_ASK; a.volume=1; a.play().catch(()=>{}); }
+  lsnHush(); let on=true; try{ on=voxOn(); }catch(e){} if(on){ const a=lsnAudio(); a.onended=null; a.onerror=null; try{ a.pause(); }catch(e){} a.src=LSN_ASK; a.volume=1; a.play().catch(()=>{}); }
   return true; }
 function lsnAnswer(yes){ const k=LSN.ask; if(!k) return; LSN.ask=null; try{ k.el.remove(); }catch(e){} if(LSN.a){ try{ LSN.a.pause(); }catch(e){} }
   if(yes) return lsnPlay(k.n);
   const L=LSN_DATA.find(l=>l.n===k.n); if(S&&L){ lsnSt().seen[k.n]={d:day(),at:lsnWhere(),later:1}; try{ toast(`Lesson ${L.n}, ${L.title}, is kept in the Boat Book for later`); }catch(e){} } }
+// One voice at a time (Beau, 24 Dec 2026): while Figaro asks about a lesson or a lesson plays, every other spoken line is held.
+// The line that was cut off goes back to the front of the queue, and the chatter picks up again once the lesson is over.
+const lsnBusy=()=>!!(LSN.on||LSN.ask);
+// the same rule for the Cream Tea (Figaro's scone rules, results and "no" calls) and for the spoken chapters: idle chatter waits its turn
+const lsnTea=()=>{ try{ return !!(TEA.on||(TEA.a&&!TEA.a.paused&&!TEA.a.ended)); }catch(e){ return false; } };
+const lsnQuiet=()=>{ if(lsnBusy()) return true; let q=lsnTea(); try{ q=q||!!VX.ch; }catch(e){} if(q) lsnDuoHold(); return q; };
+function lsnDuoHold(){ try{ if(typeof DUO==='undefined'||!DUO.cur) return; if(DUO.cur.t!=null) DUO.q.unshift(DUO.cur); DUO.cur=null; DUO.gapT=1.6; if(DUO.el) DUO.el.classList.remove('on'); if(lsnTea()&&VX.a&&!VX.a.paused){ VX.seq=null; VX.a.pause(); VX.speaking=false; } }catch(e){} }
+function lsnHush(){ try{ voxStop(); }catch(e){} try{ if(typeof DUO!=='undefined'){ if(DUO.cur&&DUO.cur.t!=null) DUO.q.unshift(DUO.cur); DUO.cur=null; DUO.gapT=1.6; if(DUO.el) DUO.el.classList.remove('on'); } }catch(e){}
+  try{ if(typeof teaHush==='function') teaHush(); }catch(e){} try{ if(typeof HB!=='undefined'&&HB.au) HB.au.pause(); }catch(e){} }
 function lsnWhere(){ try{ const i=nearLock(); if(i>=0&&LOCKS[i].name) return LOCKS[i].name; }catch(e){} try{ const p=placeNear(S.x,2000); if(p) return p.name; }catch(e){} return ''; }
 function lsnAudio(){ if(!LSN.a){ LSN.a=new Audio(); LSN.a.preload='auto'; } return LSN.a; }
 function lsnStep(dir){ const c=LSN.on; if(!c) return; clearTimeout(c.T); if(!c.rdy){ c.T=setTimeout(()=>lsnStep(dir),250); return; } const el=document.getElementById('lsn'), sub=el.querySelector('.sub'); el.querySelector('.ttl').classList.remove('on');
@@ -78,7 +87,7 @@ function lsnStep(dir){ const c=LSN.on; if(!c) return; clearTimeout(c.T); if(!c.r
     a.onended=()=>{ try{ VX.speaking=false; }catch(e){} next(); }; a.onerror=()=>{ try{ VX.speaking=false; }catch(e){} };
     a.play().catch(()=>{ try{ VX.speaking=false; }catch(e){} }); }
   c.T=setTimeout(next,((on?x.s:0)||0)*1000+(on?4000:Math.max(2600,900+x.t.length*55))); }
-function lsnEnd(user){ const c=LSN.on; if(!c) return; clearTimeout(c.T); LSN.on=null; if(LSN.a){ LSN.a.onended=null; try{ LSN.a.pause(); }catch(e){} } try{ VX.speaking=false; voxDuck(false); }catch(e){}
+function lsnEnd(user){ const c=LSN.on; if(!c) return; clearTimeout(c.T); LSN.on=null; try{ if(typeof DUO!=='undefined') DUO.gapT=1.6; }catch(e){} if(LSN.a){ LSN.a.onended=null; try{ LSN.a.pause(); }catch(e){} } try{ VX.speaking=false; voxDuck(false); }catch(e){}
   const el=document.getElementById('lsn'); el.classList.remove('on'); el.querySelector('.sub').classList.remove('on');
   if(!c.replay) try{ toast(`Lesson ${c.L.n}, ${c.L.title}, is in the Boat Book below deck`); }catch(e){} if(c.replay&&LSN.all) try{ lbOpen(); }catch(e){} }
 window.addEventListener('keydown',e=>{ if(LSN.ask&&!LSN.on){ const k=(e.key||'').toLowerCase(); if(k==='y'||k==='enter'){ e.preventDefault(); e.stopImmediatePropagation(); lsnAnswer(true); } else if(k==='n'||k==='escape'){ e.preventDefault(); e.stopImmediatePropagation(); lsnAnswer(false); } else { e.stopImmediatePropagation(); } return; }
@@ -200,5 +209,9 @@ function lsnFrame(dt){ if(!S||LSN.on||LSN.ask||typeof PERI==='undefined'||!PERI|
 // while a lesson plays the boat holds still and Figaro leaves the lock alone
 const _lsnPhys=physics; physics=function(dt){ if((LSN.on||LSN.ask)&&S&&!S.moored){ S.speed=0; return; } return _lsnPhys(dt); };
 const _lsnFlk=figLockStep; figLockStep=function(dt){ if(LSN.on||LSN.ask) return; return _lsnFlk(dt); };
+const _lsnSkipDuo=SKIPDUO; SKIPDUO=function(){ return lsnQuiet()||_lsnSkipDuo(); };
+const _lsnVoxSay=voxSay; voxSay=function(w,t,done){ if(lsnBusy()||lsnTea()) return 0; return _lsnVoxSay(w,t,done); };
+const _lsnVoxSeq=voxSeq; voxSeq=function(L,gap){ if(lsnBusy()||lsnTea()) return 0; return _lsnVoxSeq(L,gap); };
+const _lsnVch=vchFrame; vchFrame=function(dt){ if(lsnBusy()) return; return _lsnVch(dt); };
 const _lsnDuoFrame=duoFrame; duoFrame=function(dt){ _lsnDuoFrame(dt); try{ lsnFrame(dt); }catch(e){} };
 //</LESSONS>
