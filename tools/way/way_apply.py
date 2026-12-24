@@ -37,4 +37,6 @@ else:
     rep("<div><b>Grand Cruise</b> · ","<div><b>${S.cruise.home?'The journey':'Grand Cruise'}</b> · ")
     rep("'. You are moored at '+START.name+', facing east. '+(START.id==='lee'?","'. You are moored at '+START.name+(HOMEJ?', facing west. The canal is open in both directions. ':', facing east. ')+(HOMEJ?'':START.id==='lee'?")
     rep("' at Eldonian Village, Liverpool. Here we go.'","' at '+START.name+'. Here we go.'")
+# the song stays a little louder under the voices while they set off
+if 'window.voxCap||0.16;' not in s: rep('const cap=0.16;','const cap=window.voxCap||0.16;')
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s))

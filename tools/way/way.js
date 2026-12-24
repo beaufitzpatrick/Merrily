@@ -36,12 +36,16 @@ function wayPick(d){ if(!S||!S.cruise||!S.moored) return; const W=waySt(); W.pic
   if(S.dir!==d){ S.dir=d; S.yaw=0; } DUO.q.length=0; voxStop(); DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on');
   if(!SKIPDUO()) waySay(...(d<0?['f5']:['a3','f6']));
   log(d<0?'Merrily is pointing west, towards Liverpool and the turn for the Lancaster Canal. Press M to cast off.':'Merrily is pointing east, towards Leeds. The Lancaster Canal is the other way, and you can turn round whenever you like. Press M to cast off.','good'); lastPanel=''; updateHUD(true); }
-function wayFrame(dt){ if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
+// setting off for the first time (Beau's exchange, 2026-12-24): it starts just as the song does. Anything left of Figaro's directions follows it.
+function waySetOff(){ if(SKIPDUO()) return; const mine=new Set(['f1','a1','f2','f3','a2','f4'].map(k=>WAY_X[k][1])), rest=DUO.q.filter(q=>mine.has(q.t)); if(DUO.cur&&mine.has(DUO.cur.t)) rest.unshift(DUO.cur);
+  voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); DUO.gapT=1.4; window.voxCap=0.28; waySay('s1','s2','s3','s4','s5','s6','s7'); DUO.q.push(...rest); }
+function wayFrame(dt){ if(window.voxCap&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
+  if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
   const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
   if(!W.said){ if(!busy&&idle){ W.t=(W.t||0)+dt; if(W.t>1.2){ W.said=1; if(!SKIPDUO()) waySay('f1','a1','f2','f3','a2','f4'); } } else W.t=0; }
   if(!S.moored&&!W.pick) W.pick=S.dir; // cast off without choosing: the bow has chosen
   wayCard(!!W.said&&!W.pick&&S.moored&&!busy&&DUO.q.length<=2);
-  if(!S.moored&&!W.off){ W.off=1; if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5) maidenPlay(); }
+  if(!S.moored&&!W.off){ W.off=1; if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5){ maidenPlay(); waySetOff(); } }
   if(WORLD!=='ll'||S.moored||busy||maidenOn()||SKIPDUO()||!idle) return; const m=MI(S.x), go=Math.abs(S.speed)>0.4;
   if(!W.east&&go&&S.dir>0&&m>98.9&&m<125){ W.east=1; waySay('f7','a4','f8'); log('This is the way to Leeds. The Lancaster Canal is the other way, towards Liverpool.'); } }
 // "Maiden Voyage" (Beau's song, 2026-12-24): plays the first time they set off from Skipton, once, and never again in this browser.
@@ -49,7 +53,7 @@ function wayFrame(dt){ if(!S||!S.cruise||!S.cruise.home) return wayCard(false); 
 const MAIDEN='audio/maiden-voyage.mp3';
 function maidenOn(){ const a=GM.a; return !!(GM.on&&a&&!a.paused&&!a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)); }
 function maidenPlay(){ let had=null; try{ had=localStorage.getItem('merrily-maiden'); }catch(e){} if(had||PG==='f'||!gmWanted()||!GM.on) return false;
-  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?0.16:0.55; if(VX.speaking) VX.duck.set(a,0.55);
+  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?(window.voxCap||0.16):0.55; if(VX.speaking) VX.duck.set(a,0.55);
     a.addEventListener('playing',()=>{ if(maidenOn()) try{ localStorage.setItem('merrily-maiden','1'); }catch(e){} },{once:true}); };
   clearTimeout(GM.timer); const a=GM.a; if(!a||a.paused){ go(); return true; }
   clearInterval(a._f); VX.duck.delete(a); let n=8; const v=a.volume; a._f=setInterval(()=>{ n--; a.volume=Math.max(0,v*n/8); if(n<=0){ clearInterval(a._f); a.pause(); go(); } },80); return true; }

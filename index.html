@@ -10392,7 +10392,7 @@ function voxHas(w,t){ const e=VOX_DUR[voxKey(w,t)]; return e&&VX.pk[e[1]]&&VX.pk
 function voxMusic(){ return [typeof GM!=='undefined'?GM.a:null,typeof LMUS!=='undefined'?LMUS:null,typeof LJOUR!=='undefined'?LJOUR:null,typeof LTHEME!=='undefined'?LTHEME:null].filter(a=>a&&!a.paused); }
 // music ducking: while a voice is speaking, music is held down to a quarter; afterwards it eases back to where it was
 function voxDuck(on){ clearInterval(VX.duckT); VX.duckT=setInterval(()=>{ let busy=false;
-  for(const a of voxMusic()){ if(VX.speaking){ const cap=0.16; if(!VX.duck.has(a)) VX.duck.set(a,a.volume); else VX.duck.set(a,Math.max(VX.duck.get(a)*0.98,Math.min(1,a.volume>cap?a.volume:VX.duck.get(a)))); if(a.volume>cap) a.volume=cap; busy=true; }
+  for(const a of voxMusic()){ if(VX.speaking){ const cap=window.voxCap||0.16; if(!VX.duck.has(a)) VX.duck.set(a,a.volume); else VX.duck.set(a,Math.max(VX.duck.get(a)*0.98,Math.min(1,a.volume>cap?a.volume:VX.duck.get(a)))); if(a.volume>cap) a.volume=cap; busy=true; }
     else if(VX.duck.has(a)){ const t=VX.duck.get(a); if(a.volume<t-0.02){ a.volume=Math.min(t,a.volume+0.03); busy=true; } else VX.duck.delete(a); } }
   if(!VX.speaking&&!busy){ VX.duck.clear(); clearInterval(VX.duckT); } },100); }
 function voxStop(){ VX.seq=null; if(VX.a){ try{ VX.a.pause(); }catch(e){} } VX.speaking=false; voxDuck(false); }
@@ -11044,10 +11044,10 @@ window.addEventListener('keydown',e=>{ if(!TEA.on||e.ctrlKey||e.metaKey) return;
 // The main page begins the journey at Skipton, on the joined-up canal. Either way is open: Leeds if you fancy it, but the way to
 // the Lancaster Canal is towards Liverpool, and Figaro says so once the game has started.
 // HOMEF (set beside CRUISE): this browser's joined-up journey is the one from Skipton. HOMEJ: and the page is on its first map.
-const WAY_X={f1:["F", "One small matter, Arthur. From Skipton, the canal goes two ways."],a1:["A", "Leeds is downhill. Downhill suits me."],f2:["F", "You may go to Leeds, if you wish. It is a fine city. But there, our canal stops."],f3:["F", "For the Lancaster Canal, the correct way is towards Liverpool. Then, after Wigan, we turn north."],a2:["A", "So I've to aim for Liverpool to get to Lancaster. Who drew this map?"],f4:["F", "The water did, Arthur. It was not consulted about signposts."],f5:["F", "Allora. Liverpool way. Andiamo!"],a3:["A", "I've a fancy to see Leeds."],f6:["F", "Then Leeds it is, Signore. Liverpool will wait. It has had practice."],f7:["F", "A small observation, Arthur. This is the Leeds way. The Lancaster Canal is behind us, towards Liverpool."],a4:["A", "I know where I am."],f8:["F", "Of course. And we can turn round whenever you like."],f9:["F", "Here is our turn, Arthur. The Rufford Branch, and then north, to the Lancaster Canal."]};
-const WAY_VO={"f1": [5.07, 0, 40542], "a1": [2.77, 40542, 22151], "f2": [6.69, 62693, 53498], "f3": [6.43, 116191, 51408], "a2": [4.41, 167599, 35317], "f4": [4.99, 202916, 39915], "f5": [2.77, 242831, 22151], "a3": [1.62, 264982, 12956], "f6": [5.49, 277938, 43885], "f7": [8.59, 321823, 68754], "a4": [1.28, 390577, 10240], "f8": [3.4, 400817, 27167], "f9": [5.88, 427984, 47020]};
+const WAY_X={f1:["F", "One small matter, Arthur. From Skipton, the canal goes two ways."],a1:["A", "Leeds is downhill. Downhill suits me."],f2:["F", "You may go to Leeds, if you wish. It is a fine city. But there, our canal stops."],f3:["F", "For the Lancaster Canal, the correct way is towards Liverpool. Then, after Wigan, we turn north."],a2:["A", "So I've to aim for Liverpool to get to Lancaster. Who drew this map?"],f4:["F", "The water did, Arthur. It was not consulted about signposts."],f5:["F", "Allora. Liverpool way. Andiamo!"],a3:["A", "I've a fancy to see Leeds."],f6:["F", "Then Leeds it is, Signore. Liverpool will wait. It has had practice."],f7:["F", "A small observation, Arthur. This is the Leeds way. The Lancaster Canal is behind us, towards Liverpool."],a4:["A", "I know where I am."],f8:["F", "Of course. And we can turn round whenever you like."],f9:["F", "Here is our turn, Arthur. The Rufford Branch, and then north, to the Lancaster Canal."],s1:["F", "Where to, Arthur? Anywhere but here, I'm guessing?"],s2:["A", "To the Lakes, Figaro. To the Lakes."],s3:["A", "Grisedale Tarn. High up in the fells. That's where I'm taking Merrily's ashes. It's the water she loved best."],s4:["F", "I see. Would you like me to research the disposal of a loved one's ashes, in Cumbria and the Lake District?"],s5:["A", "Delete chat."],s6:["F", "Oh look! Is that a black swan?"],s7:["A", "That's more like it."]};
+const WAY_VO={"f1": [5.07, 0, 40542], "a1": [2.77, 40542, 22151], "f2": [6.69, 62693, 53498], "f3": [6.43, 116191, 51408], "a2": [4.41, 167599, 35317], "f4": [4.99, 202916, 39915], "f5": [2.77, 242831, 22151], "a3": [1.62, 264982, 12956], "f6": [5.49, 277938, 43885], "f7": [8.59, 321823, 68754], "a4": [1.28, 390577, 10240], "f8": [3.4, 400817, 27167], "f9": [5.88, 427984, 47020], "s1": [3.32, 475004, 26540], "s2": [2.35, 501544, 18808], "s3": [8.36, 520352, 66873], "s4": [6.92, 587225, 55379], "s5": [1.1, 642604, 8777], "s6": [2.69, 651381, 21524], "s7": [1.38, 672905, 11075]};
 for(const k in WAY_X){ const [w,t]=WAY_X[k], v=WAY_VO[k]; if(v) VOX_DUR[voxKey(w,t)]=[v[0],'w',v[1],v[2]]; }
-VOX_PK.w=475004;
+VOX_PK.w=683980;
 VX.pk.w={buf:null}; if(PG!=='f') fetch('audio/way.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ VX.pk.w.buf=b; }).catch(()=>{});
 function waySay(...ks){ for(const k of ks) DUO.q.push({w:WAY_X[k][0],t:WAY_X[k][1]}); }
 function waySt(){ return S.cruise.way||(S.cruise.way={}); }
@@ -11077,12 +11077,16 @@ function wayPick(d){ if(!S||!S.cruise||!S.moored) return; const W=waySt(); W.pic
   if(S.dir!==d){ S.dir=d; S.yaw=0; } DUO.q.length=0; voxStop(); DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on');
   if(!SKIPDUO()) waySay(...(d<0?['f5']:['a3','f6']));
   log(d<0?'Merrily is pointing west, towards Liverpool and the turn for the Lancaster Canal. Press M to cast off.':'Merrily is pointing east, towards Leeds. The Lancaster Canal is the other way, and you can turn round whenever you like. Press M to cast off.','good'); lastPanel=''; updateHUD(true); }
-function wayFrame(dt){ if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
+// setting off for the first time (Beau's exchange, 2026-12-24): it starts just as the song does. Anything left of Figaro's directions follows it.
+function waySetOff(){ if(SKIPDUO()) return; const mine=new Set(['f1','a1','f2','f3','a2','f4'].map(k=>WAY_X[k][1])), rest=DUO.q.filter(q=>mine.has(q.t)); if(DUO.cur&&mine.has(DUO.cur.t)) rest.unshift(DUO.cur);
+  voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); DUO.gapT=1.4; window.voxCap=0.28; waySay('s1','s2','s3','s4','s5','s6','s7'); DUO.q.push(...rest); }
+function wayFrame(dt){ if(window.voxCap&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
+  if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
   const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
   if(!W.said){ if(!busy&&idle){ W.t=(W.t||0)+dt; if(W.t>1.2){ W.said=1; if(!SKIPDUO()) waySay('f1','a1','f2','f3','a2','f4'); } } else W.t=0; }
   if(!S.moored&&!W.pick) W.pick=S.dir; // cast off without choosing: the bow has chosen
   wayCard(!!W.said&&!W.pick&&S.moored&&!busy&&DUO.q.length<=2);
-  if(!S.moored&&!W.off){ W.off=1; if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5) maidenPlay(); }
+  if(!S.moored&&!W.off){ W.off=1; if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5){ maidenPlay(); waySetOff(); } }
   if(WORLD!=='ll'||S.moored||busy||maidenOn()||SKIPDUO()||!idle) return; const m=MI(S.x), go=Math.abs(S.speed)>0.4;
   if(!W.east&&go&&S.dir>0&&m>98.9&&m<125){ W.east=1; waySay('f7','a4','f8'); log('This is the way to Leeds. The Lancaster Canal is the other way, towards Liverpool.'); } }
 // "Maiden Voyage" (Beau's song, 2026-12-24): plays the first time they set off from Skipton, once, and never again in this browser.
@@ -11090,7 +11094,7 @@ function wayFrame(dt){ if(!S||!S.cruise||!S.cruise.home) return wayCard(false); 
 const MAIDEN='audio/maiden-voyage.mp3';
 function maidenOn(){ const a=GM.a; return !!(GM.on&&a&&!a.paused&&!a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)); }
 function maidenPlay(){ let had=null; try{ had=localStorage.getItem('merrily-maiden'); }catch(e){} if(had||PG==='f'||!gmWanted()||!GM.on) return false;
-  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?0.16:0.55; if(VX.speaking) VX.duck.set(a,0.55);
+  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?(window.voxCap||0.16):0.55; if(VX.speaking) VX.duck.set(a,0.55);
     a.addEventListener('playing',()=>{ if(maidenOn()) try{ localStorage.setItem('merrily-maiden','1'); }catch(e){} },{once:true}); };
   clearTimeout(GM.timer); const a=GM.a; if(!a||a.paused){ go(); return true; }
   clearInterval(a._f); VX.duck.delete(a); let n=8; const v=a.volume; a._f=setInterval(()=>{ n--; a.volume=Math.max(0,v*n/8); if(n<=0){ clearInterval(a._f); a.pause(); go(); } },80); return true; }
