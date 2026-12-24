@@ -6101,7 +6101,7 @@ function panelHTML(){
     if(PERI) h+=btn('<kbd>C</kbd>Talk to Figaro','figtalk',undefined,false,'primary');
     try{ h+=phoneBtn(); }catch(e){}
     h+='<!--pg:Boat-->'; h+=btn(`<kbd>T</kbd>${S.auto?'Take the tiller yourself':PERI?'Let Figaro steer':'Let the driver steer'}`,'auto');
-    h+=btn(`<kbd>F</kbd>${SB?'Time ×'+S.ffwd:S.ffwd>1?'Normal speed':'Fast-forward'}`,'ffwd'); h+=btn(`<kbd>[ ]</kbd>Clock ×${CLKS[CLKI]}`,'clk'); h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd'); h+=btn('Music '+(gmWanted()?'on':'off'),'gmus'); if(PERI) h+=btn('Chatter: '+DUO_NAMES[duoLevel()],'duo');
+    h+=btn(`<kbd>F</kbd>${SB?'Time ×'+S.ffwd:S.ffwd>1?'Normal speed':'Fast-forward'}`,'ffwd'); h+=btn(`<kbd>[ ]</kbd>Clock ×${CLKS[CLKI]}`,'clk'); h+=btn('Music '+(gmWanted()?'on':'off'),'gmus'); h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd'); if(PERI) h+=btn('Chatter: '+DUO_NAMES[duoLevel()],'duo');
     h+=btn(`<kbd>V</kbd>${CAMN[camMode()]}`,'view'); h+='<!--pg:Below deck-->'+btn('<kbd>I</kbd>Go below','below'); if(PERI&&camMode()!==14&&!S.peri.onRoof) h+='<!--pg:Outside-->'+btn('Sit on the roof','obs'); h+='<!--pg:Settings-->'; h+=btn('Bridge camera '+(S.brCam===0?'off':'on'),'brcam'); h+=btn('Graphics: '+['Performance','High','Ultra','Cinematic'][S.gq==null?1:S.gq],'gq'); 
     if(S.deliveries.length) h+=`<!--pg:Boat--><div class="sub" style="margin-top:6px">Parcels: ${S.deliveries.map(d=>d.what+' → '+PL(d.to).name+' (day '+d.due+')').join('; ')}</div>`;
     return albumize(h);
@@ -6117,6 +6117,7 @@ function panelHTML(){
   h+=btn(S.stove?'Let stove out':'Light stove','stove',undefined,!S.stove&&S.coal<0.2);
   h+=btn('Run engine (1h)','charge',undefined,S.diesel<=0);
   h+=btn('Forage (1h)','forage');
+  h+=btn('Music '+(gmWanted()?'on':'off'),'gmus');
   if(S.weed) h+=(S.weed?`<button data-a="weed" class="primary" style="display:block;width:100%;margin:0 0 8px;background:#b5482f;border-color:#e89a7a;color:#fff;font-weight:600"><kbd>X</kbd>${S.weedQ?'Stopping to clear the propeller…':'Clear weed from the propeller'}</button>`:'');
   if(S.diesel<15) h+=btn('Call the fuel boat (£60)','fuelboat');
   if(p&&GLR.ok&&S.gfx!==0){ const E_=SB?['east','west']:LT?['toward Tewitfield','toward Burscough']:['toward Leeds','toward Liverpool'];
