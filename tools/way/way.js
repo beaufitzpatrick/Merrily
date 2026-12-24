@@ -7,7 +7,7 @@ const WAY_X={/*WAY_LINES*/};
 const WAY_VO={/*WAY_VO*/};
 for(const k in WAY_X){ const [w,t]=WAY_X[k], v=WAY_VO[k]; if(v) VOX_DUR[voxKey(w,t)]=[v[0],'w',v[1],v[2]]; }
 VOX_PK.w=/*WAY_LEN*/0;
-VX.pk.w={buf:null}; if(PG!=='f') fetch('audio/way.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ VX.pk.w.buf=b; }).catch(()=>{});
+VX.pk.w={buf:null}; if(PG!=='f') fetch('audio/way2.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ VX.pk.w.buf=b; }).catch(()=>{});
 function waySay(...ks){ for(const k of ks) DUO.q.push({w:WAY_X[k][0],t:WAY_X[k][1]}); }
 function waySt(){ return S.cruise.way||(S.cruise.way={}); }
 
@@ -49,12 +49,13 @@ function wayPick(d){ if(!S||!S.cruise||!S.moored) return; const W=waySt(); W.pic
 // Which tarn it is stays a mystery for the whole game (Beau, 2026-12-24): the player never sees the photo and nobody names it here.
 // setting off for the first time (Beau's exchange, 2026-12-24): it starts just as the song does. Anything left of Figaro's directions follows it.
 function waySetOff(){ if(SKIPDUO()) return; const mine=new Set(['f1','a1','f2','f3','a2','f4'].map(k=>WAY_X[k][1])), rest=DUO.q.filter(q=>mine.has(q.t)); if(DUO.cur&&mine.has(DUO.cur.t)) rest.unshift(DUO.cur);
-  voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); DUO.gapT=1.4; window.voxCap=0.28; waySay('s1','s2','s3','s8','s9'); DUO.q.push({w:'N',t:'Arthur holds out his phone. Figaro looks at the photo, and does not need to ask.',ph:1}); waySay('s10','s11','s4','s5','s6','s7'); DUO.q.push(...rest); }
+  voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); DUO.gapT=1.4; window.voxCap=0.28; waySay('s1','s2','s3','s8','s9'); DUO.q.push({w:'N',t:WAY_X.s12[1],ph:1}); waySay('s10','s11','s4','s5','s6','s7'); DUO.q.push(...rest); }
 // the moment he presses Cast off (Beau, 2026-12-24: "When i press cast off, that's when Maiden voyage should start"); wayFrame calls it too, for any other way of setting off
 function wayOff(){ if(!S||!S.cruise||!S.cruise.home||S.moored) return; const W=waySt(); if(W.off) return; W.off=1;
   if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5){ Object.assign(MVS,{st:1,t:0,heard:0,over:0}); window.voxCap=0.28; maidenPlay(); } }
 { const _a=act; act=function(a,g){ const q=a==='castoff'?DUO.q.slice():null, r=_a(a,g); if(q) try{ wayOff(); if(MVS.st===1) DUO.q=DUO.q.filter(x=>q.includes(x)); }catch(e){} return r; }; } // no ordinary cast-off chatter before the talk
-function wayFrame(dt){ if(DUO.cur&&DUO.cur.ph&&!DUO.cur.shown){ DUO.cur.shown=1; try{ arthGest('reach',null,3.4,true); }catch(e){} } if(window.voxCap&&!MVS.st&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
+function wayFrame(dt){ if(DUO.cur&&DUO.cur.ph&&!DUO.cur.shown){ DUO.cur.shown=1; try{ arthGest('reach',null,6,true); }catch(e){} const d=voxSay('N',DUO.cur.t); if(d) DUO.curT=Math.max(DUO.curT,d+0.35); } // Hattie narrates it (Beau, 2026-12-24)
+  if(window.voxCap&&!MVS.st&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
   if(!S||!S.cruise||!S.cruise.home||!document.body.classList.contains('playing')) return wayCard(false); const W=waySt();
   const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
   if(!W.said){ if(!busy&&idle){ W.t=(W.t||0)+dt; if(W.t>1.2){ W.said=1; if(!SKIPDUO()) waySay('f1','a1','f2','f3','a2','f4'); } } else W.t=0; }
