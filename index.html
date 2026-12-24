@@ -10509,7 +10509,7 @@ function lsnPlay(n,replay){ const L=LSN_DATA.find(l=>l.n===n); if(!L||LSN.on||(t
   const c=LSN.on={L,i:-1,T:null,replay:!!replay,pic:0};
   lsnLoad(L).then(ok=>{ if(LSN.on!==c) return; c.rdy=1; if(ok){ for(const u of LSN.pk[L.n].i){ const i=new Image(); i.src=u; } const p=c.pic; c.pic=0; lsnPic(p); } }); const el=document.getElementById('lsn');
   el.querySelector('.hd').textContent=`Figaro's lessons · Lesson ${L.n}`; el.querySelector('.pr').textContent=''; el.querySelector('.sub').classList.remove('on');
-  const tt=el.querySelector('.ttl'); tt.innerHTML=`<small>Lesson ${L.n} of 100+</small><span>${lsnEsc(L.title)}</span><em>Space for the next line · Esc to close</em>`;
+  const tt=el.querySelector('.ttl'); tt.innerHTML=`<small>Lesson ${L.n}</small><span>${lsnEsc(L.title)}</span><em>Space for the next line · Esc to close</em>`;
   lsnPic(L.tp||L.x[0].p); el.classList.add('on'); setTimeout(()=>{ if(LSN.on===c) tt.classList.add('on'); },500);
   c.T=setTimeout(()=>{ if(LSN.on!==c) return; tt.classList.remove('on'); c.T=setTimeout(()=>lsnStep(1),1100); },3600);
   if(!replay&&S){ lsnSt().seen[n]={d:day(),at:lsnWhere()}; try{ diary(`Lesson ${n} from Figaro: ${L.title}.`); }catch(e){} }
@@ -10546,7 +10546,7 @@ window.addEventListener('keydown',e=>{ if(LSN.ask&&!LSN.on){ const k=(e.key||'')
   const bk=document.getElementById('lbk'); if(bk&&bk.classList.contains('on')&&e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); lbClose(); } },true);
 // the Boat Book: every lesson learnt so far, to watch again or read
 function lbOpen(){ lsnUI(); const st=lsnSt(), nGot=LSN_DATA.filter(l=>st.seen[l.n]&&!st.seen[l.n].later).length, got=LSN.all?LSN_DATA:LSN_DATA.filter(l=>st.seen[l.n]); const bk=document.getElementById('lbk');
-  let h=`<div class="bk"><button class="cl" data-k="x" style="float:right">Close</button><h2>The Boat Book</h2><div class="sb">Figaro's lessons · ${nGot} of 100+ learnt</div><div style="margin:6px 0 10px"><button class="g" data-k="all">${LSN.all?'Show only the lessons learnt':'Show every lesson ('+LSN_DATA.length+')'}</button></div>`;
+  let h=`<div class="bk"><button class="cl" data-k="x" style="float:right">Close</button><h2>The Boat Book</h2><div class="sb">Figaro's lessons · ${nGot} of ${LSN_DATA.length} learnt</div><div style="margin:6px 0 10px"><button class="g" data-k="all">${LSN.all?'Show only the lessons learnt':'Show every lesson ('+LSN_DATA.length+')'}</button></div>`;
   for(const L of got){ const r=st.seen[L.n]||{};
     h+=`<div class="ls"><img src="${lsnImg(L,L.tp||L.x[0].p)}" alt=""><div><h3><small>Lesson ${L.n}</small>${lsnEsc(L.title)}</h3><div class="wh">${r.later?'Saved for later'+(r.at?', offered at '+lsnEsc(r.at):''):st.seen[L.n]?'Learnt '+(r.at?'at '+lsnEsc(r.at)+', ':'')+'day '+(r.d||1):'Not yet learnt on this journey'}</div><ul>${L.learn.map(t=>'<li>'+lsnEsc(t)+'</li>').join('')}</ul>`+
        `<button data-k="w" data-n="${L.n}">${st.seen[L.n]&&!r.later?'Watch again':'Watch'}</button><button class="g" data-k="t" data-n="${L.n}">Read the conversation</button>`+
