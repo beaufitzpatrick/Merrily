@@ -11061,6 +11061,11 @@ function wayHas(){ try{ return !!localStorage.getItem(CRZ.key); }catch(e){ retur
 // leaving for the main page, or opening any journey, ends a half-finished talk: the song stops there, so the talk must too
 function wayReset(){ MVS.st=0; window.voxCap=0; try{ LSN.teaSoon=0; }catch(e){} try{ voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); }catch(e){} }
 if(typeof lsnBreath==='function'){ const _lb=lsnBreath; lsnBreath=function(p){ return !document.body.classList.contains('playing')||_lb(p); }; } // and no lesson or Cream Tea opens over the main page
+// Beau, 2026-12-24: "the scone conversation should not happen until after the maiden voyage ashes conversation has played". While Merrily is still tied up
+// at Skipton on a new journey neither it nor a lesson may start, however long he waits; from the cast-off lsnBreath holds them until the song and the talk are over.
+function wayBefore(){ try{ return !!(S&&S.cruise&&S.cruise.home&&S.moored&&!waySt().off); }catch(e){ return false; } }
+{ const _tf=teaFrame; teaFrame=function(dt){ if(!TEA.on&&wayBefore()){ TEA.wait=0; return; } return _tf(dt); }; }
+if(typeof lsnFrame==='function'){ const _lf=lsnFrame; lsnFrame=function(dt){ if(wayBefore()&&!LSN.on&&!LSN.ask) return; return _lf(dt); }; }
 { const _ls=landShow; landShow=function(){ wayReset(); return _ls.apply(this,arguments); }; const _cg=contGame; contGame=function(v){ if(v) wayReset(); return _cg.apply(this,arguments); }; }
 { const _la=landAct; landAct=function(a,g){
     if(a==='home'||a==='new'||a==='launch') wayReset();
@@ -11089,7 +11094,7 @@ function waySetOff(){ if(SKIPDUO()) return; const mine=new Set(['f1','a1','f2','
 // the moment he presses Cast off (Beau, 2026-12-24: "When i press cast off, that's when Maiden voyage should start"); wayFrame calls it too, for any other way of setting off
 function wayOff(){ if(!S||!S.cruise||!S.cruise.home||S.moored) return; const W=waySt(); if(W.off) return; W.off=1;
   if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5){ Object.assign(MVS,{st:1,t:0,heard:0,over:0}); window.voxCap=0.28; maidenPlay(); } }
-{ const _a=act; act=function(a,g){ const r=_a(a,g); if(a==='castoff') try{ wayOff(); }catch(e){} return r; }; }
+{ const _a=act; act=function(a,g){ const q=a==='castoff'?DUO.q.slice():null, r=_a(a,g); if(q) try{ wayOff(); if(MVS.st===1) DUO.q=DUO.q.filter(x=>q.includes(x)); }catch(e){} return r; }; } // no ordinary cast-off chatter before the talk
 function wayFrame(dt){ if(DUO.cur&&DUO.cur.ph&&!DUO.cur.shown){ DUO.cur.shown=1; try{ arthGest('reach',null,3.4,true); }catch(e){} } if(window.voxCap&&!MVS.st&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
   if(!S||!S.cruise||!S.cruise.home||!document.body.classList.contains('playing')) return wayCard(false); const W=waySt();
   const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
@@ -11122,7 +11127,7 @@ const WAY_SET=new Set(Object.keys(WAY_X).filter(k=>k[0]==='s').map(k=>WAY_X[k][1
 function maidenOn(){ return MVS.st===1||maidenReal(); } // from the press of Cast off, so nothing slips in while the song loads
 function maidenReal(){ const a=GM.a; return !!(GM.on&&a&&!a.paused&&!a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)); }
 function maidenPlay(){ if(!maidenCan()) return false; MVS.re=performance.now();
-  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?(window.voxCap||0.16):0.55; if(VX.speaking) VX.duck.set(a,0.55); };
+  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?(window.voxCap||0.16):0.55; if(VX.speaking) VX.duck.set(a,0.55); a.addEventListener('ended',()=>{ MVS.over=1; },{once:true}); }; // once it has ended it is not started again, even if the page was hidden at the time
   clearTimeout(GM.timer); const a=GM.a; // the song begins at once, and whatever was playing fades away under it
   if(a&&!a.paused){ clearInterval(a._f); VX.duck.delete(a); GM.a=null; const v=a.volume; let n=10; a._f=setInterval(()=>{ n--; a.volume=Math.max(0,v*n/10); if(n<=0){ clearInterval(a._f); a.pause(); } },80); }
   go(); return true; }
