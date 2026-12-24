@@ -40,24 +40,48 @@ function wayPick(d){ if(!S||!S.cruise||!S.moored) return; const W=waySt(); W.pic
 // setting off for the first time (Beau's exchange, 2026-12-24): it starts just as the song does. Anything left of Figaro's directions follows it.
 function waySetOff(){ if(SKIPDUO()) return; const mine=new Set(['f1','a1','f2','f3','a2','f4'].map(k=>WAY_X[k][1])), rest=DUO.q.filter(q=>mine.has(q.t)); if(DUO.cur&&mine.has(DUO.cur.t)) rest.unshift(DUO.cur);
   voxStop(); DUO.q.length=0; DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); DUO.gapT=1.4; window.voxCap=0.28; waySay('s1','s2','s3','s8','s9'); DUO.q.push({w:'N',t:'Arthur holds out his phone. Figaro looks at the photo, and does not need to ask.',ph:1}); waySay('s10','s11','s4','s5','s6','s7'); DUO.q.push(...rest); }
+// the moment he presses Cast off (Beau, 2026-12-24: "When i press cast off, that's when Maiden voyage should start"); wayFrame calls it too, for any other way of setting off
+function wayOff(){ if(!S||!S.cruise||!S.cruise.home||S.moored) return; const W=waySt(); if(W.off) return; W.off=1;
+  if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5&&!maidenHad()){ Object.assign(MVS,{st:1,t:0,heard:0,over:0,last:0}); maidenPlay(); } }
+{ const _a=act; act=function(a,g){ const r=_a(a,g); if(a==='castoff') try{ wayOff(); }catch(e){} return r; }; }
 function wayFrame(dt){ if(DUO.cur&&DUO.cur.ph&&!DUO.cur.shown){ DUO.cur.shown=1; try{ arthGest('reach',null,3.4,true); }catch(e){} } if(window.voxCap&&!DUO.q.length&&!DUO.cur) window.voxCap=0;
   if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
   const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
   if(!W.said){ if(!busy&&idle){ W.t=(W.t||0)+dt; if(W.t>1.2){ W.said=1; if(!SKIPDUO()) waySay('f1','a1','f2','f3','a2','f4'); } } else W.t=0; }
   if(!S.moored&&!W.pick) W.pick=S.dir; // cast off without choosing: the bow has chosen
   wayCard(!!W.said&&!W.pick&&S.moored&&!busy&&DUO.q.length<=2);
-  if(!S.moored&&!W.off){ W.off=1; if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5){ maidenPlay(); waySetOff(); } }
+  wayOff();
+  maidenStep(dt);
   if(WORLD!=='ll'||S.moored||busy||maidenOn()||SKIPDUO()||!idle) return; const m=MI(S.x), go=Math.abs(S.speed)>0.4;
   if(!W.east&&go&&S.dir>0&&m>98.9&&m<125){ W.east=1; waySay('f7','a4','f8'); log('This is the way to Leeds. The Lancaster Canal is the other way, towards Liverpool.'); } }
 // "Maiden Voyage" (Beau's song, 2026-12-24): plays the first time they set off from Skipton, once, and never again in this browser.
 // It goes through the game's own music player, so the music switch works on it and the next piece follows when it ends.
 const MAIDEN='audio/maiden-voyage.mp3';
-function maidenOn(){ const a=GM.a; return !!(GM.on&&a&&!a.paused&&!a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)); }
-function maidenPlay(){ let had=null; try{ had=localStorage.getItem('merrily-maiden'); }catch(e){} if(had||PG==='f'||!gmWanted()||!GM.on) return false;
-  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?(window.voxCap||0.16):0.55; if(VX.speaking) VX.duck.set(a,0.55);
-    a.addEventListener('playing',()=>{ if(maidenOn()) try{ localStorage.setItem('merrily-maiden','1'); }catch(e){} },{once:true}); };
-  clearTimeout(GM.timer); const a=GM.a; if(!a||a.paused){ go(); return true; }
-  clearInterval(a._f); VX.duck.delete(a); let n=8; const v=a.volume; a._f=setInterval(()=>{ n--; a.volume=Math.max(0,v*n/8); if(n<=0){ clearInterval(a._f); a.pause(); go(); } },80); return true; }
+// The song and the ashes conversation are one event (Beau, 2026-12-24: "when this dialogue starts, so should Maiden Voyage"; "the first time you play the game and never again").
+// The talk waits until the song is really sounding; if the song drops out during the talk it is started again; both are spent together, once per browser.
+// With the music switched off the talk still comes, but it is not spent, so the next new journey has both.
+const MVS={st:0,t:0,re:0,heard:0,over:0,last:0,pre:null}, MAIDEN_KEY='merrily-setoff';
+const maidenHad=()=>{ try{ return localStorage.getItem(MAIDEN_KEY)==='1'; }catch(e){ return false; } };
+const maidenCan=()=>PG!=='f'&&gmWanted()&&GM.on;
+function maidenStep(dt){
+  if(!MVS.st){ if(S.moored&&!MVS.pre&&!waySt().off&&maidenCan()&&!maidenHad()){ MVS.pre=new Audio(); MVS.pre.preload='auto'; MVS.pre.src=MAIDEN; } return; } // fetched while still moored, so it starts at once
+  MVS.t+=dt; waySt().br=0; const on=maidenReal(), a=GM.a; // br: lessons count their quiet minutes from the end of this
+  if(on&&a.currentTime>0) MVS.heard=Math.max(MVS.heard,a.currentTime);
+  if(a&&a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)) MVS.over=1;
+  const again=()=>{ if(maidenCan()&&!on&&!MVS.over&&performance.now()-MVS.re>5000) maidenPlay(); };
+  if(MVS.st===1){ if(MVS.heard||!maidenCan()||MVS.t>12){ waySetOff(); MVS.st=2; } else again(); return; }
+  const mine=q=>!!q&&WAY_SET.has(q.t); if(DUO.cur&&DUO.cur.t===WAY_X.s7[1]) MVS.last=1;
+  if(mine(DUO.cur)||DUO.q.some(mine)) return again();
+  if(MVS.heard&&(MVS.last||MVS.heard>30||SKIPDUO())) try{ localStorage.setItem(MAIDEN_KEY,'1'); }catch(e){}
+  MVS.st=0; }
+const WAY_SET=new Set(Object.keys(WAY_X).filter(k=>k[0]==='s').map(k=>WAY_X[k][1]));
+function maidenOn(){ return MVS.st===1||maidenReal(); } // from the press of Cast off, so nothing slips in while the song loads
+function maidenReal(){ const a=GM.a; return !!(GM.on&&a&&!a.paused&&!a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)); }
+function maidenPlay(){ if(!maidenCan()) return false; MVS.re=performance.now();
+  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?(window.voxCap||0.16):0.55; if(VX.speaking) VX.duck.set(a,0.55); };
+  clearTimeout(GM.timer); const a=GM.a; // the song begins at once, and whatever was playing fades away under it
+  if(a&&!a.paused){ clearInterval(a._f); VX.duck.delete(a); GM.a=null; const v=a.volume; let n=10; a._f=setInterval(()=>{ n--; a.volume=Math.max(0,v*n/10); if(n<=0){ clearInterval(a._f); a.pause(); } },80); }
+  go(); return true; }
 { const _dt=duoTalk; duoTalk=function(ev,ctx,force){ if(!force&&maidenOn()) return false; return _dt(ev,ctx,force); }; } // no idle chatter over the song
 { const _df=duoFrame; duoFrame=function(dt){ _df(dt); try{ wayFrame(dt); }catch(e){} }; }
 // coming west to Lathom Junction, the turn for the Lancaster Canal is already chosen; the banner still offers the main line
