@@ -1,0 +1,60 @@
+//<WAY>
+// ---------- the way from Skipton (Beau, 2026-12-24) ----------
+// The main page begins the journey at Skipton, on the joined-up canal. Either way is open: Leeds if you fancy it, but the way to
+// the Lancaster Canal is towards Liverpool, and Figaro says so once the game has started.
+// HOMEF (set beside CRUISE): this browser's joined-up journey is the one from Skipton. HOMEJ: and the page is on its first map.
+const WAY_X={/*WAY_LINES*/};
+const WAY_VO={/*WAY_VO*/};
+for(const k in WAY_X){ const [w,t]=WAY_X[k], v=WAY_VO[k]; if(v) VOX_DUR[voxKey(w,t)]=[v[0],'w',v[1],v[2]]; }
+VOX_PK.w=/*WAY_LEN*/0;
+VX.pk.w={buf:null}; if(PG!=='f') fetch('audio/way.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ VX.pk.w.buf=b; }).catch(()=>{});
+function waySay(...ks){ for(const k of ks) DUO.q.push({w:WAY_X[k][0],t:WAY_X[k][1]}); }
+function waySt(){ return S.cruise.way||(S.cruise.way={}); }
+
+// starting it
+function wayBegin(){ try{ const old=localStorage.getItem(CRZ.key); if(old) localStorage.setItem(CRZ.key+'-before-skipton',old); }catch(e){}
+  if(HOMEJ) return landAct('new');
+  try{ localStorage.setItem('slowwater-world','ll'); localStorage.setItem('slowwater-llstart','ski'); localStorage.setItem('merrily-cruise','1'); localStorage.setItem('merrily-home','1'); sessionStorage.setItem('merrily-launch','1'); }catch(e){}
+  window.name='sw:ll|b:'+BOATK; location.reload(); }
+function wayHas(){ try{ return !!localStorage.getItem(CRZ.key); }catch(e){ return false; } }
+{ const _la=landAct; landAct=function(a,g){
+    if(a==='home') return wayBegin();
+    if(PG!=='f'&&(a==='launch'||a==='map')){ const k=a==='map'?g:LP.map, mp=MAPS.find(x=>x.key===k);
+      if(mp&&mp.key==='ll-ski'){ if(a==='launch'&&LP.season==null) return; return wayBegin(); }
+      if(mp&&mp.key!=='l3'){ if(HOMEF&&mp.key==='cruise'){ try{ localStorage.setItem('merrily-season',String(LP.season)); localStorage.setItem('merrily-cruise','1'); localStorage.removeItem('merrily-home'); localStorage.setItem('slowwater-world','ll'); localStorage.setItem('slowwater-llstart','liv'); if(a==='launch') sessionStorage.setItem('merrily-launch','1'); }catch(e){} window.name='sw:ll|b:'+BOATK; location.reload(); return; }
+        try{ localStorage.removeItem('merrily-home'); }catch(e){} } }
+    return _la(a,g); }; }
+{ const _mn=mapNow; mapNow=function(){ return HOMEF?MAPS.find(x=>x.key==='ll-ski'):_mn(); }; }
+
+// the choice card: it only points the bow while she is still tied up; nothing stops you turning round later
+function wayCard(on){ let el=document.getElementById('wayC'); if(!on){ if(el) el.style.display='none'; return; }
+  if(!el){ el=document.createElement('div'); el.id='wayC'; el.innerHTML='<span>Which way from Skipton?</span><button data-w="w"><b>West, towards Liverpool</b><i>The way to the Lancaster Canal</i></button><button data-w="e"><b>East, to Leeds</b><i>29 miles, where the canal ends</i></button>';
+    const st=document.createElement('style'); st.textContent='#wayC{position:fixed;left:50%;top:172px;transform:translateX(-50%);z-index:31;display:none;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:8px;max-width:min(450px,92vw);padding:10px 14px;border-radius:14px;background:rgba(20,26,24,.92);border:1px solid #a8743a;color:#f2e6c8;font:15px Georgia,serif}#wayC span{flex-basis:100%;text-align:center}#wayC button{font:15px Georgia,serif;padding:8px 14px;border-radius:10px;border:1px solid #a8743a;background:#2a322e;color:#f2e6c8;cursor:pointer;text-align:center}#wayC button:first-of-type{background:#f3d58a;color:#1a1f24}#wayC button:hover,#wayC button:focus-visible{outline:2px solid #f2e6c8}#wayC b{display:block;font-weight:normal}#wayC i{display:block;font-size:12px;opacity:.8;font-style:normal}body:not(.playing) #wayC,body.photo #wayC{display:none!important}';
+    document.head.appendChild(st); document.body.appendChild(el); el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) wayPick(b.dataset.w==='e'?1:-1); }); }
+  if(el.style.display!=='flex') el.style.display='flex'; }
+function wayPick(d){ if(!S||!S.cruise||!S.moored) return; const W=waySt(); W.pick=d; wayCard(false);
+  if(S.dir!==d){ S.dir=d; S.yaw=0; } DUO.q.length=0; voxStop(); DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on');
+  if(!SKIPDUO()) waySay(...(d<0?['f5']:['a3','f6']));
+  log(d<0?'Merrily is pointing west, towards Liverpool and the turn for the Lancaster Canal. Press M to cast off.':'Merrily is pointing east, towards Leeds. The Lancaster Canal is the other way, and you can turn round whenever you like. Press M to cast off.','good'); lastPanel=''; updateHUD(true); }
+function wayFrame(dt){ if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
+  const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
+  if(!W.said){ if(!busy&&idle){ W.t=(W.t||0)+dt; if(W.t>1.2){ W.said=1; if(!SKIPDUO()) waySay('f1','a1','f2','f3','a2','f4'); } } else W.t=0; }
+  if(!S.moored&&!W.pick) W.pick=S.dir; // cast off without choosing: the bow has chosen
+  wayCard(!!W.said&&!W.pick&&S.moored&&!busy&&DUO.q.length<=2);
+  if(!S.moored&&!W.off){ W.off=1; if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5) maidenPlay(); }
+  if(WORLD!=='ll'||S.moored||busy||maidenOn()||SKIPDUO()||!idle) return; const m=MI(S.x), go=Math.abs(S.speed)>0.4;
+  if(!W.east&&go&&S.dir>0&&m>98.9&&m<125){ W.east=1; waySay('f7','a4','f8'); log('This is the way to Leeds. The Lancaster Canal is the other way, towards Liverpool.'); } }
+// "Maiden Voyage" (Beau's song, 2026-12-24): plays the first time they set off from Skipton, once, and never again in this browser.
+// It goes through the game's own music player, so the music switch works on it and the next piece follows when it ends.
+const MAIDEN='audio/maiden-voyage.mp3';
+function maidenOn(){ const a=GM.a; return !!(GM.on&&a&&!a.paused&&!a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)); }
+function maidenPlay(){ let had=null; try{ had=localStorage.getItem('merrily-maiden'); }catch(e){} if(had||PG==='f'||!gmWanted()||!GM.on) return false;
+  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?0.16:0.55; if(VX.speaking) VX.duck.set(a,0.55);
+    a.addEventListener('playing',()=>{ if(maidenOn()) try{ localStorage.setItem('merrily-maiden','1'); }catch(e){} },{once:true}); };
+  clearTimeout(GM.timer); const a=GM.a; if(!a||a.paused){ go(); return true; }
+  clearInterval(a._f); VX.duck.delete(a); let n=8; const v=a.volume; a._f=setInterval(()=>{ n--; a.volume=Math.max(0,v*n/8); if(n<=0){ clearInterval(a._f); a.pause(); go(); } },80); return true; }
+{ const _dt=duoTalk; duoTalk=function(ev,ctx,force){ if(!force&&maidenOn()) return false; return _dt(ev,ctx,force); }; } // no idle chatter over the song
+{ const _df=duoFrame; duoFrame=function(dt){ _df(dt); try{ wayFrame(dt); }catch(e){} }; }
+// coming west to Lathom Junction, the turn for the Lancaster Canal is already chosen; the banner still offers the main line
+{ const _cb=crzBanner; crzBanner=function(k){ if(k==='lathom'&&S&&S.cruise&&S.cruise.home&&S.dir<0&&!waySt().turn){ waySt().turn=1; S.cruise.branch=true; if(!SKIPDUO()) waySay('f9'); log('Lathom Junction ahead: Figaro means to turn up the Rufford Branch, the way to the Lancaster Canal. Choose the main line if you would rather carry on to Liverpool.','big'); } return _cb(k); }; }
+//</WAY>

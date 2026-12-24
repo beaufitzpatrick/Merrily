@@ -139,7 +139,7 @@ const fmtMoney=v=>(v<0?'-£':'£')+Math.abs(Math.round(v)).toLocaleString();
 const PG='0'/*PG*/, PG_URL={c:'',f:''}/*PGURL*/;
 function pgShow(k){ let el=document.getElementById('pgGo'); if(el) el.remove(); el=document.createElement('div'); el.id='pgGo'; el.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(12,16,18,0.86);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif'; const fells=k==='f'; el.innerHTML='<div style="max-width:460px;margin:20px;padding:26px 28px;background:#1f2528;border:1px solid #6b5a45;border-radius:10px;color:#e9dcc0;text-align:center"><div style="font-size:22px;margin-bottom:10px">'+(fells?'Level 3: The Fells':'Levels 1 and 2: the canal')+'</div><div style="font-size:15px;line-height:1.5;margin-bottom:18px;opacity:0.9">'+(fells?'The walk over the fells with Figaro has a page of its own now.':'The canal levels live on their own page.')+'</div><a href="'+(PG_URL[k]||'#')+'" target="_blank" rel="noopener" style="display:inline-block;padding:11px 22px;background:#c9a24a;color:#1b1e20;border-radius:6px;text-decoration:none;font-size:16px">'+(fells?'Open The Fells':'Open the canal')+'</a><div><button id="pgNo" style="margin-top:14px;background:none;border:0;color:#b9ad94;font:14px Georgia,serif;cursor:pointer">Stay here</button></div></div>'; document.body.appendChild(el); el.querySelector('#pgNo').onclick=()=>el.remove(); }
 // ---------- the world ----------
-const WORLD=(()=>{ let w=''; try{ w=localStorage.getItem('slowwater-world')||''; }catch(e){} if(!w&&/^sw:(ll|lt|sb|sk)/.test(window.name||'')) w=window.name.slice(3,5); return w==='ll'?'ll':w==='lt'?'lt':w==='sk'?'sk':'sb'; })(), LT=WORLD==='lt', SK=WORLD==='sk', SB=WORLD==='sb'||SK, CRUISE=(()=>{ try{ return localStorage.getItem('merrily-cruise')==='1'; }catch(e){ return false; } })(); // CRUISE = the Grand Cruise, the whole canal joined up (cruise.js) // SB = any real-scale section; SK = the Skipton section
+const WORLD=(()=>{ let w=''; try{ w=localStorage.getItem('slowwater-world')||''; }catch(e){} if(!w&&/^sw:(ll|lt|sb|sk)/.test(window.name||'')) w=window.name.slice(3,5); if(!w&&PG!=='f'){ let old=null; try{ old=localStorage.getItem('slowwater-sb-v1'); if(!old){ localStorage.setItem('slowwater-world','ll'); localStorage.setItem('slowwater-llstart','ski'); localStorage.setItem('merrily-cruise','1'); localStorage.setItem('merrily-home','1'); } }catch(e){} if(!old) w='ll'; } return w==='ll'?'ll':w==='lt'?'lt':w==='sk'?'sk':'sb'; })(), LT=WORLD==='lt', SK=WORLD==='sk', SB=WORLD==='sb'||SK, CRUISE=(()=>{ try{ return localStorage.getItem('merrily-cruise')==='1'; }catch(e){ return false; } })(), HOMEF=CRUISE&&(()=>{ try{ return localStorage.getItem('merrily-home')==='1'; }catch(e){ return false; } })(); // CRUISE = the Grand Cruise, the whole canal joined up (cruise.js) // SB = any real-scale section; SK = the Skipton section
 // Skipton section (4.4 km of the main line through Skipton): the same tables as the Saltaire to Bingley slice, plus real building outlines.
 // SKBLD rows: [chainage m, type, eave m, flat roof, OpenStreetMap way id (negative = relation), outline as (along, across) pairs in decimetres from the canal point at that chainage; across + = south, the towpath side]. Then ridge rise above the eave in decimetres measured from Environment Agency LiDAR (-1 = not measured, estimated instead) and listing grade from Historic England (0 none, 1 = II, 2 = II*, 3 = I).
 // Source: OpenStreetMap (ODbL), retrieved 2026-11-19; terrain from Terrarium tiles. Heights, roofs, materials, windows and doors are estimates. Full records: skipton-buildings.json.
@@ -273,7 +273,7 @@ const PLACES=SK?SKP:SB?[
   {id:'lee', name:'Leeds (Granary Wharf)', short:'Leeds', m:126.62, water:1,elsan:1,shop:1,pub:1,jobs:1,market:6, big:1},
 ];
 for(const p of PLACES){ if(SB){ p.x=r2(X0+p.c); p.m=MI(p.x); } else p.x=r2(XM(p.m)); }
-const LLSTART=(()=>{ try{ return localStorage.getItem('slowwater-llstart')||''; }catch(e){ return ''; } })(), START=SK?PLACES[1]:SB?PLACES[2]:(PLACES.find(p=>p.id===LLSTART)||PLACES[0]);
+const LLSTART=(()=>{ try{ return localStorage.getItem('slowwater-llstart')||''; }catch(e){ return PG==='f'?'':'ski'; } })(), START=SK?PLACES[1]:SB?PLACES[2]:(PLACES.find(p=>p.id===LLSTART)||PLACES[0]), HOMEJ=HOMEF&&WORLD==='ll'&&START.id==='ski';
 if(!SB&&!LT){ const a=LOCKS[LOCKS.length-2], b=LOCKS[LOCKS.length-1], p=PLACES[PLACES.length-1]; p.x=r2((a.x1+b.x0)/2); p.m=MI(p.x); }
 
 function lockAt(x){ const i=bsearch(LOCKS,x,'x0'); return i>=0&&x<=LOCKS[i].x1?i:-1; }
@@ -426,7 +426,7 @@ function newState(name,colIdx){
   return {
     v:1, name:PERI?'Merrily':(name||'Merry Heron'), col:colIdx||0,
     T: 9*60, // minutes since day 1 00:00
-    x: START.x, dir:SB?-1:1, lat:3.5, yaw:0, speed:0, throttle:0, moored:true, headlight:false, stove:false,
+    x: START.x, dir:SB||HOMEJ?-1:1, lat:3.5, yaw:0, speed:0, throttle:0, moored:true, headlight:false, stove:false,
     money:4900, cr14:1, diesel:80, water:200, food:9, coal:2, blanks:2, crafts:1,
     battery:80, cassette:20, hull:85, energy:90, happy:65, cabin:12,
     up:{}, weather:{type:'clear',until:12*60}, iceUntil:0, weed:false,
@@ -6435,14 +6435,14 @@ const MAPS=[
   {key:'ll-bla',w:'ll',start:'bla',name:'Blackburn',m:56.7,tag:'Whole canal',d:'Start at Eanam Wharf among the old mills, with the Blackburn locks and the long pound to Church ahead.'},
   {key:'ll-bnl',w:'ll',start:'bnl',name:'Burnley',m:72.4,tag:'Whole canal',d:'Start by the Weavers\' Triangle, just short of the Burnley Embankment high above the town.'},
   {key:'ll-fou',w:'ll',start:'fou',name:'Foulridge',m:82.05,tag:'Whole canal',d:'Start at the summit, beside the Foulridge tunnel, and wind down through the Pennines towards Gargrave.'},
-  {key:'ll-ski',w:'ll',start:'ski',name:'Skipton (whole canal)',m:97.85,tag:'Whole canal',d:'The gateway to the Dales, joined up with the rest of the canal in both directions.'},
+  {key:'ll-ski',w:'ll',start:'ski',name:'Skipton, where the story starts',m:97.85,tag:'The journey',d:'The main journey. West towards Liverpool for the Lancaster Canal and the Lakes, or east to Leeds if you fancy it. The whole canal is joined up in both directions.'},
   {key:'ll-lee',w:'ll',start:'lee',name:'Leeds',m:126.62,tag:'Whole canal',d:'Start at Granary Wharf at the eastern end and head west up the Aire valley towards Rodley and Apperley Bridge.'}];
 function mapNow(){ if(SK) return MAPS[1]; if(SB) return MAPS[0]; return MAPS.find(x=>x.start===START.id)||MAPS[2]; }
 function mapStrip(cur){ const W=520, x=m=>14+(m/127.2)*(W-28); let g=`<svg viewBox="0 0 ${W} 74" style="width:100%;height:auto;display:block;margin:4px 0 10px;overflow:visible"><path d="M${x(0)},40 C${x(20)},52 ${x(40)},28 ${x(60)},38 S${x(90)},22 ${x(100)},34 S${x(118)},46 ${x(127.2)},36" fill="none" stroke="#5c8fb0" stroke-width="4" stroke-linecap="round"/>`;
   for(const mp of MAPS){ const on=mp.key===cur.key, cx=x(mp.m), real=mp.w!=='ll'; g+=`<circle cx="${cx}" cy="${real?18:58}" r="${on?6:4}" fill="${on?'#f3d58a':real?'#9fd0a0':'#e8e2d4'}" stroke="#1a1f24"/><line x1="${cx}" y1="${real?24:52}" x2="${cx}" y2="${real?32:46}" stroke="#ffffff55"/>`; }
   g+=`<text x="${x(0)}" y="72" font-size="13" fill="#cfc8b8">Liverpool</text><text x="${x(127.2)}" y="72" font-size="13" fill="#cfc8b8" text-anchor="end">Leeds</text><text x="${x(113.75)}" y="9" font-size="11" fill="#9fd0a0" text-anchor="end">real map data</text></svg>`; return g; }
 function landDraw(pg){ landPage=pg||landPage; const m=document.getElementById('lmenu'), has=!!loadSave(), o=lopt(); let h=`<div class="hd"><b>Merrily</b><span>Arthur and Figaro aboard Merrily, on the Leeds &amp; Liverpool Canal</span></div><div class="bd">`;
-  if(landPage==='main'){ h+=(has?`<button class="pri" data-l="cont">Continue</button>`:'')+`<button class="${has?'':'pri'}" data-l="new">${has?'New journey (replaces the autosave)':'Begin the journey'}</button><div class="seasrow"><span>Start in the season of</span>${SEASONS.map((n,i)=>`<button class="sm ${seasPick()===i?'on':''}" data-l="season" data-g="${i}" title="${SEASON_TIPS[i]}">${n}</button>`).join('')}</div><button data-l="pg" data-g="maps">Choose a map${'<i style="display:block;font-size:11px;opacity:.7;font-style:normal">Now: '+mapNow().name+'</i>'}</button><button data-l="pg" data-g="load">Load a saved game</button><button data-l="pg" data-g="opt">Options</button><button data-l="replay">Watch the prologue again</button><button data-l="pg" data-g="st">Listen to the soundtrack</button><button data-l="pg" data-g="about">About this game</button>`; }
+  if(landPage==='main'){ h+=(has?`<button class="pri" data-l="cont">Continue${PG==='f'?'':'<i style="display:block;font-size:11px;opacity:.7;font-style:normal">'+mapNow().name+'</i>'}</button>`:'')+(PG==='f'?`<button class="${has?'':'pri'}" data-l="new">${has?'New journey (replaces the autosave)':'Begin the journey'}</button>`:`<button class="${has?'':'pri'}" data-l="home">${has||wayHas()?'New journey from Skipton':'Begin the journey'}<i style="display:block;font-size:11px;opacity:.7;font-style:normal">${wayHas()?'Replaces the autosave of your joined-up journey':'Starting at Skipton'}</i></button>`)+`<div class="seasrow"><span>Start in the season of</span>${SEASONS.map((n,i)=>`<button class="sm ${seasPick()===i?'on':''}" data-l="season" data-g="${i}" title="${SEASON_TIPS[i]}">${n}</button>`).join('')}</div><button data-l="pg" data-g="maps">Choose a map${'<i style="display:block;font-size:11px;opacity:.7;font-style:normal">'+(PG==='f'?'Now: '+mapNow().name:'Start somewhere else')+'</i>'}</button><button data-l="pg" data-g="load">Load a saved game</button><button data-l="pg" data-g="opt">Options</button><button data-l="replay">Watch the prologue again</button><button data-l="pg" data-g="st">Listen to the soundtrack</button><button data-l="pg" data-g="about">About this game</button>`; }
   else if(landPage==='maps'){ const cur=mapNow(); if(!LP.map) LP.map=cur.key; const pm=MAPS.find(x=>x.key===LP.map)||cur, ready=LP.season!=null;
     h+=`<p style="margin:0 0 8px">Pick where along the Leeds &amp; Liverpool Canal to begin, and the season to start in, then launch a new journey.</p>`+mapStrip(pm)+'<div class="mapgrid">'+MAPS.map(mp=>`<button class="mapc ${mp.key===pm.key?'on':''}" data-l="mpick" data-g="${mp.key}"><b>${mp.name}</b><em>${mp.tag}${mp.key===cur.key?' · current':''}</em><span>${mp.d}</span></button>`).join('')+'</div>'
      +`<div class="seasrow mapseas"><span>Start in the season of</span>${SEASONS.map((n,i)=>`<button class="sm ${LP.season===i?'on':''}" data-l="mseas" data-g="${i}" title="${SEASON_TIPS[i]}">${n}</button>`).join('')}</div>`
@@ -6456,7 +6456,7 @@ function landDraw(pg){ landPage=pg||landPage; const m=document.getElementById('l
     <h4>Arthur and Figaro chatter</h4>${['Off','Quiet','Normal','Chatty'].map((n,i)=>`<button class="sm ${(o.talk==null?2:o.talk)===i?'on':''}" data-l="opt" data-g="talk:${i}">${n}</button>`).join('')}
     <h4>Life mode</h4>${LMODES.map((n,i)=>`<button class="sm ${o.mode===i?'on':''}" data-l="opt" data-g="mode:${i}">${n}</button>`).join('')}<p>${LMODED[o.mode]}</p>
     <h4>Prologue on first visit</h4><button class="sm ${o.prologue?'on':''}" data-l="opt" data-g="prologue:1">Play</button><button class="sm ${o.prologue?'':'on'}" data-l="opt" data-g="prologue:0">Skip</button>
-    <h4>Route</h4><button class="sm ${SB&&!SK?'on':''}" data-l="world" data-g="sb">Saltaire to Bingley</button><button class="sm ${SK?'on':''}" data-l="world" data-g="sk">Skipton</button><button class="sm ${SB?'':'on'}" data-l="world" data-g="ll">Whole canal</button>
+    <h4>Where to begin</h4><button class="sm" data-l="pg" data-g="maps">Choose a map</button>
     <h4>Boat</h4><button class="sm on" data-l="boat" data-g="peri">Merrily (30 ft)</button><button class="sm" data-l="boat" data-g="57">57 ft narrowboat (no story)</button>
     <button data-l="pg" data-g="main">Back</button>`; }
   else if(landPage==='about'){ h+=`<p>Arthur is eighty. After his wife's death and a fight over her will, he leaves his children to it and buys a 30-foot narrowboat. The rest is up to you: cruise, moor, live on his pensions, answer his children's letters, keep the paperwork straight, fix what breaks, and take it slow.</p><p><b>Keys:</b> arrows steer and set speed · T Figaro, the robot, steers · M moor or cast off · O step ashore · I go below · V camera · Y life, money, family and lawyer · C talk to Figaro · N canal map · K Saltaire heritage map · J journal · P photo mode.</p><p>The map data, listed buildings and costs come from named, licensed sources, listed in the game. The prologue artwork was supplied by the game's author.</p><button data-l="pg" data-g="main">Back</button>`; }
@@ -8454,9 +8454,9 @@ MAPS.push({key:'cruise',w:'ll',start:'liv',name:'The whole canal, joined up',m:0
     _cont(sv);
     if(CRZ.arrive&&S&&S.log.length&&/^Welcome back aboard/.test(S.log[S.log.length-1].msg)){ S.log.pop(); try{ renderLog(); }catch(e){} }
     if(CRZ.arrive){ const h=CRZ.arrive; CRZ.arrive=null; CRZ.t0=performance.now(); crzArrived(h); } }; }
-{ const _sg=startGame; startGame=function(fresh){ if(fresh&&typeof CRUISE!=='undefined'&&CRUISE&&S&&!S.cruise){ S.cruise={w:WORLD,locks:{},began:day(),branch:null,out:1}; }
+{ const _sg=startGame; startGame=function(fresh){ if(fresh&&typeof CRUISE!=='undefined'&&CRUISE&&S&&!S.cruise){ S.cruise={w:WORLD,locks:{},began:day(),branch:null,out:1}; if(HOMEJ) S.cruise.home=1; }
     _sg(fresh);
-    if(fresh&&crzOn()){ log('The Grand Cruise: the whole Leeds & Liverpool, Liverpool to Leeds in one journey. When you reach Skipton and the Aire valley at Saltaire and Bingley the canal opens out to full size, built from real maps. At Lathom Junction, past Burscough, you can turn up the Rufford Branch for the Ribble Link and the Lancaster Canal.','big'); }
+    if(fresh&&crzOn()&&!S.cruise.home){ log('The Grand Cruise: the whole Leeds & Liverpool, Liverpool to Leeds in one journey. When you reach Skipton and the Aire valley at Saltaire and Bingley the canal opens out to full size, built from real maps. At Lathom Junction, past Burscough, you can turn up the Rufford Branch for the Ribble Link and the Lancaster Canal.','big'); }
     crzHud(true); }; }
 { const _ph=physics; physics=function(dt){ const ox=S?S.x:0; _ph(dt); if(!S) return; if(crzOn()&&!CRZ.busy) crzCheck(ox); else { if(WORLD==='sb') crzFive(); if(!CRZ.busy) crzNext(); } }; }
 // carry on past a section end (Beau, 2026-11-29): on a single map, reaching the end of the section offers the next map; the journey then continues as the joined-up canal
@@ -8481,7 +8481,7 @@ function crzCheck(ox){
   if(WORLD==='sk'||WORLD==='sb'){ const r=CRZ.real.find(q=>q.w===WORLD), m=crzMile(); if(!crzOk()) return;
     if(m<r.xa) return crzGo('ll',r.xa,S.dir); if(m>r.xb) return crzGo('ll',r.xb,S.dir); crzFive(); return; }
   if(WORLD==='ll'){ const m=crzMile(); if(!crzOk()) return;
-    for(const r of CRZ.real){ if(m>r.a&&m<r.b) return crzGo(r.w,m,S.dir); }
+    for(const r of CRZ.real){ if(r.w==='sk'&&S.cruise.home) continue; if(m>r.a&&m<r.b) return crzGo(r.w,m,S.dir); }
     // Lathom Junction: offer the turn while the boat is near and heading for it
     const d=(XM(CRZ.lathom)-S.x)*(S.dir||1), near=d>-30&&d<420&&!S.moored; crzBanner(near?'lathom':'');
     const J=XM(CRZ.lathom); if(S.cruise.branch&&(ox-J)*(S.x-J)<=0&&ox!==S.x) return crzGo('lt',CRZ.ltIn,1,true);
@@ -8499,13 +8499,13 @@ function crzReload(sv){ CRZ.busy=true; const w=sv.cruise.w=sv.cruise.hand?sv.cru
   const from=WORLD; S=null; window.name='sw:'+w+'|b:'+BOATK; setTimeout(()=>location.reload(),400); },0); }
 function crzTitle(w){ return w==='sk'?'Skipton':w==='sb'?'Saltaire to Bingley':w==='lt'?'Level 2: Rufford Branch, Ribble Link and Lancaster Canal':'The Leeds & Liverpool main line'; }
 function crzStrip(w,mi){ const W=300, x=m=>8+(m/127)*(W-16); let g=`<svg viewBox="0 0 ${W} 22" style="width:${W}px;height:22px;display:block"><line x1="${x(0)}" y1="11" x2="${x(127)}" y2="11" stroke="#5c8fb0" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 3"/>`;
-  for(const r of CRZ.real) g+=`<line x1="${x(r.a)}" y1="11" x2="${x(r.b)}" y2="11" stroke="#9fd0a0" stroke-width="6" stroke-linecap="round"/>`;
+  for(const r of CRZ.real) if(!(r.w==='sk'&&HOMEF)) g+=`<line x1="${x(r.a)}" y1="11" x2="${x(r.b)}" y2="11" stroke="#9fd0a0" stroke-width="6" stroke-linecap="round"/>`;
   g+=`<line x1="${x(CRZ.lathom)}" y1="11" x2="${x(CRZ.lathom)+7}" y2="2" stroke="${w==='lt'?'#f3d58a':'#c9b98f'}" stroke-width="2"/>`;
   if(mi!=null){ const cx=w==='lt'?x(CRZ.lathom)+7*Math.min(1,Math.max(0,mi)/58.4):x(mi), cy=w==='lt'?11-9*Math.min(1,Math.max(0,mi)/58.4):11; g+=`<circle cx="${cx}" cy="${cy}" r="4.5" fill="#f3d58a" stroke="#1a1f24"/>`; }
   return g+'</svg>'; }
 function crzFade(w,from,out){ let el=document.getElementById('crzF'); if(!el){ el=document.createElement('div'); el.id='crzF'; document.body.appendChild(el); }
   const b=CRZ.basis[w]||CRZ.basis.ll;
-  el.innerHTML=`<div class="crzc"><em>${out?'Cruising on':'The Grand Cruise'}</em><b>${crzTitle(w)}</b><span class="${b.est?'est':'real'}">${b.tag}${b.est?' · estimated in places':''}</span><p>${b.txt}</p>${crzStrip(w,null)}</div>`;
+  el.innerHTML=`<div class="crzc"><em>${out||HOMEF?'Cruising on':'The Grand Cruise'}</em><b>${crzTitle(w)}</b><span class="${b.est?'est':'real'}">${b.tag}${b.est?' · estimated in places':''}</span><p>${b.txt}</p>${crzStrip(w,null)}</div>`;
   el.style.transition=out?'opacity .38s':'none'; if(out){ el.style.opacity='0'; el.style.display='flex'; requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.opacity='1'; })); } else { el.style.opacity='1'; el.style.display='flex'; } }
 function crzUnfade(){ const el=document.getElementById('crzF'); if(el&&el.style.display!=='none'&&!CRZ.busy){ setTimeout(()=>{ el.style.transition='opacity 1.1s'; el.style.opacity='0'; setTimeout(()=>{ el.style.display='none'; },1150); },250); } }
 function crzArrived(h){ const b=CRZ.basis[WORLD]||CRZ.basis.ll; crzUnfade();
@@ -8531,7 +8531,7 @@ function crzHud(force){ let el=document.getElementById('crzH'); if(!crzOn()){ if
   if(!el){ el=document.createElement('div'); el.id='crzH'; document.body.appendChild(el); }
   const now=performance.now(); if(!force&&now-(CRZ.hudT||0)<700) return; CRZ.hudT=now; const b=CRZ.basis[WORLD]||CRZ.basis.ll;
   const q=document.getElementById('questB'); el.style.top=(q&&q.style.display&&q.style.display!=='none'?134:92)+'px'; el.style.display='block'; el.dataset.tip='The Grand Cruise. Green on the strip is real map data at true scale; the dotted line is the compressed whole-canal map, where positions come from CanalPlan and the scenery is generated. '+b.txt;
-  el.innerHTML=`<div><b>Grand Cruise</b> · ${crzWhere()} · <span class="${b.est?'est':'real'}">${b.tag}${b.est?' (estimated)':''}</span></div>`+crzStrip(WORLD,MI(S.x)); }
+  el.innerHTML=`<div><b>${S.cruise.home?'The journey':'Grand Cruise'}</b> · ${crzWhere()} · <span class="${b.est?'est':'real'}">${b.tag}${b.est?' (estimated)':''}</span></div>`+crzStrip(WORLD,MI(S.x)); }
 // Bingley Five Rise as a set piece: a title card as you come up to it, a moment at the top
 function crzFive(){ if(WORLD!=='sb'||!S||S.moored||S.foot) return; const ks=LOCKS.filter(k=>/Five Rise/.test(k.name||'')); if(ks.length<5) return;
   const a=ks[0].x0, b=ks[ks.length-1].x1, f=CRZ.fr, inF=S.x>a-2&&S.x<b+2;
@@ -10367,7 +10367,7 @@ function startGame(fresh){ if(S&&S.name==="Peripatet"+"te") S.name="Merrily"; //
   camLvl=waterLevelAt(S.x); camLf=0; if(S.moored) S.lat=canalHalf(S.x)-1.5; boatLat=S.lat; renderLog(); lastPanel='';
   if(fresh&&SB){ log('Welcome aboard '+(PERI?'':'the ')+S.name+(SK?'. You are moored at Skipton Canal Basin, facing west. Belmont Bridge is behind you and Brewery Swing Bridge is a quarter of a mile ahead. There are no locks on this section.':'. You are moored at Saltaire, facing west. Bingley Five Rise is three miles and seven lock chambers ahead.'),'big'); log('Press M to cast off, ↑ to open the throttle and ← → to steer. This section runs in real time: F lets time run faster on open water, T hands the tiller to your driver, V changes the camera.'); log(SK?'The buildings stand on their mapped outlines, at heights measured by laser survey. Roof direction, stonework, windows and doors are still estimates.':'Staircase locks work as joined chambers: each one empties into the next. The panel on the right tells you the next step.'); diary('Moved aboard the '+S.name+(SK?' at Skipton.':' at Saltaire.')); }
   else if(fresh&&LT){ log('Level 2. Welcome aboard '+S.name+(START.id==='prj'?'. Quick visit: you are moored at Preston on the Lancaster Canal, facing north, with the tide and the Ribble Link locks already behind you. Step ashore to see the town; Lancaster is 28 lock-free miles ahead.':START.id==='lan'?'. Quick visit: you are moored at Lancaster, facing north. Step ashore for the market place and the castle; Tewitfield is 12 miles ahead.':'')+(START.id==='prj'||START.id==='lan'?'':'. You are moored at Burscough, on the Leeds and Liverpool main line by Lathom Junction, facing the Rufford Branch. Ahead: eight locks down to Tarleton, the tidal crossing to Savick Brook, the Ribble Link, and the Lancaster Canal north to Tewitfield, about 58 miles in all.'),'big'); log('Press M to cast off, ↑ to open the throttle and ← → to steer, or press T and let Figaro drive and work the locks. Tarleton Lock only works on the tide: the lock keeper gives the time.'); }
-  else if(fresh){ log('Welcome aboard '+(PERI?'':'the ')+S.name+'. You are moored at '+START.name+', facing east. '+(START.id==='lee'?'This is the eastern end of the canal; Liverpool is 127 miles back the way you came.':'Leeds is '+Math.max(1,Math.round(126.62-START.m))+' miles away.'),'big'); log('Press M to cast off, ↑ to open the throttle and ← → to steer. Go gently past the moored boats'+(START.id==='liv'?', then follow the canal north to Maghull':'')+'. Keep steering: she will not hold a line by herself.'); log('Press J for your journal and a guide to living aboard.'); diary('Moved aboard the '+S.name+' at Eldonian Village, Liverpool. Here we go.'); }
+  else if(fresh){ log('Welcome aboard '+(PERI?'':'the ')+S.name+'. You are moored at '+START.name+(HOMEJ?', facing west. The canal is open in both directions. ':', facing east. ')+(HOMEJ?'':START.id==='lee'?'This is the eastern end of the canal; Liverpool is 127 miles back the way you came.':'Leeds is '+Math.max(1,Math.round(126.62-START.m))+' miles away.'),'big'); log('Press M to cast off, ↑ to open the throttle and ← → to steer. Go gently past the moored boats'+(START.id==='liv'?', then follow the canal north to Maghull':'')+'. Keep steering: she will not hold a line by herself.'); log('Press J for your journal and a guide to living aboard.'); diary('Moved aboard the '+S.name+' at '+START.name+'. Here we go.'); }
   else log('Welcome back aboard the '+S.name+'.','big');
   if(fresh&&PERI){ DUO.q.length=0; DUO.cur=null; DUO.anyRT=-999; duoTalk('start',null,true); }
   updateHUD(true);
@@ -11039,6 +11039,66 @@ window.addEventListener('keydown',e=>{ if(!TEA.on||e.ctrlKey||e.metaKey) return;
 @media(max-width:480px){.trow{gap:4px 14px}.trow span{font-size:14px;gap:6px}.trow img,#tea.award .trow img{width:38px;height:38px}#tea.award>.tc>img{width:68vw;margin-left:-34vw;margin-top:-41vw}#tea.award .tc{padding-top:30vw}}@media(max-height:600px){#tea.award .tc{margin-top:21vh;padding:19vh 26px 10px}#tea.award>.tc>img{width:42vh;margin-left:-21vh;margin-top:-23vh}#tea.award .trow{margin:4px 0 0}#tea.award .trow img{width:30px;height:30px}#tea.award h2{font-size:32px;margin:0}#tea.award p{margin-top:4px}#tea.award footer{margin-top:4px}}
 #panel .lk{margin:0 0 8px;padding:8px 10px;border-radius:6px;background:rgba(245,236,216,.96);color:#33261a;font:14px/1.35 Georgia,serif}#panel .lk b{display:block;margin-bottom:4px;color:#1c4b4d}#panel .lk div{display:flex;gap:8px;align-items:center;padding:2px 0}#panel .lk i{flex:none;width:13px;height:13px;border:1.5px solid #7a5a2c;border-radius:50%}#panel .lk .ok{color:#6f624c}#panel .lk .ok i{background:#1f5a5c;border-color:#1f5a5c}#panel .lk em{display:block;margin-top:4px;color:#8a2a18}`; document.head.appendChild(st); }
 //</CRAFT>
+//<WAY>
+// ---------- the way from Skipton (Beau, 2026-12-24) ----------
+// The main page begins the journey at Skipton, on the joined-up canal. Either way is open: Leeds if you fancy it, but the way to
+// the Lancaster Canal is towards Liverpool, and Figaro says so once the game has started.
+// HOMEF (set beside CRUISE): this browser's joined-up journey is the one from Skipton. HOMEJ: and the page is on its first map.
+const WAY_X={f1:["F", "One small matter, Arthur. From Skipton, the canal goes two ways."],a1:["A", "Leeds is downhill. Downhill suits me."],f2:["F", "You may go to Leeds, if you wish. It is a fine city. But there, our canal stops."],f3:["F", "For the Lancaster Canal, the correct way is towards Liverpool. Then, after Wigan, we turn north."],a2:["A", "So I've to aim for Liverpool to get to Lancaster. Who drew this map?"],f4:["F", "The water did, Arthur. It was not consulted about signposts."],f5:["F", "Allora. Liverpool way. Andiamo!"],a3:["A", "I've a fancy to see Leeds."],f6:["F", "Then Leeds it is, Signore. Liverpool will wait. It has had practice."],f7:["F", "A small observation, Arthur. This is the Leeds way. The Lancaster Canal is behind us, towards Liverpool."],a4:["A", "I know where I am."],f8:["F", "Of course. And we can turn round whenever you like."],f9:["F", "Here is our turn, Arthur. The Rufford Branch, and then north, to the Lancaster Canal."]};
+const WAY_VO={"f1": [5.07, 0, 40542], "a1": [2.77, 40542, 22151], "f2": [6.69, 62693, 53498], "f3": [6.43, 116191, 51408], "a2": [4.41, 167599, 35317], "f4": [4.99, 202916, 39915], "f5": [2.77, 242831, 22151], "a3": [1.62, 264982, 12956], "f6": [5.49, 277938, 43885], "f7": [8.59, 321823, 68754], "a4": [1.28, 390577, 10240], "f8": [3.4, 400817, 27167], "f9": [5.88, 427984, 47020]};
+for(const k in WAY_X){ const [w,t]=WAY_X[k], v=WAY_VO[k]; if(v) VOX_DUR[voxKey(w,t)]=[v[0],'w',v[1],v[2]]; }
+VOX_PK.w=475004;
+VX.pk.w={buf:null}; if(PG!=='f') fetch('audio/way.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ VX.pk.w.buf=b; }).catch(()=>{});
+function waySay(...ks){ for(const k of ks) DUO.q.push({w:WAY_X[k][0],t:WAY_X[k][1]}); }
+function waySt(){ return S.cruise.way||(S.cruise.way={}); }
+
+// starting it
+function wayBegin(){ try{ const old=localStorage.getItem(CRZ.key); if(old) localStorage.setItem(CRZ.key+'-before-skipton',old); }catch(e){}
+  if(HOMEJ) return landAct('new');
+  try{ localStorage.setItem('slowwater-world','ll'); localStorage.setItem('slowwater-llstart','ski'); localStorage.setItem('merrily-cruise','1'); localStorage.setItem('merrily-home','1'); sessionStorage.setItem('merrily-launch','1'); }catch(e){}
+  window.name='sw:ll|b:'+BOATK; location.reload(); }
+function wayHas(){ try{ return !!localStorage.getItem(CRZ.key); }catch(e){ return false; } }
+{ const _la=landAct; landAct=function(a,g){
+    if(a==='home') return wayBegin();
+    if(PG!=='f'&&(a==='launch'||a==='map')){ const k=a==='map'?g:LP.map, mp=MAPS.find(x=>x.key===k);
+      if(mp&&mp.key==='ll-ski'){ if(a==='launch'&&LP.season==null) return; return wayBegin(); }
+      if(mp&&mp.key!=='l3'){ if(HOMEF&&mp.key==='cruise'){ try{ localStorage.setItem('merrily-season',String(LP.season)); localStorage.setItem('merrily-cruise','1'); localStorage.removeItem('merrily-home'); localStorage.setItem('slowwater-world','ll'); localStorage.setItem('slowwater-llstart','liv'); if(a==='launch') sessionStorage.setItem('merrily-launch','1'); }catch(e){} window.name='sw:ll|b:'+BOATK; location.reload(); return; }
+        try{ localStorage.removeItem('merrily-home'); }catch(e){} } }
+    return _la(a,g); }; }
+{ const _mn=mapNow; mapNow=function(){ return HOMEF?MAPS.find(x=>x.key==='ll-ski'):_mn(); }; }
+
+// the choice card: it only points the bow while she is still tied up; nothing stops you turning round later
+function wayCard(on){ let el=document.getElementById('wayC'); if(!on){ if(el) el.style.display='none'; return; }
+  if(!el){ el=document.createElement('div'); el.id='wayC'; el.innerHTML='<span>Which way from Skipton?</span><button data-w="w"><b>West, towards Liverpool</b><i>The way to the Lancaster Canal</i></button><button data-w="e"><b>East, to Leeds</b><i>29 miles, where the canal ends</i></button>';
+    const st=document.createElement('style'); st.textContent='#wayC{position:fixed;left:50%;top:172px;transform:translateX(-50%);z-index:31;display:none;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:8px;max-width:min(450px,92vw);padding:10px 14px;border-radius:14px;background:rgba(20,26,24,.92);border:1px solid #a8743a;color:#f2e6c8;font:15px Georgia,serif}#wayC span{flex-basis:100%;text-align:center}#wayC button{font:15px Georgia,serif;padding:8px 14px;border-radius:10px;border:1px solid #a8743a;background:#2a322e;color:#f2e6c8;cursor:pointer;text-align:center}#wayC button:first-of-type{background:#f3d58a;color:#1a1f24}#wayC button:hover,#wayC button:focus-visible{outline:2px solid #f2e6c8}#wayC b{display:block;font-weight:normal}#wayC i{display:block;font-size:12px;opacity:.8;font-style:normal}body:not(.playing) #wayC,body.photo #wayC{display:none!important}';
+    document.head.appendChild(st); document.body.appendChild(el); el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) wayPick(b.dataset.w==='e'?1:-1); }); }
+  if(el.style.display!=='flex') el.style.display='flex'; }
+function wayPick(d){ if(!S||!S.cruise||!S.moored) return; const W=waySt(); W.pick=d; wayCard(false);
+  if(S.dir!==d){ S.dir=d; S.yaw=0; } DUO.q.length=0; voxStop(); DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on');
+  if(!SKIPDUO()) waySay(...(d<0?['f5']:['a3','f6']));
+  log(d<0?'Merrily is pointing west, towards Liverpool and the turn for the Lancaster Canal. Press M to cast off.':'Merrily is pointing east, towards Leeds. The Lancaster Canal is the other way, and you can turn round whenever you like. Press M to cast off.','good'); lastPanel=''; updateHUD(true); }
+function wayFrame(dt){ if(!S||!S.cruise||!S.cruise.home) return wayCard(false); const W=waySt();
+  const busy=njOn()||!!S.foot||!!S.inside||!!S.zz||!!SCENE||!!LSN.on||!!LSN.ask||!!VX.ch, idle=!DUO.q.length&&!DUO.cur;
+  if(!W.said){ if(!busy&&idle){ W.t=(W.t||0)+dt; if(W.t>1.2){ W.said=1; if(!SKIPDUO()) waySay('f1','a1','f2','f3','a2','f4'); } } else W.t=0; }
+  if(!S.moored&&!W.pick) W.pick=S.dir; // cast off without choosing: the bow has chosen
+  wayCard(!!W.said&&!W.pick&&S.moored&&!busy&&DUO.q.length<=2);
+  if(!S.moored&&!W.off){ W.off=1; if(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<1.5) maidenPlay(); }
+  if(WORLD!=='ll'||S.moored||busy||maidenOn()||SKIPDUO()||!idle) return; const m=MI(S.x), go=Math.abs(S.speed)>0.4;
+  if(!W.east&&go&&S.dir>0&&m>98.9&&m<125){ W.east=1; waySay('f7','a4','f8'); log('This is the way to Leeds. The Lancaster Canal is the other way, towards Liverpool.'); } }
+// "Maiden Voyage" (Beau's song, 2026-12-24): plays the first time they set off from Skipton, once, and never again in this browser.
+// It goes through the game's own music player, so the music switch works on it and the next piece follows when it ends.
+const MAIDEN='audio/maiden-voyage.mp3';
+function maidenOn(){ const a=GM.a; return !!(GM.on&&a&&!a.paused&&!a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)); }
+function maidenPlay(){ let had=null; try{ had=localStorage.getItem('merrily-maiden'); }catch(e){} if(had||PG==='f'||!gmWanted()||!GM.on) return false;
+  const go=()=>{ if(!GM.on) return; GM.q.unshift(MAIDEN); gmNext(); const a=GM.a; clearInterval(a._f); a.volume=VX.speaking?0.16:0.55; if(VX.speaking) VX.duck.set(a,0.55);
+    a.addEventListener('playing',()=>{ if(maidenOn()) try{ localStorage.setItem('merrily-maiden','1'); }catch(e){} },{once:true}); };
+  clearTimeout(GM.timer); const a=GM.a; if(!a||a.paused){ go(); return true; }
+  clearInterval(a._f); VX.duck.delete(a); let n=8; const v=a.volume; a._f=setInterval(()=>{ n--; a.volume=Math.max(0,v*n/8); if(n<=0){ clearInterval(a._f); a.pause(); go(); } },80); return true; }
+{ const _dt=duoTalk; duoTalk=function(ev,ctx,force){ if(!force&&maidenOn()) return false; return _dt(ev,ctx,force); }; } // no idle chatter over the song
+{ const _df=duoFrame; duoFrame=function(dt){ _df(dt); try{ wayFrame(dt); }catch(e){} }; }
+// coming west to Lathom Junction, the turn for the Lancaster Canal is already chosen; the banner still offers the main line
+{ const _cb=crzBanner; crzBanner=function(k){ if(k==='lathom'&&S&&S.cruise&&S.cruise.home&&S.dir<0&&!waySt().turn){ waySt().turn=1; S.cruise.branch=true; if(!SKIPDUO()) waySay('f9'); log('Lathom Junction ahead: Figaro means to turn up the Rufford Branch, the way to the Lancaster Canal. Choose the main line if you would rather carry on to Liverpool.','big'); } return _cb(k); }; }
+//</WAY>
 
 // --- pause menu: replay any chapter, and turn the voices on or off
 const _voxEscDraw=escDraw;
