@@ -11116,7 +11116,7 @@ const MVS={st:0,t:0,re:0,heard:0,over:0,pre:null};
 const maidenCan=()=>PG!=='f'&&gmWanted()&&GM.on;
 function maidenStep(dt){
   if(!MVS.st){ if(S.moored&&!MVS.pre&&!waySt().off&&maidenCan()){ MVS.pre=new Audio(); MVS.pre.preload='auto'; MVS.pre.src=MAIDEN; } return; } // fetched while still moored, so it starts at once
-  MVS.t+=dt; waySt().br=0; const on=maidenReal(), a=GM.a; // br: lessons count their quiet minutes from the end of this
+  if(!TEAP.im[1]&&MVS.t>20) teaPLoad(); MVS.t+=dt; waySt().br=0; const on=maidenReal(), a=GM.a; // br: lessons count their quiet minutes from the end of this
   if(on&&a.currentTime>0) MVS.heard=Math.max(MVS.heard,a.currentTime);
   if(a&&a.ended&&(a.getAttribute('src')||'').endsWith(MAIDEN)) MVS.over=1;
   const again=()=>{ if(maidenCan()&&!on&&!MVS.over&&performance.now()-MVS.re>5000) maidenPlay(); };
@@ -11136,6 +11136,24 @@ function maidenPlay(){ if(!maidenCan()) return false; MVS.re=performance.now();
 { const _df=duoFrame; duoFrame=function(dt){ _df(dt); try{ wayFrame(dt); }catch(e){} }; }
 // coming west to Lathom Junction, the turn for the Lancaster Canal is already chosen; the banner still offers the main line
 { const _cb=crzBanner; crzBanner=function(k){ if(k==='lathom'&&S&&S.cruise&&S.cruise.home&&S.dir<0&&!waySt().turn){ waySt().turn=1; S.cruise.branch=true; if(!SKIPDUO()) waySay('f9'); log('Lathom Junction ahead: Figaro means to turn up the Rufford Branch, the way to the Lancaster Canal. Choose the main line if you would rather carry on to Liverpool.','big'); } return _cb(k); }; }
+// Beau's nine pictures behind the scone conversation (2026-12-24: "Use the ones which are appropriate. Fade into the conversation"): the first one fades up out of
+// the game before anyone speaks, they cross-fade as the talk goes on, and the last fades back to the canal. If they cannot be fetched the plain card is used as before.
+// Not on Level 2: he is in his office suit in every one of them.
+const TEAP={im:{},t:[],el:null,k:0,last:0}, TEAP_SEQ=[[9],[8],[5],[8],[9],[1],[5],[4],[8],[[0,6],[2700,2],[4850,3],[7100,7]],[1],[4]]; // the ninth line shows each score as he says it (ms into the recording)
+const teaPic=n=>'art/tea/pre'+n+'.webp', teaPOn=()=>PG!=='f'&&WORLD!=='lt';
+function teaPLoad(){ if(!teaPOn()) return; for(let n=1;n<10;n++) if(!TEAP.im[n]){ const m=TEAP.im[n]=new Image(); m.onerror=()=>{ m.bad=1; }; m.src=teaPic(n); } }
+const teaPOk=n=>{ const m=TEAP.im[n]; return !!(m&&!m.bad&&m.complete&&m.naturalWidth); };
+function teaPShow(n){ if(!TEAP.el||TEAP.last===n||!teaPOk(n)) return; TEAP.last=n; const L=TEAP.el.children, a=L[TEAP.k^=1], b=L[TEAP.k^1]; a.style.backgroundImage=`url(${teaPic(n)})`; a.classList.remove('go'); void a.offsetWidth; a.classList.add('go','on'); a.style.zIndex=1; b.style.zIndex=0; clearTimeout(TEAP.off); TEAP.off=setTimeout(()=>b.classList.remove('on'),950); }
+function teaPLine(i){ TEAP.t.forEach(clearTimeout); TEAP.t=[]; for(const q of TEAP_SEQ[i]||[]){ const [ms,n]=Array.isArray(q)?q:[0,q]; if(ms) TEAP.t.push(setTimeout(()=>teaPShow(n),ms)); else teaPShow(n); } }
+function teaPEnd(){ TEAP.t.forEach(clearTimeout); TEAP.t=[]; clearTimeout(TEAP.off); const el=TEAP.el; if(!el) return; TEAP.el=null; el.classList.remove('in'); document.body.classList.remove('teap'); setTimeout(()=>el.remove(),1300); }
+{ const _ts=teaScene; teaScene=function(key,n,end){ if(key!=='pre'||!teaPOn()) return _ts(key,n,end); teaPack(); teaPLoad(); for(const k in keys) keys[k]=0; S.ffwd=1;
+    const d=TEA.on={k:'scene',line(){},end(){ teaClose(); if(end) end(); }}, t0=performance.now();
+    const wait=()=>{ if(TEA.on!==d) return; const ok=teaPOk(9); if(!ok&&!TEAP.im[9].bad&&performance.now()-t0<2500) return void setTimeout(wait,80); if(!ok) return _ts(key,n,end);
+      teaPEnd(); const el=TEAP.el=document.createElement('div'); el.id='teaP'; el.innerHTML='<i></i><i></i>'; el.addEventListener('click',e=>{ e.stopPropagation(); if(TEA.on&&TEA.on.line) TEA.on.line(); }); document.body.appendChild(el); document.body.classList.add('teap'); TEAP.last=0; teaPShow(9); void el.offsetWidth; el.classList.add('in');
+      setTimeout(()=>{ if(TEA.on===d) _ts(key,n,end); },1500); }; wait(); };
+  const _tv=teaVoice; teaVoice=function(k,f){ const m=TEAP.el&&/^pre(\d+)$/.exec(k); if(m) teaPLine(+m[1]); return _tv(k,f); };
+  const _tc=teaClose; teaClose=function(){ teaPEnd(); return _tc(); };
+  const st=document.createElement('style'); st.textContent='#teaP{position:fixed;inset:0;z-index:8999;overflow:hidden;opacity:0;transition:opacity 1.2s ease;pointer-events:none}#teaP.in{opacity:1;pointer-events:auto}#teaP i{position:absolute;inset:0;background:center 30%/cover no-repeat;opacity:0;transition:none}#teaP i.on{opacity:1}#teaP i.go{animation:teapz 14s ease-out both,teapf .9s ease both}@keyframes teapz{from{transform:scale(1)}to{transform:scale(1.05)}}@keyframes teapf{from{opacity:0}to{opacity:1}}body.teap #tea.scene{background:none;padding-bottom:3vh}body.teap #tea.scene .pl{display:none}body.teap #tea.scene .tc{padding:14px 24px 12px;background:rgba(245,236,216,.94)}body.teap #tea.scene p{min-height:0;margin-top:0}body.teap #tea.scene footer{margin-top:8px}@media(prefers-reduced-motion:reduce){#teaP i.go{animation:teapf .9s ease both}}'; document.head.appendChild(st); }
 // on the main page's soundtrack list too (Beau, 2026-12-24), in story order: after the song of leaving the office
 if(!ST_TRACKS.some(t=>t.f==='maiden-voyage.mp3')) ST_TRACKS.splice(ST_TRACKS.findIndex(t=>t.f==='fell-journey-1.mp3')+1,0,{f:'maiden-voyage.mp3',n:'Maiden Voyage',w:'Setting off from Skipton'});
 //</WAY>
