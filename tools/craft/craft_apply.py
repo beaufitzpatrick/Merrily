@@ -18,4 +18,8 @@ else:
     rep('function periGL(sc,lat,wl,o){ const D=o.dir||1, F=frame3(sc,lat,wl,o.yaw||0,D),','function periGL(sc,lat,wl,o){ const D=o.dir||1, F=crfTilt(frame3(sc,lat,wl,o.yaw||0,D),o),')
     rep("</div><ul>${L.learn.map(","</div>${crfBook(L.n)}<ul>${L.learn.map(")
     rep("  for(const L of got){ const r=st.seen[L.n]||{};","  h+=crfBookTop();\n  for(const L of got){ const r=st.seen[L.n]||{};")
+# Beau 2026-12-24: the Boat Book is now called "Summat Figaro Learn'd Me" (curly apostrophe, so it is safe inside quoted strings)
+BOOK='Summat Figaro Learn\u2019d Me'
+s=s.replace('Open the Boat Book (lessons)',BOOK+' (lessons)').replace('<h2>The Boat Book</h2>','<h2>'+BOOK+'</h2>')
+s=re.sub(r'(?<!// )\b[Tt]he Boat Book\b',BOOK,s)
 open(fn,'w',encoding='utf-8').write(s); print('ok',len(s))

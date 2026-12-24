@@ -1,6 +1,6 @@
 import re,json,subprocess,urllib.request,os,time,base64
 from concurrent.futures import ThreadPoolExecutor
-src=open('/mnt/project-files/game/pat/craft.js').read(); blk=src[src.index('const TEA_X='):src.index('const TEA={on')]
+src=open('/mnt/project-files/game/pat/craft.js').read(); blk=src[src.index('const TEA_X='):src.index('// ---- a list for every other lesson')]
 X=json.loads(subprocess.check_output(['node','-e',blk.replace('const TEA_X=','const T=')+';console.log(JSON.stringify(T))']))
 V={'A':('dz40BqDw09W1t5J5NiLE','eleven_multilingual_v2'),'F':('iQp7gUSN85HYesMAcg3y','eleven_v3')}
 D='/mnt/project-files/lessons/tea/vox'
