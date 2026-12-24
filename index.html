@@ -6315,6 +6315,7 @@ const LAND_BEATS=[
   {fast:1,img:'art/will-figaro3.jpg',cont:1,say:[['F','Then follow me.']]},
   {fast:1,img:'art/will-exit.jpg',pos:'40% 40%',push:[22,40,1.15,7],say:[['','Arthur takes Merrily\'s urn from the desk and turns at the door.'],['A','Your mother\'s coming with me. The rest you can sort out amongst yourselves.']],t2:'Nothing has been proven. But the choice, as it always was, is Arthur\'s.'},
   {fell:1,img:'art/skipton-alone.jpg',pos:'30% 40%',push:[30,36,1.08,12],t:['Outside, Arthur looks round for Figaro. There is no sign of him.','Left behind after all, he thinks. He leans on the bridge above the canal, worn out and alone.']},
+  {fast:1,img:'art/skipton-alone.jpg',cont:1,say:[['','All of the sudden, Arthur notices singing from the canal.']]},
   {img:'art/skipton-figaro.jpg',pos:'60% 55%',push:[72,74,1.3,8],chor:1,dur:7200,t:[]},
   {img:'art/skipton-merrily.jpg',pos:'55% 45%',push:[52,48,1.08,8],dur:7200,t:[]},
   {img:'art/village.jpg',pos:'35% 45%',push:[40,45,1.08,8],dur:7000,t:[]},
@@ -10389,6 +10390,8 @@ function voxPack(id){ if(VX.pk[id]) return VX.pk[id]; VX.pk[id]={buf:null}; fetc
 function voxLoadAll(){ if(lopt().voice===0) return; voxPack('p'); setTimeout(()=>voxPack('c'),1500); setTimeout(()=>voxPack('d'),4000); }
 function voxURL(k){ if(VX.url[k]) return VX.url[k]; const e=VOX_DUR[k]; if(!e) return null; const P=voxPack(e[1]); if(!P.buf) return null; const sh=Math.max(0,P.buf.byteLength-(VOX_PK[e[1]]||P.buf.byteLength)), a0=e[2]?e[2]+sh:0, a1=e[2]+sh+e[3]; // a file host may add a provenance tag at the head of a pack: shift by the size difference
   return VX.url[k]=URL.createObjectURL(new Blob([P.buf.slice(a0,a1)],{type:'audio/mpeg'})); }
+// Hattie's line on the bridge has its own small file, beside the packs
+VOX_DUR[voxKey('N','All of the sudden, Arthur notices singing from the canal.')]=[3.66,'h',0,29257]; VOX_PK.h=29257; VX.pk.h={buf:null}; fetch('audio/hattie-singing.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ VX.pk.h.buf=b; }).catch(()=>{});
 function voxKey(w,t){ const s=w+'|'+t; let x=5381; for(let i=0;i<s.length;i++) x=(Math.imul(x,33)^s.charCodeAt(i))>>>0; return x.toString(36); }
 function voxOn(){ const o=lopt(); return o.voice!==0&&!(typeof lmMute!=='undefined'&&lmMute&&document.getElementById('land')&&document.getElementById('land').style.display!=='none'); }
 function voxHas(w,t){ const e=VOX_DUR[voxKey(w,t)]; return e&&VX.pk[e[1]]&&VX.pk[e[1]].buf?e[0]:0; }
