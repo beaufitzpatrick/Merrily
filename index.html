@@ -10530,11 +10530,12 @@ const lsnBusy=()=>!!(LSN.on||LSN.ask);
 // Setting off from Skipton for the first time (Beau, 2026-12-24): while "Maiden Voyage" plays and Arthur and Figaro talk about the ashes,
 // no lesson, no lesson question, no Cream Tea talk and no idle chatter. They come back two minutes after the song and the talk are both over.
 const LSN_BREATH=120000;
-function lsnBreath(){ try{ if(typeof maidenOn==='function'&&maidenOn()) return true;
+// lsnBreath(true): only the song and the talk themselves. The Cream Tea talk is the first thing after them, as the ordinary music starts, to lighten the mood (Beau).
+function lsnBreath(pre){ try{ const song=typeof maidenOn==='function'&&maidenOn(); if(song&&!(S&&S.cruise&&S.cruise.way&&S.cruise.way.br===0)) return true;
     if(!S||!S.cruise||!S.cruise.home||!S.cruise.way) return false; const W=S.cruise.way; if(!W.off) return false;
     if(W.br==null) W.br=(WORLD==='ll'&&Math.abs(MI(S.x)-97.85)<3)?0:-1; // only the real setting off, not an older journey already far along
-    if(W.br<0) return false; if(W.br>1) return Date.now()-W.br<LSN_BREATH;
-    if(!DUO.q.length&&!DUO.cur){ W.br=Date.now(); } return true; }catch(e){ return false; } }
+    if(W.br<0) return false; if(W.br>1) return !pre&&Date.now()-W.br<LSN_BREATH;
+    if(!DUO.q.length&&!DUO.cur&&!song){ W.br=Date.now(); LSN.teaSoon=1; } return true; }catch(e){ return false; } }
 // the same rule for the Cream Tea (Figaro's scone rules, results and "no" calls) and for the spoken chapters: idle chatter waits its turn
 const lsnTea=()=>{ try{ return !!(TEA.on||(TEA.a&&!TEA.a.paused&&!TEA.a.ended)); }catch(e){ return false; } };
 const lsnQuiet=()=>{ if(lsnBusy()) return true; let q=lsnTea(); try{ q=q||!!VX.ch; }catch(e){} if(q) lsnDuoHold(); return q; };
@@ -10682,7 +10683,7 @@ const _lsnPhys=physics; physics=function(dt){ if((LSN.on||LSN.ask)&&S&&!S.moored
 const _lsnFlk=figLockStep; figLockStep=function(dt){ if(LSN.on||LSN.ask) return; return _lsnFlk(dt); };
 { const _dtk=duoTalk; duoTalk=function(ev,ctx,force){ if(!force&&lsnBreath()) return false; return _dtk(ev,ctx,force); }; }
 // the Cream Tea code comes later in this script; its frame is wrapped the first time ours runs
-function lsnTeaGate(){ if(LSN.tg) return; LSN.tg=1; try{ if(typeof teaFrame==='function'){ const _tf=teaFrame; teaFrame=function(dt){ if(!TEA.on&&lsnBreath()){ TEA.wait=0; return; } return _tf(dt); }; } }catch(e){} }
+function lsnTeaGate(){ if(LSN.tg) return; LSN.tg=1; try{ if(typeof teaFrame==='function'){ const _tf=teaFrame; teaFrame=function(dt){ if(!TEA.on&&lsnBreath(true)){ TEA.wait=0; return; } if(LSN.teaSoon){ LSN.teaSoon=0; if(TEA.wait<8) TEA.wait=8; } return _tf(dt); }; } }catch(e){} }
 const _lsnSkipDuo=SKIPDUO; SKIPDUO=function(){ return lsnQuiet()||_lsnSkipDuo(); };
 const _lsnVoxSay=voxSay; voxSay=function(w,t,done){ if(lsnBusy()||lsnTea()) return 0; return _lsnVoxSay(w,t,done); };
 const _lsnVoxSeq=voxSeq; voxSeq=function(L,gap){ if(lsnBusy()||lsnTea()) return 0; return _lsnVoxSeq(L,gap); };
