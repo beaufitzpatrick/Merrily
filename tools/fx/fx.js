@@ -158,6 +158,20 @@ function obsTick(now){ const dt=Math.min(0.1,Math.max(0,(now-mmLast)/1000)); mmL
 addEventListener('keydown',e=>{ if((e.key||'').toLowerCase()!=='q'||e.ctrlKey||e.metaKey||e.altKey||MM.obs||GL_) return; const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||!S||!document.body.classList.contains('playing')) return; if(obsCan()){ e.preventDefault(); e.stopImmediatePropagation(); obsStart(); } },true);
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-a="fxobs"]'); if(b){ e.stopImmediatePropagation(); e.preventDefault(); obsStart(); } },true);
 { const _p=panelHTML; panelHTML=function(){ const h=_p.apply(this,arguments); try{ if(FXO.on&&typeof h==='string'&&S&&S.moored&&PERI&&APGN==='Boat'&&!S.foot&&!S.inside&&h.includes('data-a="gmus"')) return h.replace(/<button[^>]*data-a="gmus"/,'<button data-a="fxobs"><kbd>Q</kbd>Quiet look round</button>$&'); }catch(e){} return h; }; }
+// ---------- the first words of a new journey (Beau, 2026-12-26: "The first of figaro's lines is muted. please fix") ----------
+// Their recordings sat in the big chatter pack, which starts loading four seconds in; New Journey is quicker than that now. The five lines have a small file
+// of their own (the same recordings, cut out of the pack), fetched at once, and nobody speaks until the voice for the next line is there, ten seconds at most.
+// A browser may also refuse sound until the player has clicked or pressed something on the page: then the line waits on screen and is spoken at the first press.
+const OPV=[["F","Benvenuto, Arthur. Welcome aboard. I have taken the liberty of reading the manual. All four hundred pages.",7.16,0,57512],["A","Course you have.",1.07,57512,8820],["F","Would you like a summary?",1.23,66332,10074],["A","No.",0.55,76406,4640],["F","I shall prepare one anyway, in case you change your mind.",3.71,81046,29927]], OPQ={t0:0,cur:null,at:0,held:null,free:false};
+if(PG!=='f'){ for(const [w,t,d,o,n] of OPV) VOX_DUR[voxKey(w,t)]=[d,'o',o,n]; VOX_PK.o=OPV.reduce((n,q)=>n+q[4],0); VX.pk.o={buf:null}; fetch('audio/opening.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ VX.pk.o.buf=b; }).catch(()=>{});
+  const early=q=>{ const e=q&&q.t&&VOX_DUR[voxKey(q.w,q.t)]; return !!e&&(e[1]==='o'||e[1]==='w')&&!voxHas(q.w,q.t); };
+  const _ds=duoShow; duoShow=function(dt){ const now=performance.now();
+    if(!DUO.cur&&DUO.q.length&&voxOn()&&early(DUO.q[0])){ if(!OPQ.t0) OPQ.t0=now; if(now-OPQ.t0<10000) return; } else if(!DUO.cur) OPQ.t0=0;
+    if(OPQ.held){ if(DUO.cur!==OPQ.held||now-OPQ.at>25000) OPQ.held=null; else DUO.curT=Math.max(DUO.curT,1); }
+    const c0=DUO.cur, r=_ds(dt), c=DUO.cur; if(OPQ.free||!c) return r; if(c!==c0){ OPQ.cur=voxOn()&&voxHas(c.w,c.t)?c:null; OPQ.at=now; }
+    else if(OPQ.cur===c&&!OPQ.held&&now-OPQ.at>450&&VX.a&&VX.a.paused&&!VX.a.currentTime&&!VX.speaking) OPQ.held=c; return r; };
+  const go=()=>{ if(!document.body.classList.contains('playing')) return; OPQ.free=true; for(const n of ['pointerdown','keydown']) removeEventListener(n,go,true); const c=OPQ.held; OPQ.held=null; if(c&&DUO.cur===c){ const d=voxSay(c.w,c.t); if(d) DUO.curT=d+0.35; } if(GM.on&&GM.a&&GM.a.paused&&!GM.a.currentTime) GM.a.play().catch(()=>{}); };
+  for(const n of ['pointerdown','keydown']) addEventListener(n,go,true); }
 // ---------- small signs of life at the helm. Only when nobody is speaking, steering a lesson or doing anything else ----------
 const IDL={t:0,next:70,kind:null,at:0}; const idE=(t,a,b,c,d)=>{ const s=(x,y)=>{ const q=clamp((t-x)/(y-x),0,1); return q*q*(3-2*q); }; return s(a,b)*(1-s(c,d)); };
 function idlOn(){ return fxOn('life')&&S&&PERI&&!L3.on&&!SCENE&&!MM.live&&!S.foot&&!(typeof DUO!=='undefined'&&DUO.cur)&&!(typeof LSN!=='undefined'&&(LSN.on||LSN.ask))&&!TEA.on&&!(typeof VX!=='undefined'&&VX.ch); }
