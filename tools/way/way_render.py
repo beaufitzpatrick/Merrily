@@ -1,9 +1,9 @@
-# voices for way.js: ElevenLabs renders, joined into audio/way.mp3; prints WAY_VO (key -> [seconds, byte offset, length])
+# voices for way.js: ElevenLabs renders, joined into audio/way3.mp3; prints WAY_VO (key -> [seconds, byte offset, length])
 import json,subprocess,urllib.request,urllib.error,os,re,time,sys
 from concurrent.futures import ThreadPoolExecutor
 H=os.path.dirname(os.path.abspath(__file__)); D=H+'/vox'; os.makedirs(D,exist_ok=True)
 L=json.load(open(H+'/way_lines.json'))
-V={'A':('dz40BqDw09W1t5J5NiLE','eleven_multilingual_v2'),'F':('iQp7gUSN85HYesMAcg3y','eleven_v3')}
+V={'A':('dz40BqDw09W1t5J5NiLE','eleven_multilingual_v2'),'F':('iQp7gUSN85HYesMAcg3y','eleven_v3'),'N':('cjloLl0WnpclxFDaJEAR','eleven_v3')}  # N: Hattie narrates (Beau, 2026-12-24)
 def tts(w,t,fn):
     if os.path.exists(fn): return
     vid,m=V[w]; m='eleven_v3' if t.startswith('[') else m; txt=('[strong Italian accent] ' if w=='F' else '')+t
@@ -28,4 +28,4 @@ with ThreadPoolExecutor(3) as ex: list(ex.map(one,L))
 buf=b''; M={}
 for k,w in [x[:2] for x in L]:
     b=open(f'{D}/{k}.mp3','rb').read(); d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{D}/{k}.mp3'])); M[k]=[round(d,2),len(buf),len(b)]; buf+=b
-open(H+'/way.mp3','wb').write(buf); print(json.dumps(M)); print(len(buf),file=sys.stderr)
+open(H+'/way3.mp3','wb').write(buf); print(json.dumps(M)); print(len(buf),file=sys.stderr)

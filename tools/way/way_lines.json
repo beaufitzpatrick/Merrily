@@ -88,7 +88,7 @@
 [
 "s4",
 "F",
-"And would you like me to research the disposal of a loved one's ashes, in Cumbria and the Lake District?"
+"Would you like me to research what the law says around disposing of a loved one's ashes, in Cumbria and the Lake District?"
 ],
 [
 "s5",
@@ -120,5 +120,11 @@
 "A",
 "Sounds good to me.",
 "[whispers] Sounds good to me."
+],
+[
+"s12",
+"N",
+"Arthur takes out his phone, and holds it up for Figaro to see. Figaro looks at the photograph, and does not need to ask.",
+"[warm, quiet, unhurried] Arthur takes out his phone, and holds it up for Figaro to see. Figaro looks at the photograph, and does not need to ask."
 ]
 ]
