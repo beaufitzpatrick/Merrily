@@ -10982,10 +10982,10 @@ function lsnFrame(dt){ if(!S||LSN.on||LSN.ask||typeof PERI==='undefined'||!PERI|
     if(st.p15){ let ok=false; try{ ok=!SCENE&&!S.foot&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
       if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>900){ LSN.wait=0; delete st.p15; lsnAsk(15); } return; } } }
   if(!st.seen[16]){ const d=S.dir||1, wk=(typeof WORLD!=='undefined'?WORLD:'')+'';
-    if(LSN.d16!=null&&LSN.w16===wk&&d!==LSN.d16&&Math.abs(S.x-LSN.x16)<60&&!st.p16) st.p16=1; LSN.d16=d; LSN.x16=S.x; LSN.w16=wk;
+    if(LSN.d16!=null&&LSN.w16===wk&&d!==LSN.d16&&Math.abs(S.x-LSN.x16)<60&&!st.p16) st.p16=1; LSN.d16=d; LSN.x16=S.x; LSN.w16=wk; try{ if(!st.p16&&!S.moored&&S.speed>0.3&&canWind()) st.p16=1; }catch(e){}
     if(st.p16){ let ok=false; try{ ok=!SCENE&&!S.foot&&!S.inside&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0; }catch(e){}
       if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>1500){ LSN.wait=0; delete st.p16; lsnAsk(16); } return; } } }
-  if(!st.seen[17]){ const mw=S.mooredWarn||0; if(LSN.mw17!=null&&mw>LSN.mw17+1&&!st.p17) st.p17=1; LSN.mw17=mw;
+  if(!st.seen[17]){ const mw=S.mooredWarn||0; if(LSN.mw17!=null&&mw>LSN.mw17+1&&!st.p17) st.p17=1; LSN.mw17=mw; if(!st.p17&&!S.moored&&S.speed>1.2&&MOORED.some(b=>{ const q=wd(b.x-S.x)*(S.dir||1); return q>35&&q<120; })) st.p17=1;
     if(st.p17){ let ok=false; try{ ok=!SCENE&&!S.foot&&!S.inside&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0&&!inTunnel(S.x); }catch(e){}
       if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>1200){ LSN.wait=0; delete st.p17; lsnAsk(17); } return; } } }
   if(!st.seen[18]&&st.seen[6]){ const m=!!S.moored; if(LSN.m18===false&&m&&!st.p18){ let o=false; try{ o=lockDist(S.x)>0; }catch(e){} if(o) st.p18=1; } LSN.m18=m;
@@ -11001,7 +11001,7 @@ function lsnFrame(dt){ if(!S||LSN.on||LSN.ask||typeof PERI==='undefined'||!PERI|
   if(!st.seen[22]&&st.seen[1]){ let ok=false; try{ const d=lockDist(S.x); const li=_li, k=LOCKS[li];
       if(k&&d>0&&d<60&&LSN.l22!==li){ LSN.l22=li; st.c22=(st.c22||0)+1; }
       const near=typeof TRAFFIC!=='undefined'&&TRAFFIC.some(b=>Math.abs(b.x-S.x)<250);
-      ok=!!k&&d>0&&d<60&&!/Five Rise|Tarleton/.test(k.name||'')&&(near||(st.c22||0)>=5)&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
+      ok=!!k&&d>0&&d<60&&!/Five Rise|Tarleton/.test(k.name||'')&&(near||(st.c22||0)>=9)&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
     if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>900){ LSN.wait=0; delete st.c22; lsnAsk(22); } return; } }
   if(!st.seen[23]&&st.seen[1]){ let li=-1, full=false; try{ li=lockAt(S.x); if(li>=0){ const k=LOCKS[li], s=S.locks[li]; full=!!s&&s.c>=k.hi-0.1&&k.hi-k.lo>0.5; } }catch(e){}
     const inn=li>=0; if(LSN.in23===false&&inn&&full&&!st.p23) st.p23=1; LSN.in23=inn;
@@ -11022,16 +11022,16 @@ function lsnFrame(dt){ if(!S||LSN.on||LSN.ask||typeof PERI==='undefined'||!PERI|
     if(st.p27){ let ok=false; try{ ok=!SCENE&&!S.foot&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
       if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>900){ LSN.wait=0; delete st.p27; lsnAsk(27); } return; } } }
   if(!st.seen[28]&&st.seen[10]){ let ok=false; try{ const h=hourF(), dn=day(); let today=false; for(const k in st.seen){ if(st.seen[k]&&st.seen[k].d===dn){ today=true; break; } }
-      ok=!today&&h>=5&&h<10&&(S.cabin<14||dn>=6)&&S.moored&&lockDist(S.x)>0&&!S.foot&&!SCENE&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
+      ok=!today&&h>=5&&h<10&&(S.cabin<14||S.cabin-outsideTemp()>7)&&S.moored&&lockDist(S.x)>0&&!S.foot&&!SCENE&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
     if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>1500){ LSN.wait=0; lsnAsk(28); } return; } }
   if(!st.seen[29]&&st.seen[6]){ let ok=false; try{ const h=hourF(), dn=day(); let today=false; for(const k in st.seen){ if(st.seen[k]&&st.seen[k].d===dn){ today=true; break; } }
-      const icy=S.T<S.iceUntil||(seasonIdx()===3&&outsideTemp()<1);
+      const icy=S.T<S.iceUntil;
       ok=!today&&icy&&h>=5&&h<12&&S.moored&&lockDist(S.x)>0&&!S.foot&&!SCENE&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
     if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>1500){ LSN.wait=0; lsnAsk(29); } return; } }
   if(!st.seen[30]&&st.seen[1]){ let ok=false; try{ const d=lockDist(S.x), k=LOCKS[_li];
       ok=seasonIdx()===3&&!!k&&d>0&&d<60&&!/Five Rise|Tarleton/.test(k.name||'')&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB); }catch(e){}
     if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>900){ LSN.wait=0; lsnAsk(30); } return; } }
-  if(!st.seen[31]&&st.seen[2]){ const h=S.hull; if(LSN.h31!=null&&h<LSN.h31-0.9&&!st.p31) st.p31=1; LSN.h31=h;
+  if(!st.seen[31]&&st.seen[2]){ const h=S.hull; if(LSN.h31!=null&&h<LSN.h31-0.9&&!st.p31&&lockDist(S.x)>40) st.p31=1; LSN.h31=h;
     if(st.p31){ let ok=false; try{ ok=Math.abs(S.speed)<0.3&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0; }catch(e){}
       if(ok){ const now=performance.now(); if(!LSN.wait) LSN.wait=now; if(now-LSN.wait>2600){ LSN.wait=0; delete st.p31; lsnAsk(31); } return; } } }
   if(!st.seen[32]){ let ok=false; try{ ok=S.speed<-0.2&&S.throttle<0&&!S.moored&&!S.foot&&!S.inside&&!SCENE&&!(typeof PUB!=='undefined'&&PUB)&&lockDist(S.x)>0&&!inTunnel(S.x); }catch(e){}
@@ -12617,10 +12617,21 @@ function lspLeft(){ const n=LSN_DATA.filter(l=>!lsnSt().seen[l.n]&&!LSP.here[l.n
 function lspNear(){ const st=lsnSt(), d=S.dir||1, at=(n,x)=>x!=null&&!st.seen[n]&&(x-S.x)*d>-60&&(x-S.x)*d<900, mid=k=>k?(k.x0+k.x1)/2:null; const t=TUNNELS.find(q=>/^F/.test(q.name||'')), a=LT?LT_AQ.find(q=>/Lune/.test(q.name)):null; return at(9,mid(t))||at(13,mid(LOCKS.find(k=>/Five Rise/.test(k.name||''))))||at(20,mid(LOCKS.find(k=>/Tarleton Lock/.test(k.name||''))))||at(35,a?a.x:null); }
 function lspOpen(){ const st=lsnSt(); if(LSP_LAN!=null&&S.x>LSP_LAN) return false; if(lspNear()) return false; if(st.last==null) return true; return (st.trv||0)-st.last>=lspLeft()&&performance.now()-LSP.t>300000; }
 { const _ask=lsnAsk; lsnAsk=function(n){ const r=_ask.apply(this,arguments); if(r&&S){ const st=lsnSt(); st.last=st.trv||0; LSP.t=performance.now(); } return r; }; }
-{ const _lf=lsnFrame; lsnFrame=function(dt){ if(!S) return _lf(dt); const st=lsnSt(); if(LSP.s!==S){ LSP.s=S; LSP.lx=S.x; if(st.last==null&&Object.keys(st.seen).length) st.last=st.trv||0; }
-    const dx=Math.abs(S.x-LSP.lx); LSP.lx=S.x; if(dx<50) st.trv=(st.trv||0)+dx;
-    if(LSN.on||LSN.ask||lspOpen()) return _lf(dt); const held=[], past=LSP_LAN!=null&&S.x>LSP_LAN; for(const l of LSN_DATA) if(!st.seen[l.n]&&(past||!LSP.here[l.n]||(l.n===1&&st.last!=null&&(st.trv||0)-st.last<300))){ st.seen[l.n]={hold:1}; held.push(l.n); }
-    try{ return _lf(dt); } finally{ for(const n of held) if(st.seen[n]&&st.seen[n].hold) delete st.seen[n]; } }; }
+// "see if you can look at the nature of the lesson and tie it to the event". Three kinds of lesson:
+//   where: it belongs to a place, or the boat cannot go on without it (first lock, weed on the propeller): always at its event;
+//   now:   something is running out, cold or in the way: at its event, with only a short breather since the last lesson;
+//   the rest wait for the long gap and then for a FRESH event of their own kind, never one from a mile back.
+Object.assign(LSP.here,{4:1}); LSP.now={3:1,5:1,7:1,8:1,10:1,12:1,14:1};
+const lspNow=()=>lsnSt().last==null||performance.now()-LSP.t>150000;
+// what happened while a lesson was held back is over: the watchers are brought up to the present, so nothing old sets a lesson off
+function lspFresh(){ const st=lsnSt(); LSN.h=LSN.h31=S.hull; LSN.m=LSN.m18=LSN.m34=!!S.moored; LSN.mw17=S.mooredWarn||0; LSN.d16=S.dir||1; LSN.x16=S.x; LSN.w16=(typeof WORLD!=='undefined'?WORLD:'')+''; LSN.in23=lockAt(S.x)>=0; try{ const d=lockDist(S.x), q=S.locks[_li]; LSN.u24=d<60&&!!q&&!!(q.pHi||q.pLo); }catch(e){} for(const k of LSP_P) delete st['p'+k]; }
+const LSP_P=[2,6,15,16,17,18,21,23,24,27,31,34];
+// an event that is waiting for a quiet moment is dropped once she is 250 m or two hours past it
+function lspStale(){ const st=lsnSt(), P=LSP.p||(LSP.p={}); for(const k of LSP_P){ if(!st['p'+k]){ delete P[k]; continue; } const q=P[k]||(P[k]={x:S.x,T:S.T}); if(Math.abs(S.x-q.x)>250||S.T-q.T>120){ delete st['p'+k]; delete P[k]; } } }
+{ const _lf=lsnFrame; lsnFrame=function(dt){ if(!S) return _lf(dt); const st=lsnSt(); if(LSP.s!==S){ LSP.s=S; LSP.lx=S.x; LSP.p={}; if(st.last==null&&Object.keys(st.seen).length) st.last=st.trv||0; }
+    const dx=Math.abs(S.x-LSP.lx); LSP.lx=S.x; if(dx<50) st.trv=(st.trv||0)+dx; lspStale();
+    if(LSN.on||LSN.ask||lspOpen()) return _lf(dt); const held=[], past=LSP_LAN!=null&&S.x>LSP_LAN, now=lspNow(); for(const l of LSN_DATA) if(!st.seen[l.n]&&(past||!(LSP.here[l.n]||LSP.now[l.n]&&now)||(l.n===1&&st.last!=null&&(st.trv||0)-st.last<300))){ st.seen[l.n]={hold:1}; held.push(l.n); }
+    try{ return _lf(dt); } finally{ for(const n of held) if(st.seen[n]&&st.seen[n].hold) delete st.seen[n]; if(!LSN.ask&&!LSN.on) lspFresh(); } }; }
 // "Make sure each boat has a different name. No repeats"
 const BNM=`Marsh Harrier|Quiet Water|Teasel|Lapwing|Slow Coach|Foxglove|Heron's Rest|Pennine Rose|Meander|Blue Moon|Wagtail|Penny Farthing|Thistledown|Old Speckled Hen|Sandpiper|Willow Herb|Tea and Sympathy|Bluebell|Curlew's Call|Dormouse|Patience|Rambling Rose|Tern Again|Hazel|Water Vole|Festina Lente|Jackdaw|Marigold|Isabella|The Long Weekend|Siskin|Lady Jane|Moorhen|Cobweb|Good Intentions|Pendle Witch|Skylark|Honeysuckle|Knot Working|Redwing|Clementine|Barley Mow|Fieldfare|Grey Wagtail|Muddy Waters|Primrose|Sundowner|Goldcrest|Hawthorn|Shuttleworth|Florence|Bullfinch|Never Say Never|Coot's Corner|Meadowsweet|Ragged Robin|Whimbrel|Emmeline|Brass Monkey|Woodpigeon|Celandine|Kittiwake|Daisy May|Gone Fishing|Yellowhammer|Lark Rise|Bilberry|Ribblesdale|Linnet|Slack Water|Hebden Lass|Firecrest|Rosebay|Harebell|Old Bess|Dabchick|Peggotty|Aire Head|Sedge Warbler|Unhurried|Weavers' Rest|Tuppence|Greenfinch|Silverdale|Oystercatcher|Maid of Gargrave|Stonechat|Mistle Thrush|Annie Elizabeth|Wych Elm|Bobbin|Turnstone|Cinder Path|Pickled Walnut|Dunlin|Speedwell|Aunt Ada|Reed Bunting|Heatherbell|Loose Change|Chaffinch|Blackthorn|Lancashire Lass|Partridge|Copperfield|Snipe|Elderflower|Windhover|Gingerbread|Nightjar|Queenie|Bittern|Fell Pony|Ploughman|Goosander|Lavender Blue|Wheatear|Harvest Mouse|Plover|Clogs and Shawl|Shelduck|Buttercup|Sixpence|Avocet|Ivy Leaf|Morecambe Bay|Pochard|Granny Smith|Whinchat|Coltsfoot|Red Admiral|Teal|Miss Marple|Gadwall|Cowslip|Early Doors|Wigeon|Tansy|Sweet Fanny Adams|Pintail|Comma|Garganey|Betony|Eliza Doolittle|Smew|Orange Tip|Dotterel|Campion|Hest Bank Shrimper|Rook's Nest|Yarrow|Twite|Wool Gatherer|Brambling|Bracken|Crossbill|Uncle Monty|Rock Pipit|Samphire|Ring Ouzel|Dolly Mixture|Sanderling|Burnet Rose|Holly Blue|Knot|Cloud Nine|Tree Sparrow|Wood Avens|Godwit|Barnacle Bill|Heartsease|Spoonbill|Percy Thrower|Vetch|Scoter|Milkwort|Great Expectations|Merganser|Saxifrage|Painted Lady|Swift Half|Sorrel|Hobby|Ptarmigan|Tilly Mint|Eider|Comfrey|Bonny Lass|Osprey|Woodruff|Dipper`.split('|').filter((n,i,a)=>a.indexOf(n)===i&&!BOAT_NAMES.includes(n)&&!NEIGH.some(q=>q.boat===n));
 const BNO=(()=>{ const A='Alan,Joan,Derek,Maureen,Geoff,Brenda,Keith,Sheila,Barry,Pauline,Roy,Glenys,Trevor,Hilda,Stan,Doreen,Norman,Eileen,Clive,Winnie,Desmond,Marjorie,Frank,Beryl,Gordon,Edna,Leonard,Mavis,Cyril,Audrey'.split(','), B='Ackroyd,Barlow,Catterall,Dewhurst,Entwistle,Fairclough,Greenhalgh,Hargreaves,Ingham,Jowett,Kershaw,Lomax,Metcalfe,Nuttall,Ormerod,Pilling,Ramsbottom,Sutcliffe,Tattersall,Varley,Whitaker,Yates,Aspden,Bracewell,Crabtree,Duckworth,Eccles'.split(','); return i=>A[i%A.length]+' '+B[(i*7+Math.floor(i/A.length))%B.length]; })();

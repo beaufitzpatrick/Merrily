@@ -13,6 +13,13 @@ def rep(old,new,n=1):
     global s
     if new in s and s.count(new)>=n: return
     assert s.count(old)==n,(s.count(old),old[:90]); s=s.replace(old,new)
+# --- lessons at the event they talk about
+rep("LSN.d16=d; LSN.x16=S.x; LSN.w16=wk;","LSN.d16=d; LSN.x16=S.x; LSN.w16=wk; try{ if(!st.p16&&!S.moored&&S.speed>0.3&&canWind()) st.p16=1; }catch(e){}") # turning round: at a place where she can turn, or when she has just been turned
+rep("if(LSN.mw17!=null&&mw>LSN.mw17+1&&!st.p17) st.p17=1; LSN.mw17=mw;","if(LSN.mw17!=null&&mw>LSN.mw17+1&&!st.p17) st.p17=1; LSN.mw17=mw; if(!st.p17&&!S.moored&&S.speed>1.2&&MOORED.some(b=>{ const q=wd(b.x-S.x)*(S.dir||1); return q>35&&q<120; })) st.p17=1;") # "Moored boats ahead, Figaro"
+rep("(near||(st.c22||0)>=5)","(near||(st.c22||0)>=9)") # sharing a lock: with another boat about
+rep("(S.cabin<14||dn>=6)","(S.cabin<14||S.cabin-outsideTemp()>7)") # streaming windows: warm inside, cold out
+rep("const icy=S.T<S.iceUntil||(seasonIdx()===3&&outsideTemp()<1);","const icy=S.T<S.iceUntil;") # "The canal's gone white": only when it has
+rep("if(LSN.h31!=null&&h<LSN.h31-0.9&&!st.p31) st.p31=1;","if(LSN.h31!=null&&h<LSN.h31-0.9&&!st.p31&&lockDist(S.x)>40) st.p31=1;") # aground: on the bank, not against a lock wall
 # --- A: patterns belong to the ground
 ins('PSJS','\n'+rd('still.js')+'\n',"function prog(vs,fs){ const p=gl.createProgram();")
 rep("P_world=prog(VS_WORLD,COMMON+FS_WORLD)","P_world=prog(VS_WORLD,anc('w',COMMON+FS_WORLD))")
