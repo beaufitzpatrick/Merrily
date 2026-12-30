@@ -37,7 +37,7 @@ const FS_AO=`#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform sampler2D uD; uniform vec4 uP; uniform vec2 uPx; // uP: near, far, tan x, tan y
 float vz(vec2 u){ float d=textureLod(uD,u,0.).r*2.-1.; return 2.*uP.x*uP.y/(uP.y+uP.x-d*(uP.y-uP.x)); }
 vec3 pos(vec2 u){ float z=vz(u); return vec3((u*2.-1.)*uP.zw*z,z); }
-void main(){ vec3 p=pos(v); if(p.z>110.){ o=vec4(1.); return; } vec3 a=pos(v+vec2(uPx.x,0.))-p, a2=p-pos(v-vec2(uPx.x,0.)), b=pos(v+vec2(0.,uPx.y))-p, b2=p-pos(v-vec2(0.,uPx.y)); a=abs(a.z)<abs(a2.z)?a:a2; b=abs(b.z)<abs(b2.z)?b:b2; vec3 n=normalize(cross(b,a)); if(n.z>0.) n=-n;
+void main(){ vec2 v=v+0.5/vec2(textureSize(uD,0)); /* on a depth texel, not between two: a dark band ran across the lower picture */ vec3 p=pos(v); if(p.z>110.){ o=vec4(1.); return; } vec3 a=pos(v+vec2(uPx.x,0.))-p, a2=p-pos(v-vec2(uPx.x,0.)), b=pos(v+vec2(0.,uPx.y))-p, b2=p-pos(v-vec2(0.,uPx.y)); a=abs(a.z)<abs(a2.z)?a:a2; b=abs(b.z)<abs(b2.z)?b:b2; vec3 n=normalize(cross(b,a)); if(n.z>0.) n=-n;
   float R=mix(0.42,1.5,smoothstep(4.,45.,p.z)), rs=clamp(R/(p.z*uP.w*2.),0.004,0.16), an=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))*6.2832, s=0.; vec2 asp=vec2(uP.w/uP.z,1.);
   for(int i=0;i<11;i++){ float f=(float(i)+0.6)/11., t=an+float(i)*2.39996; vec2 u=v+vec2(cos(t),sin(t))*asp*rs*f; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) continue; vec3 q=pos(u)-p; float l=length(q); s+=max(dot(q/max(l,1e-4),n)-0.12,0.)*smoothstep(R*1.6,R*0.4,l); }
   o=vec4(mix(clamp(1.-s*0.27,0.,1.),1.,smoothstep(60.,110.,p.z))); }`;
