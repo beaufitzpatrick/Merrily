@@ -17,7 +17,7 @@ ins('FRGA',' if(frOn()) frGather(ex,ez,CX.fx,CX.fz); else FR.count=0; if(fnOn())
 ins('FRSH',' frDraw(E.lvp,null,0,1); fnDraw(E.lvp,null,0,1);',"gl.uniformMatrix4fv(P_depth.u.uVP,false,E.lvp); drawBatch(BW); drawVeg(E.lvp,[0,0,0],-1e9,false,true);",True)
 ins('FRRF',' frDraw(vpR,eR,wlB-0.05,2);',"const eR=[ex,2*wlB-ey,ez]; drawTerrain(vpR,eR,wlB-0.05);",True)
 ins('FRVW',' frDraw(vp,[ex,ey,ez],-1e9,0); fnDraw(vp,[ex,ey,ez],-1e9,0); gbDraw(vp,[ex,ey,ez]);',"  drawTerrain(vp,[ex,ey,ez],-1e9); l3BldDraw(vp,[ex,ey,ez],-1e9,false);",True)
-ins('FRFN','if((kd===2||kd===5)&&fnOn()){ if(kd===2) fnAdd(g,(0.62+q*0.42)*(0.35+0.65*fade),(s===3?0.35:s===0?0.7:0.92),au||s===3?1:0,T(btq,k*0.8),ex,ez); else fnAdd(g,(0.42+q*0.3)*(0.35+0.65*fade)*(s===3?0.75:1),0.95,au?0.5:0.1,T(ftq,k*0.85),ex,ez); } else if(kd!==2&&kd!==5&&gbOn()) continue; else ',"if(kd===0) addGrass(g[0],g[1],g[2],g[3],0.5+q*0.32,")
+ins('FRFN','if((kd===2||kd===5)&&fnOn()){ if(kd===2) fnAdd(g,(0.62+q*0.42)*(0.35+0.65*fade),(s===3?0.35:s===0?0.7:0.92),au||s===3?1:0,T(s===3?(hv<0.5?[0.19,0.115,0.058]:[0.24,0.17,0.10]):btq,k*0.8),ex,ez); else fnAdd(g,(0.42+q*0.3)*(0.35+0.65*fade)*(s===3?0.75:1),0.95,au?0.5:0.1,T(ftq,k*0.85),ex,ez); } else if(kd!==2&&kd!==5&&gbOn()) continue; else ',"if(kd===0) addGrass(g[0],g[1],g[2],g[3],0.5+q*0.32,")
 # hillsides and mist
 if os.path.exists(os.path.join(here,'fellgl.glsl')): ins('FRGL','\n'+rd('fellgl.glsl')+'\n',"  // wet ground shine and snow\n")
 if os.path.exists(os.path.join(here,'fellmist.glsl')): ins('FRMI',rd('fellmist.glsl')+' else ',"if(uFellM>0.001){ vec2 q=w.xz/230.;")
@@ -26,8 +26,10 @@ ins('FRPE',' if(uHx.x>0.5) ed=ed*1.18+(e2-0.5)*0.22;'," if(ed>1.) discard;\n    
 ins('FRPT','\n        '+rd('fellpath.glsl')+'\n        ','c_=c; stone_=stn; jm_=jm; peb_=peb; }')
 ins('FRRN','if(uHx.x>0.5) rn=0.5; ','al*=1.-farK*stp2*smoothstep(0.52,0.72,rn)*0.4;')
 ins('FRWL','\n'+rd('fellwall.glsl')+'\n','/*</HXW>*/',True)
+# cloud edges: less scatter from pixel to pixel, so no rows of dots
+ins('FRCL','ig=mix(ig,0.5+(ig-0.5)*0.35,step(0.5,uHx.w)); ','vec3 lum3=vec3(dot(uAmbSky,vec3(0.3,0.59,0.11))), acc=vec3(0.);')
 # trees on the fells: deeper leaf colour, darker hearts, less light added from nowhere
-ins('FRTA','if(uHx.x>0.5&&uHx.w>0.5){ float l_=dot(al,vec3(0.3,0.59,0.11)); al=max(mix(vec3(l_),al,1.12),vec3(0.002))*vec3(1.0,0.90,0.95)*(0.42+0.50*vK.y)*(0.72+0.56*texture(uNoise,vW.xz*0.37+vW.y*0.41).g); ao*=0.30+0.75*vK.y*vK.y; } ',"float nl=dot(N,uSunDir); float sh=shadow(vW,N*1.5); float wrap=clamp(nl*0.78+0.22,0.,1.); float back=")
+ins('FRTA','if(uHx.x>0.5&&uHx.w>0.5){ float l_=dot(al,vec3(0.3,0.59,0.11)); al=max(mix(vec3(l_),al,1.12),vec3(0.100,0.082,0.044))*vec3(1.0,0.90,0.95)*(0.42+0.50*vK.y)*(0.72+0.56*texture(uNoise,vW.xz*0.37+vW.y*0.41).g); ao*=0.30+0.75*vK.y*vK.y; } ',"float nl=dot(N,uSunDir); float sh=shadow(vW,N*1.5); float wrap=clamp(nl*0.78+0.22,0.,1.); float back=")
 ins('FRTB','if(uHx.x>0.5&&uHx.w>0.5) c*=(1.-0.50*pow(max(dot(-V,uSunDir),0.),2.))*mix(vec3(1.02,0.95,0.93),vec3(0.80,0.62,1.05),smoothstep(0.1,0.85,dot(-V,uSunDir)))*mix(0.50,0.86,vK.y)*(0.80+0.30*smoothstep(-0.5,0.7,N.y)); ','/*</HXT2>*/',True)
 # trunks: bark in a wood is weathered and algae-stained, birch is not white paint
 ins('FRTK','if(uHx.x>0.5&&uHx.w>0.5){ float lm_=dot(al,vec3(0.3,0.59,0.11)), b_=texture(uNoise,vec2(vUV.x*1.3,vUV.y*0.35)).g; al*=mix(1.,0.40/max(lm_,0.40)*0.80,smoothstep(0.30,0.55,lm_)); al=mix(al,al*vec3(0.62,0.66,0.48),smoothstep(0.42,0.68,b_)*0.75); } ','float sh=shadow(vW,N); float wr=clamp(dot(N,uSunDir)*0.8+0.2,0.,1.); c=al*(mix(uAmbGnd,uAmbSky,N.y*0.5+0.5)*0.7*(0.8+0.3*crev)')
