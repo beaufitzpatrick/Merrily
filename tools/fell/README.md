@@ -14,6 +14,8 @@ Second round, the same evening:
 - `fellwall.glsl`: drystone walls (dark slate, olive moss, lichen) and the lanes' old tarmac.
 - In `fell_apply.py`: tree colour and trunks on the fells, darker becks that mirror their banks, and near ground lit by the sun like the plants on it (it used the horizon shadow and came out black).
 
+Later rounds: `fellmir.js` draws the mirror in the lakes only when its water can be seen (box test, then an occlusion query). Fine cover on far slopes is sized separately across and along the line of sight, so it does not streak. `tests/ending.js` plays the ending from the ashes to the last card.
+
 If `hx_apply.py` is run again, run every script after it too (play1230, face1230, fig2, scn2, scn3, fell, pie). On its own it drops the edit that moves Arthur's hair with his smile.
 
 All of it follows the "Lifelike plants, stone and sky" switch, and Original graphics is unchanged.

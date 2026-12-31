@@ -9,7 +9,7 @@ def ins(tag,text,anchor,after=False):
     if a in s: i=s.index(a); j=s.index(b)+len(b); s=s[:i]+text+s[j:]; return
     n=s.count(anchor); assert n==1,(tag,n,anchor[:80]); s=s.replace(anchor,anchor+text if after else text+anchor)
 # boulders
-ins('FRJS','\n'+rd('fellrock.js')+'\n'+rd('fellfern.js')+'\n'+rd('fellgrass.js')+'\n',"R_.l3Draw=function(L){ if(!L3G.ready) return;")
+ins('FRJS','\n'+rd('fellrock.js')+'\n'+rd('fellfern.js')+'\n'+rd('fellgrass.js')+'\n'+rd('fellmir.js')+'\n',"R_.l3Draw=function(L){ if(!L3G.ready) return;")
 ins('FRSK','if(!frOn()) ',"{ const R=110, CS=3.2, i0=Math.floor((cx-R)/CS)")
 ins('FRST','if(k<7&&frOn()) frStone(px,y,pz,tx,tz,rx,ry,rz,rz*(1-sink),l3ih(hi+k*3,hj+k)); else if(k>=10&&frOn()) frStone(px,y,pz,tx,tz,rx,ry,rz,rz*(1-sink),0.5+0.5*l3ih(hi+k*3,hj+k)); else ',"ball(F,0,0,rz*(1-sink),rx,ry,rz,k>=7?49:10,")
 ins('FRSB','if(frOn()) frStone(px,l3ground(px,pz),pz,Math.cos(t*40),Math.sin(t*40),0.18+t*0.2,0.15+t*0.15,0.12,0.05,t); else ',"ball(F,0,0,0.05,0.18+t*0.2,0.15+t*0.15,0.12,10,")
@@ -26,11 +26,15 @@ ins('FRPE',' if(uHx.x>0.5) ed=ed*1.18+(e2-0.5)*0.22;'," if(ed>1.) discard;\n    
 ins('FRPT','\n        '+rd('fellpath.glsl')+'\n        ','c_=c; stone_=stn; jm_=jm; peb_=peb; }')
 ins('FRRN','if(uHx.x>0.5) rn=0.5; ','al*=1.-farK*stp2*smoothstep(0.52,0.72,rn)*0.4;')
 ins('FRWL','\n'+rd('fellwall.glsl')+'\n','/*</HXW>*/',True)
+# the mirror is drawn only when its water can be seen, and more plainly
+ins('FRMO','&&mirOn(vp,WL,ex,ey,ez)','const doRefl=quality>0.6&&WL',True)
+ins('FRMB','mirBeg(w===WL); ','gl.drawArrays(gl.TRIANGLES,i*6,6); } };')
+ins('FRME',' mirEnd();','gl.drawArrays(gl.TRIANGLES,i*6,6);',True)
 # cloud edges: less scatter from pixel to pixel, so no rows of dots
 ins('FRCL','ig=mix(ig,0.5+(ig-0.5)*0.35,step(0.5,uHx.w)); ','vec3 lum3=vec3(dot(uAmbSky,vec3(0.3,0.59,0.11))), acc=vec3(0.);')
 # trees on the fells: deeper leaf colour, darker hearts, less light added from nowhere
-ins('FRTA','if(uHx.x>0.5&&uHx.w>0.5){ float l_=dot(al,vec3(0.3,0.59,0.11)); al=max(mix(vec3(l_),al,1.12),vec3(0.100,0.082,0.044))*vec3(1.0,0.90,0.95)*(0.42+0.50*vK.y)*(0.72+0.56*texture(uNoise,vW.xz*0.37+vW.y*0.41).g); ao*=0.30+0.75*vK.y*vK.y; } ',"float nl=dot(N,uSunDir); float sh=shadow(vW,N*1.5); float wrap=clamp(nl*0.78+0.22,0.,1.); float back=")
-ins('FRTB','if(uHx.x>0.5&&uHx.w>0.5) c*=(1.-0.50*pow(max(dot(-V,uSunDir),0.),2.))*mix(vec3(1.02,0.95,0.93),vec3(0.80,0.62,1.05),smoothstep(0.1,0.85,dot(-V,uSunDir)))*mix(0.50,0.86,vK.y)*(0.80+0.30*smoothstep(-0.5,0.7,N.y)); ','/*</HXT2>*/',True)
+ins('FRTA','if(uHx.x>0.5&&uHx.w>0.5){ float l_=dot(al,vec3(0.3,0.59,0.11)); al=max(mix(vec3(l_),al,1.12),vec3(0.100,0.082,0.044)*smoothstep(0.92,1.12,al.r/max(al.g,1e-4)))*vec3(1.0,0.90,0.95)*(0.42+0.50*vK.y)*(0.72+0.56*texture(uNoise,vW.xz*0.37+vW.y*0.41).g); ao*=0.30+0.75*vK.y*vK.y; } ',"float nl=dot(N,uSunDir); float sh=shadow(vW,N*1.5); float wrap=clamp(nl*0.78+0.22,0.,1.); float back=")
+ins('FRTB','if(uHx.x>0.5&&uHx.w>0.5) c*=(1.-0.50*pow(max(dot(-V,uSunDir),0.),2.))*mix(vec3(1.),mix(vec3(1.02,0.95,0.93),vec3(0.80,0.62,1.05),smoothstep(0.1,0.85,dot(-V,uSunDir))),smoothstep(0.80,1.0,al.r/max(al.g,1e-4)))*mix(0.50,0.86,vK.y)*(0.80+0.30*smoothstep(-0.5,0.7,N.y)); ','/*</HXT2>*/',True)
 # trunks: bark in a wood is weathered and algae-stained, birch is not white paint
 ins('FRTK','if(uHx.x>0.5&&uHx.w>0.5){ float lm_=dot(al,vec3(0.3,0.59,0.11)), b_=texture(uNoise,vec2(vUV.x*1.3,vUV.y*0.35)).g; al*=mix(1.,0.40/max(lm_,0.40)*0.80,smoothstep(0.30,0.55,lm_)); al=mix(al,al*vec3(0.62,0.66,0.48),smoothstep(0.42,0.68,b_)*0.75); } ','float sh=shadow(vW,N); float wr=clamp(dot(N,uSunDir)*0.8+0.2,0.,1.); c=al*(mix(uAmbGnd,uAmbSky,N.y*0.5+0.5)*0.7*(0.8+0.3*crev)')
 # becks: pools and riffles by turns, dark water between, never one white ribbon from far away

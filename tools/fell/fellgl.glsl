@@ -22,13 +22,15 @@
     float fq=max(fk,smoothstep(16.,75.,dist)*0.85), gk=fq*(1.-bare)*wl; al*=mix(1.,(0.72+0.56*a3)*(0.82+0.36*a4),gk); al=mix(al,al*vec3(1.28,1.20,0.80),gk*smoothstep(0.50,0.70,a2*0.6+a1*0.4)*0.45); al=mix(al,C(.13,.21,.09),gk*smoothstep(0.52,0.70,1.-a2*0.5-a3*0.5)*0.50); al=mix(al,C(.14,.23,.08),gk*gu*0.55);
     al=mix(al,brk*0.62,gk*clamp(bkK,0.,1.)*seas(vec3(0.12),vec3(0.3),vec3(0.42),vec3(0.42)).x*smoothstep(0.35,0.6,a3));
     // fine cover that stays crisp at any distance: patches fixed to the ground, laid from the side on slopes, the size chosen by how far away they are
-    if(fq>0.01){ float fx_=length(dFdx(vW)), fy_=length(dFdy(vW)), asp=max(fx_,fy_)/max(min(fx_,fy_),1e-4), pm=max(sqrt(fx_*fy_)*1.25,0.015), lf=clamp(-log2(pm*34.),-12.,1.), l0=floor(lf), lt=smoothstep(0.15,0.85,lf-l0), f0=exp2(l0), sd=smoothstep(0.13,0.26,sl), wx=smoothstep(0.35,0.65,abs(dn2.x)); vec2 qx=vec2(vW.z,vW.y*1.7), qz=vec2(vW.x+37.,vW.y*1.7); vec4 d0=vec4(0.), d1_=d0;
-      if(sd<0.99){ d0+=(1.-sd)*texture(uNoise,pA*f0); d1_+=(1.-sd)*texture(uNoise,pA*f0*2.); } if(sd>0.01){ if(wx>0.01){ d0+=sd*wx*texture(uNoise,qx*f0); d1_+=sd*wx*texture(uNoise,qx*f0*2.); } if(wx<0.99){ d0+=sd*(1.-wx)*texture(uNoise,qz*f0); d1_+=sd*(1.-wx)*texture(uNoise,qz*f0*2.); } }
-      // the last, finest layer: single tussocks and stones, a few pixels across at any distance
-      vec2 qf=mix(pB,mix(qz,qx,step(0.5,wx)),step(0.5,sd)); float fi=mix(texture(uNoise,qf*f0*2.3).g,texture(uNoise,qf*f0*4.6).g,lt), tf=smoothstep(0.26,0.70,fi);
-      vec4 D=mix(d0,d1_,lt); float tu=smoothstep(0.30,0.66,D.g*0.62+D.r*0.38), gp=smoothstep(0.42,0.26,D.b*0.7+D.g*0.3), kk=fq*wl*(1.-0.55*smoothstep(3.,11.,asp)); // seen edge on, patches only make streaks
+    if(fq>0.01&&uClipY<-1e8){ // tussocks stand up, so on ground seen at a slant they still look round, not like streaks: across and along the line of sight each have their own size, both fixed to the ground
+      vec2 ev=normalize(vW.xz-uEye.xz+1e-4), gx=dFdx(vW.xz), gy=dFdy(vW.xz), en=vec2(-ev.y,ev.x); float pc=max(max(abs(dot(gx,en)),abs(dot(gy,en))*0.5),0.012), pa=clamp(max(abs(dot(gx,ev))*0.5,abs(dot(gy,ev))),pc*0.5,pc*8.);
+      float lc=clamp(-log2(pc*30.),-12.,1.), c0=floor(lc), ct=smoothstep(0.15,0.85,lc-c0), la=clamp(-log2(pa*30.),-13.,2.), a0_=floor(la), at=smoothstep(0.15,0.85,la-a0_); vec4 D=vec4(0.); float fi=0., wS=0.;
+      for(int k=0;k<4;k++){ float an=float(k)*0.7853982; vec2 u=vec2(cos(an),sin(an)); float w=pow(abs(dot(u,ev)),14.); if(w<0.06) continue; w-=0.06; vec2 q=vec2(dot(vW.xz,u),dot(vW.xz,vec2(-u.y,u.x)))+float(k)*17.3;
+        vec4 e=vec4(0.); float f=0.; for(int i=0;i<4;i++){ float ia=float(i&1), ic=float(i>>1), wt=mix(1.-at,at,ia)*mix(1.-ct,ct,ic); if(wt<0.03) continue; vec2 fr=vec2(exp2(a0_+ia),exp2(c0+ic)); e+=wt*texture(uNoise,q*fr); f+=wt*texture(uNoise,q*fr*2.3+0.4).g; } D+=w*e; fi+=w*f; wS+=w; }
+      D/=max(wS,1e-3); fi/=max(wS,1e-3); float tf=smoothstep(0.28,0.68,fi);
+      float tu=smoothstep(0.30,0.66,D.g*0.62+D.r*0.38), gp=smoothstep(0.42,0.26,D.b*0.7+D.g*0.3), kk=fq*wl;
      
-      al*=mix(1.,(0.70+0.56*tu)*(1.-0.32*gp),kk*(1.-bare*0.4)); al*=mix(1.,0.80+0.36*tf,kk*0.85); al=mix(al,al*vec3(1.35,1.16,0.72),kk*(1.-bare)*smoothstep(0.52,0.64,D.r)*0.26);
+      al*=mix(1.,(0.70+0.56*tu)*(1.-0.32*gp),kk*(1.-bare*0.4)); al*=mix(1.,0.74+0.47*tf,kk*0.85); al=mix(al,al*vec3(1.35,1.16,0.72),kk*(1.-bare)*smoothstep(0.52,0.64,D.r)*0.26);
       float cr=smoothstep(0.47,0.55,D.b*0.55+D.r*0.45+(a2-0.5)*0.5)*(1.-gp); al=mix(al,rc*(0.55+0.8*tu),kk*cr*smoothstep(0.52,0.70,ex)*(1.-bare)*0.75); // small outcrops and stones through the turf
       N=normalize(N+(vec3(D.r,0.5,D.b)-0.5)*0.55*kk); }
     { float gd_=smoothstep(0.02,0.16,(al.g-al.r*0.72)/max(al.g,1e-3))*(1.-bare)*wl*fq*(1.-clamp(bkK,0.,1.)); float l_=dot(al,vec3(0.3,0.59,0.11)); al=mix(al,l_*vec3(0.84,1.22,0.34),gd_*0.75); } // rich greens on every fell
