@@ -10,8 +10,8 @@ void main(){ if(vW.y<uClipY) discard; vec3 V=uEye-vW; float dist=length(V); V/=d
   float n1=texture(uNoise,q.xz*0.21+q.y*0.17).r, n2=texture(uNoise,q.xy*0.63+q.z*0.41).g, n3=texture(uNoise,q.zy*1.9+q.x*1.3).b, n4=texture(uNoise,q.xz*4.7+q.y*3.9).r;
   // the beds of the rock and the joints across them, a little crooked; frost has opened some
   vec3 bd=normalize(vec3(sin(vS.x*31.)*0.5,1.,cos(vS.x*17.)*0.5)), j1=normalize(cross(bd,vec3(cos(vS.x*9.),0.2,sin(vS.x*9.)))); float wr=(n2-0.5)*0.55, u1=dot(q,bd)*2.6+wr*2., u2=dot(q,j1)*1.25+wr+floor(u1)*0.37;
-  float f1=abs(fract(u1)-0.5), f2=abs(fract(u2)-0.5), aw=fwidth(u1)*0.7+0.012, ck=max((1.-smoothstep(0.,aw+0.03,f1))*smoothstep(0.42,0.62,n1),(1.-smoothstep(0.,fwidth(u2)*0.7+0.022,f2))*smoothstep(0.46,0.62,n3*0.4+n1*0.6))*kf, stp=(texture(uNoise,vec2(floor(u1+0.5)*0.137+vS.x,0.3)).r-0.5);
-  float hh=c.a*0.020+n3*0.022+stp*0.04-ck*0.030; N=hxN(Ng,hh*(0.25+0.75*kn)*kf,vW);
+  float f1=abs(fract(u1)-0.5), f2=abs(fract(u2)-0.5), pxo=length(fwidth(vO)), aw=pxo*1.9+0.012, ck=max((1.-smoothstep(0.,aw+0.03,f1))*smoothstep(0.42,0.62,n1),(1.-smoothstep(0.,pxo*1.0+0.022,f2))*smoothstep(0.46,0.62,n3*0.4+n1*0.6))*kf, stp=(texture(uNoise,vec2(floor(u1+0.5)*0.137+vS.x,0.3)).r-0.5);
+  float hh=c.a*0.020+n3*0.022+stp*0.04-ck*0.030*(1.-smoothstep(0.004,0.016,pxo)); N=hxN(Ng,hh*(0.25+0.75*kn)*kf,vW);
   vec3 col=c.rgb*mix(vec3(0.72,0.75,0.72),vec3(0.95,0.93,0.88),n1)*(0.55+0.5*n2)*(0.8+0.35*vS.y); col=mix(col,col*vec3(1.25,1.02,0.78),smoothstep(0.55,0.75,n2)*0.35); // slate grey, faintly green, with a rusty stain here and there
   // lichen: pale crusts with a crisp edge and a darker heart, a few mustard ones, most where the light falls
   float up=N.y*0.5+0.5, l0=texture(uNoise,q.xz*1.9+q.y*1.6+0.2).g*0.66+texture(uNoise,q.xy*7.1+q.z*5.3).b*0.34, le=max(fwidth(l0),0.012), lk=smoothstep(0.565-le,0.565+le,l0+(up-0.6)*0.08)*smoothstep(0.42,0.6,n1*0.6+n2*0.4+0.02), l1=texture(uNoise,q.zy*2.9+q.x*2.3+0.6).r*0.6+n4*0.4, lk2=smoothstep(0.63-le,0.63+le,l1)*0.8;
