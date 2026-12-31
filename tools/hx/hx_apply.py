@@ -63,7 +63,7 @@ ins('HXS',"""if(uHx.x>0.5&&uRays<0.01&&d.y>0.008){ /* heaped clouds with a flat 
 ins('HXB',"if(uHx.x>0.5){ float s1=texture(uNoise,vec2(p.x*21.,(p.y-t*2.4)*0.42)).r, s2=texture(uNoise,vec2(p.x*37.+0.4,(p.y-t*3.1)*0.9)).g, s3=texture(uNoise,vec2(p.x*2.6,(p.y-t*1.5)*0.09)).b; float str=s1*0.55+s2*0.45; foam=mix(foam,smoothstep(0.36,0.72,foam*0.35+str*0.55+s3*0.35),clamp(max(veil,k*0.8),0.,1.)); foam*=mix(1.,0.72+0.4*s2,nearK); } ","foam=clamp(foam,0.,1.)*(1.-uIce);")
 # --- the fells: turf, rock and scree close to
 ins('HXL',"""if(uHx.x>0.5&&dist<170.){ float k1=1.-smoothstep(25.,170.,dist), kn=1.-smoothstep(5.,60.,dist), rk_=clamp(max(rockK,scrK),0.,1.); vec2 p=vW.xz, pr=sl>0.42?vec2(vW.x+vW.z,vW.y):vW.xz; float w=smoothstep(0.43,0.57,n3*0.6+n2*0.4); vec4 a=vec4(0.), b=a, r=vec4(0.164,0.164,0.164,0.5); if(w<1.) a=hxT(0,p); if(w>0.) b=hxT(1,p); if(rk_>0.01) r=hxT(6,pr); vec4 g=mix(a,b,w); vec3 dg=g.rgb/mix(0.1485,0.158,w), dr=r.rgb/0.164; dr=mix(vec3(dot(dr,vec3(0.3,0.59,0.11))),dr,0.4); if(wd>0.05){ vec4 l=hxT(4,p); dg=mix(dg,l.rgb/0.139,wd*0.8); g.a=mix(g.a,l.a,wd); }
-    al*=mix(vec3(1.),mix(mix(vec3(dot(dg,vec3(0.3,0.59,0.11))),dg,0.45),dr,rk_),k1); float h=mix(g.a*0.05,r.a*0.10,rk_); N=hxN(N,h*kn,vW); ao*=mix(1.,0.66+0.5*mix(g.a,r.a,rk_),kn); }
+    al*=mix(vec3(1.),mix(mix(vec3(dot(dg,vec3(0.3,0.59,0.11))),dg,0.45),dr,rk_),k1); float h=mix(g.a*0.05,r.a*0.10,rk_)*(1.-0.8*smoothstep(0.004,0.03,max(length(dFdx(vW)),length(dFdy(vW))))); N=hxN(N,h*kn*0.55,vW); ao*=mix(1.,0.66+0.5*mix(g.a,r.a,rk_),kn); }
   ""","  // wet ground shine and snow\n")
 # ---- people, boat and houses (2026-12-30, second stage)
 ins('HXP',"""
