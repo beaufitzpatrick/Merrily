@@ -5,7 +5,8 @@
     float fk=smoothstep(35.,170.,dist), wl=1.-smoothstep(0.25,0.6,wd), px=max(length(fwidth(vW.xz)),0.01); vec2 dn2=normalize(N.xz+vec2(1e-4)); vec2 pA=vW.xz, pB=vec2(vW.x*0.79-vW.z*0.61,vW.x*0.61+vW.z*0.79);
     // on really steep ground the pattern is laid from the side, so a cliff is not a smear
     float stK=smoothstep(0.30,0.46,sl); vec2 pS=vec2(abs(N.x)>abs(N.z)?vW.z:vW.x,vW.y*1.15);
-    float a1=texture(uNoise,pA*0.0031+0.13).r, a2=mix(texture(uNoise,pB*0.0113).g,texture(uNoise,pS*0.0113).g,stK), a3=mix(texture(uNoise,pA*0.041+0.3).b,texture(uNoise,pS*0.041).b,stK), a4=mix(texture(uNoise,pB*0.149).r,texture(uNoise,pS*0.149).r,stK);
+    vec4 fa=texture(uHA,vec3(pA/310.,7.)), fb=texture(uHA,vec3(pB/137.+0.3,7.)), fc=texture(uHA,vec3(mix(pB/430.,pS/430.,step(0.5,stK))+0.6,7.)); if(stK>0.01){ fa=mix(fa,texture(uHA,vec3(pS/310.+0.2,7.)),stK); fb=mix(fb,texture(uHA,vec3(pS.yx/137.+0.7,7.)),stK); }
+    fa=0.5+(fa-0.5)*0.66; fb=0.5+(fb-0.5)*0.66; fc=0.5+(fc-0.5)*0.62; float a1=texture(uNoise,pA*0.0031+0.13).r, a2=fc.b, a3=fa.r*0.6+fb.b*0.4, a4=fb.r; // cushions, drifts and flecks strewn at random: nothing here is laid on a grid
     float rd1=1.-abs(2.*a2-1.)*1.6, rd2=1.-abs(2.*a3-1.)*1.5, led=texture(uNoise,vec2(vW.y*0.0125+a1*0.9+a2*0.35,a1*0.4)).g;
     // where rock shows: steep ground first, then bands along the slope, never the walled fields
     float ex=sl*2.1+(a1-0.5)*1.5+(a2-0.5)*0.75+(led-0.5)*0.75+smoothstep(330.,680.,vW.y)*0.10+rockK*0.16, oc=smoothstep(0.64,0.84,ex)*(1.-smoothstep(0.2,0.5,mc.r))*wl*(1.-scrK*0.7);
@@ -19,16 +20,11 @@
     vec3 rc=vec3(1.03,1.,0.93)*mix(C(.33,.345,.33),C(.51,.51,.47),a3*0.7+a4*0.3)*(0.42+0.42*rd2+0.22*rd1)*(0.75+0.5*a4); rc=mix(rc,C(.30,.33,.22),smoothstep(0.5,0.72,a1*0.5+a4*0.5)*0.45); rc=mix(rc,rc*vec3(1.16,1.,0.82),smoothstep(0.55,0.75,a2)*0.4);
     al=mix(al,rc,bare*fk*0.92*(1.-phK*0.35)); float dk=smoothstep(0.42,0.12,rd1*0.6+rd2*0.4)*oc; al*=1.-fk*dk*0.5; ao=mix(ao,max(ao,0.5),fk)*(1.-fk*(dk*0.4+gu*0.3)); al*=1.+2.3*fk*(1.-smoothstep(0.,0.35,dot(N0,uSunDir))); // a slope in shade still has the whole sky on it
     // the sward from far off: mat grass, bilberry and rush in drifts, dark wet flushes in the gullies, bracken on the lower slopes
-    float fq=max(fk,smoothstep(5.,34.,dist)*0.85), gk=fq*(1.-bare)*wl; al*=mix(1.,(0.72+0.56*a3)*(0.82+0.36*a4),gk); al=mix(al,al*vec3(1.28,1.20,0.80),gk*smoothstep(0.50,0.70,a2*0.6+a1*0.4)*0.45); al=mix(al,C(.13,.21,.09),gk*smoothstep(0.52,0.70,1.-a2*0.5-a3*0.5)*0.50); al=mix(al,C(.14,.23,.08),gk*gu*0.55);
+    float fq=max(fk,smoothstep(5.,34.,dist)*0.85), gk=fq*(1.-bare)*wl; al*=mix(1.,(0.76+0.48*a3)*(0.84+0.32*a4),gk); al=mix(al,al*vec3(1.28,1.20,0.80),gk*smoothstep(0.50,0.70,a2*0.6+a1*0.4)*0.45); al=mix(al,C(.13,.21,.09),gk*smoothstep(0.52,0.74,1.-a2*0.5-a3*0.5)*0.36); al=mix(al,C(.14,.23,.08),gk*gu*0.55);
     al=mix(al,brk*0.62,gk*clamp(bkK,0.,1.)*seas(vec3(0.12),vec3(0.3),vec3(0.42),vec3(0.42)).x*smoothstep(0.34,0.62,a3*0.32+a2*0.30+a4*0.18+led*0.20));
-    // fine cover that stays crisp at any distance: patches fixed to the ground, laid from the side on slopes, the size chosen by how far away they are
-    if(fq>0.01&&uClipY<-1e8){ // tussocks stand up, so on ground seen at a slant they still look round, not like streaks: across and along the line of sight each have their own size, both fixed to the ground
-      vec2 ev=normalize(vW.xz-uEye.xz+1e-4), gx=dFdx(vW.xz), gy=dFdy(vW.xz), en=vec2(-ev.y,ev.x); float pc=max(max(abs(dot(gx,en)),abs(dot(gy,en))*0.5),0.012), pa=clamp(max(abs(dot(gx,ev))*0.5,abs(dot(gy,ev))),pc*0.5,pc*8.);
-      float lc=clamp(-log2(pc*30.),-12.,1.), c0=floor(lc), ct=smoothstep(0.15,0.85,lc-c0), la=clamp(-log2(pa*30.),-13.,2.), a0_=floor(la), at=smoothstep(0.15,0.85,la-a0_); vec4 D=vec4(0.); float fi=0., wS=0.;
-      for(int k=0;k<4;k++){ float an=float(k)*0.7853982; vec2 u=vec2(cos(an),sin(an)); float w=pow(abs(dot(u,ev)),14.); if(w<0.06) continue; w-=0.06; vec2 q=vec2(dot(vW.xz,u),dot(vW.xz,vec2(-u.y,u.x)))+float(k)*17.3;
-        vec4 e=vec4(0.); float f=0.; for(int i=0;i<4;i++){ float ia=float(i&1), ic=float(i>>1), wt=mix(1.-at,at,ia)*mix(1.-ct,ct,ic); if(wt<0.03) continue; vec2 fr=vec2(exp2(a0_+ia),exp2(c0+ic)); e+=wt*texture(uNoise,q*fr); f+=wt*texture(uNoise,q*fr*2.3+0.4).g; } D+=w*e; fi+=w*f; wS+=w; }
-      D/=max(wS,1e-3); fi/=max(wS,1e-3); float tf=smoothstep(0.28,0.68,fi);
-      float tu=smoothstep(0.30,0.66,D.g*0.62+D.r*0.38), gp=smoothstep(0.42,0.26,D.b*0.7+D.g*0.3), kk=fq*wl;
+    // the sward itself: tufts, blades and drifts scattered at random, fixed to the ground, each size fading out as it grows too small to see
+    if(fq>0.01&&uClipY<-1e8){ vec2 p1=mix(pA,pS,step(0.5,stK)), p2=mix(vec2(pA.x*0.36+pA.y*0.93,pA.y*0.36-pA.x*0.93),pS.yx,step(0.5,stK)); vec4 k1=texture(uHA,vec3(p1/29.,7.)), k2=texture(uHA,vec3(p2/83.+0.4,7.)), k3=texture(uHA,vec3(mix(p1,p2,0.31)/227.+0.8,7.)); float v1=smoothstep(0.5,0.06,px), v2=smoothstep(1.8,0.2,px); vec4 kd=(k1-0.5)*0.55*v1+(k2-0.5)*0.55*v2+(k3-0.5)*0.55; vec4 D=0.5+kd; float tf=clamp(0.5+((k1.g-0.5)*0.7*v1+(k2.g-0.5)*0.7*v2+(k3.g-0.5)*0.8)*1.1,0.,1.);
+      float tu=smoothstep(0.16,0.86,D.r*0.7+D.g*0.3), gp=smoothstep(0.38,0.16,D.r*0.7+D.g*0.3), kk=fq*wl;
      
       al*=mix(1.,(0.70+0.56*tu)*(1.-0.32*gp),kk*(1.-bare*0.4)); al*=mix(1.,0.74+0.47*tf,kk*0.85); al=mix(al,al*vec3(1.35,1.16,0.72),kk*(1.-bare)*smoothstep(0.52,0.64,D.r)*0.26);
       float cr=smoothstep(0.47,0.55,D.b*0.55+D.r*0.45+(a2-0.5)*0.5)*(1.-gp); al=mix(al,rc*(0.55+0.8*tu),kk*cr*smoothstep(0.52,0.70,ex)*(1.-bare)*0.75); // small outcrops and stones through the turf

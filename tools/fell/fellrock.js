@@ -19,7 +19,7 @@ void main(){ if(vW.y<uClipY) discard; vec3 V=uEye-vW; float dist=length(V); V/=d
   // moss on shoulders and in the joints on the shaded side, turf creeping up from the ground
   float sd=clamp(0.5-dot(Ng.xz,normalize(uSunDir.xz+1e-4))*0.5,0.,1.), ms=smoothstep(0.55,0.67,texture(uNoise,q.xz*0.47+q.y*0.33+0.8).b*0.55+n3*0.2+up*0.16+sd*0.14+ck*0.12-0.02), gb=smoothstep(0.10+0.16*n3,0.01,vH/vS.z+(n2-0.5)*0.08)*0.9;
   if(ms+gb>0.01){ vec4 g=kf>0.?hxT(0,q.xz*1.7+q.y):vec4(0.05,0.07,0.02,0.5); vec3 mc=mix(vec3(0.060,0.078,0.018),vec3(0.115,0.125,0.028),n4)*(0.55+0.9*g.a)*(uSeason>2.5?0.8:1.); col=mix(col,mc,ms*0.92); col=mix(col,g.rgb*vec3(0.62,0.72,0.42),gb*0.85); N=normalize(mix(N,Ng+(vec3(n4,n3,g.a)-0.5)*0.5,ms*0.6)); }
-  float ao=mix(0.42,1.,smoothstep(-0.05,0.55,vH/vS.z))*mix(1.,0.62+0.6*c.a,kf)*(0.62+0.38*clamp(Ng.y+0.75,0.,1.)); col*=1.-uWet*0.42*(1.-ms*0.5);
+  float ao=mix(0.42,1.,smoothstep(-0.05,0.55,vH/vS.z))*mix(1.,0.62+0.6*c.a,kf)*(0.62+0.38*clamp(Ng.y+0.75,0.,1.)); col*=1.-uWet*0.42*(1.-ms*0.5); col*=1.+0.75*smoothstep(40.,300.,dist);
   float sk=uSnow*smoothstep(0.45,0.75,N.y); col=mix(col,vec3(0.82,0.85,0.9),sk);
   float sh=shadow(vW+Ng*0.04,Ng*0.2), nl=max(dot(N,uSunDir),0.)*smoothstep(-0.05,0.12,dot(Ng,uSunDir)); vec3 amb=mix(uAmbGnd,uAmbSky,N.y*0.5+0.5)*(0.15+0.95*ao); vec3 k=col*(amb+uSunCol*sh*nl+lights(vW,N)*0.5);
   vec3 H=normalize(uSunDir+V); k+=(uSunCol*sh*pow(max(dot(N,H),0.),mix(18.,70.,uWet))*(0.03+0.35*uWet)+uAmbSky*uWet*0.10*pow(1.-max(dot(N,V),0.),4.))*(1.-ms)*(1.-sk);

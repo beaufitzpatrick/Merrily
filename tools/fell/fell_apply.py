@@ -9,7 +9,7 @@ def ins(tag,text,anchor,after=False):
     if a in s: i=s.index(a); j=s.index(b)+len(b); s=s[:i]+text+s[j:]; return
     n=s.count(anchor); assert n==1,(tag,n,anchor[:80]); s=s.replace(anchor,anchor+text if after else text+anchor)
 # boulders
-ins('FRJS','\n'+rd('fellrock.js')+'\n'+rd('fellfern.js')+'\n'+rd('fellgrass.js')+'\n'+rd('fellmir.js')+'\n',"R_.l3Draw=function(L){ if(!L3G.ready) return;")
+ins('FRJS','\n'+rd('fellrock.js')+'\n'+rd('fellfern.js')+'\n'+rd('fellgrass.js')+'\n'+rd('fellmir.js')+'\n'+rd('fellcrag.js').replace('/*CGFS*/',rd('fellcrag.glsl'))+'\n',"R_.l3Draw=function(L){ if(!L3G.ready) return;")
 ins('FRSK','if(!frOn()) ',"{ const R=110, CS=3.2, i0=Math.floor((cx-R)/CS)")
 ins('FRST','if(k<7&&frOn()) frStone(px,y,pz,tx,tz,rx,ry,rz,rz*(1-sink),l3ih(hi+k*3,hj+k)); else if(k>=10&&frOn()) frStone(px,y,pz,tx,tz,rx,ry,rz,rz*(1-sink),0.5+0.5*l3ih(hi+k*3,hj+k)); else ',"ball(F,0,0,rz*(1-sink),rx,ry,rz,k>=7?49:10,")
 ins('FRSB','if(frOn()) frStone(px,l3ground(px,pz),pz,Math.cos(t*40),Math.sin(t*40),0.18+t*0.2,0.15+t*0.15,0.12,0.05,t); else ',"ball(F,0,0,0.05,0.18+t*0.2,0.15+t*0.15,0.12,10,")
@@ -47,4 +47,19 @@ ins('FRBS','if(uHx.x>0.5) sky=mix(sky,vec3(0.042,0.055,0.022)*(uAmbSky*1.4+uSunC
 ins('FRBK','if(uHx.x>0.5){ float pr_=texture(uNoise,vec2(p.y*0.071,u*0.12+0.5)).r*0.6+texture(uNoise,vW.xz*0.23).g*0.4, fk_=smoothstep(25.,120.,dist), rg_=texture(uNoise,vW.xz*0.61+vW.y*0.4).b, dk_=smoothstep(0.40,0.62,rg_*0.6+pr_*0.4); foam*=mix(0.12,1.,dk_)*mix(1.,0.62,fk_)*mix(0.30,1.,smoothstep(0.40,0.60,rg_*0.35+st2*0.40+st3*0.25)); c=mix(c,(mix(vec3(0.030,0.034,0.020),vec3(0.115,0.120,0.095),smoothstep(0.35,0.7,rg_*0.5+pr_*0.5)))*lit*1.3,0.80*max(fk_,max(max(veil,k),1.-smoothstep(0.015,0.09,sl)))); a*=smoothstep(1.04,0.55,au+(rg_-0.5)*1.5+(pr_-0.5)*0.4); if(a<0.02) discard; } ','/*</HXB>*/',True)
 # the tarn's low mist lies on the tarn: ground below its level was counted as deep in it, which laid white sheets over every hillside further down
 ins('FRMT',"if(uFellM>0.001&&uHx.x>0.5&&uMist.y>500.) avg*=min(1.,800./max(d,1.))*smoothstep(-40.,-2.,w.y-uMist.y)*(1.-smoothstep(500.,1050.,length(w.xz-vec2(4930.,9080.)))); ","float fm=1.-exp(-d*avg*uMist.x*0.03);")
+# random flecks: an eighth surface, made in the page
+ins('FRF8','+1','t=mk(1024,1024,7',True)
+ins('FRFK','\n      '+rd('fellfleck.js')+'\n      ','gl.activeTexture(gl.TEXTURE27); gl.bindTexture(gl.TEXTURE_2D_ARRAY,t); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);')
+# the great fell above the path
+ins('CGH','(CG.on?cgH(x,z):0)+','l3det(x,z)*(1-L3D1W)+dr; }')
+ins('CGT','cgTick(); ','const inst=L3G.inst; let ni=0; const fpl=frustumPlanes(vp)')
+ins('CGV','const cg_=CG.on?cgHit(x0,z0,size):0; if(cg_) hi+=180; ','if(!boxIn(fpl,x0,lo-30,z0,x0+size,hi+30,z0+size)) return; const dx=')
+ins('CGS',' if(cg_&&lev>0&&(size>512||d<r*0.85+size*0.15)){ const h=size/2; visit(x0,z0,h,lev-1); visit(x0+h,z0,h,lev-1); visit(x0,z0+h,h,lev-1); visit(x0+h,z0+h,h,lev-1); return; }','d=Math.hypot(dx,dz,dy*0.5), r=base*Math.pow(2,lev);',True)
+ins('CGI',' if(cg_&&lev<MAXL) inst[ni*4+3]*=1.7; CG.fl[ni]=cg_;','inst[ni*4+3]=lev>=MAXL?1e9:base*Math.pow(2,lev)*0.5;',True)
+ins('CGO',' cgSort(inst,ni);','for(let j=0;j<8;j++) for(let i=0;i<8;i++) visit(i*2048,j*2048,2048,MAXL);',True)
+ins('CGD','if(CG.on&&CG.nk){ if(ni>CG.nk){ gl.bindVertexArray(L3G.vao); gl.drawElementsInstanced(gl.TRIANGLES,L3G.nIdx,gl.UNSIGNED_INT,0,ni-CG.nk); } cgDraw(vpX,eye,clipY,L,ex,ey,ez,canopy,ni); cgRockDraw(vpX,eye,clipY); return; } ','gl.bindVertexArray(L3G.vao); gl.drawElementsInstanced(gl.TRIANGLES,L3G.nIdx,gl.UNSIGNED_INT,0,ni); };')
+ins('CGL','if(!CG.st) setTimeout(()=>{ try{ if(frOn()) cgLoad(); }catch(e){} },0); ','  if(L3G.ready) return true;\n  try{ P_l3t=prog(VS_L3T,')
+# the far horizon: ridge behind ridge, softening with distance, not a flat blue band with a hard edge
+ins('FRHA','vec3 c0_=c; ','if(d.y<h1) c=mix(hc*0.55,uFogCol,0.78);')
+ins('FRHZ',' if(uHx.x>0.5&&uHx.w>0.5&&d.y<0.09){ c=c0_; vec2 cr_=normalize(d.xz+1e-5); for(int i=0;i<6;i++){ float f=float(i), s_=1.+f*0.45; float n_=texture(uNoise,cr_*(0.21*s_)+f*0.173).r*0.60+texture(uNoise,cr_*(0.63*s_)+f*0.31).g*0.28+texture(uNoise,cr_*(1.9*s_)+f*0.47).b*0.12, h_=0.030-f*0.020+(n_-0.42)*(0.075-f*0.006); float e_=smoothstep(h_+0.0007,h_-0.0007,d.y); if(e_<=0.) continue; vec3 g_=mix(uFogCol,mix(vec3(0.10,0.15,0.13),vec3(0.055,0.105,0.045),f/5.)*(uAmbSky*1.1+uSunCol*0.35*uSunVis),0.20+0.10*f); g_*=0.93+0.14*texture(uNoise,vec2(dot(cr_,vec2(3.1,1.7)),d.y*9.)+f*0.2).g; g_=mix(g_,uFogCol,0.35*smoothstep(0.,0.05,h_-d.y)); c=mix(c,g_,e_); } }','if(d.y<0.) c=mix(hc,uFogCol,0.55);',True)
 open(f,'w',encoding='utf-8').write(s); print('fells ok',len(s))
