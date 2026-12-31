@@ -30,11 +30,13 @@ ins('FRWL','\n'+rd('fellwall.glsl')+'\n','/*</HXW>*/',True)
 ins('FRMO','&&mirOn(vp,WL,ex,ey,ez)','const doRefl=quality>0.6&&WL',True)
 ins('FRMB','mirBeg(w===WL); ','gl.drawArrays(gl.TRIANGLES,i*6,6); } };')
 ins('FRME',' mirEnd();','gl.drawArrays(gl.TRIANGLES,i*6,6);',True)
+# bracken beds from far off: wandering outlines, not a grid of round patches; close to, they stay where the plants stand
+ins('FRBR','if(uHx.x>0.5){ float bd_=smoothstep(70.,220.,dist); if(bd_>0.){ vec2 q_=mat2(0.80,0.60,-0.60,0.80)*vW.xz; q_+=(vec2(vn(q_*0.017+3.1),vn(q_*0.017+vec2(47.,9.)))-0.5)*70.+(vec2(vn(q_*0.061),vn(q_*0.061+19.))-0.5)*20.; bkN=mix(bkN,0.5+1.45*(vn(q_*0.0083)*0.42+vn(q_.yx*0.023+7.)*0.33+vn(q_*0.071)*0.25-0.5)+(n5-0.5)*0.05,bd_); } } ','/* Beau 2026-12-04: ferns on the high fells too')
 # cloud edges: less scatter from pixel to pixel, so no rows of dots
 ins('FRCL','ig=mix(ig,0.5+(ig-0.5)*0.35,step(0.5,uHx.w)); ','vec3 lum3=vec3(dot(uAmbSky,vec3(0.3,0.59,0.11))), acc=vec3(0.);')
 # trees on the fells: deeper leaf colour, darker hearts, less light added from nowhere
-ins('FRTA','if(uHx.x>0.5&&uHx.w>0.5){ float l_=dot(al,vec3(0.3,0.59,0.11)); al=max(mix(vec3(l_),al,1.12),vec3(0.100,0.082,0.044)*smoothstep(0.92,1.12,al.r/max(al.g,1e-4)))*vec3(1.0,0.90,0.95)*(0.42+0.50*vK.y)*(0.72+0.56*texture(uNoise,vW.xz*0.37+vW.y*0.41).g); ao*=0.30+0.75*vK.y*vK.y; } ',"float nl=dot(N,uSunDir); float sh=shadow(vW,N*1.5); float wrap=clamp(nl*0.78+0.22,0.,1.); float back=")
-ins('FRTB','if(uHx.x>0.5&&uHx.w>0.5) c*=(1.-0.50*pow(max(dot(-V,uSunDir),0.),2.))*mix(vec3(1.),mix(vec3(1.02,0.95,0.93),vec3(0.80,0.62,1.05),smoothstep(0.1,0.85,dot(-V,uSunDir))),smoothstep(0.80,1.0,al.r/max(al.g,1e-4)))*mix(0.50,0.86,vK.y)*(0.80+0.30*smoothstep(-0.5,0.7,N.y)); ','/*</HXT2>*/',True)
+ins('FRTA','if(uHx.x>0.5&&uHx.w>0.5){ float l_=dot(al,vec3(0.3,0.59,0.11)); al=max(mix(vec3(l_),al,1.12),vec3(0.100,0.082,0.044)*smoothstep(0.92,1.12,al.r/max(al.g,1e-4)))*vec3(1.0,0.90,0.95)*(0.42+0.50*vK.y)*(0.72+0.56*texture(uNoise,vW.xz*0.37+vW.y*0.41).g); ao=ao*(0.58+0.46*vK.y*vK.y)+0.07; } ',"float nl=dot(N,uSunDir); float sh=shadow(vW,N*1.5); float wrap=clamp(nl*0.78+0.22,0.,1.); float back=")
+ins('FRTB','if(uHx.x>0.5&&uHx.w>0.5) c*=(1.-0.50*pow(max(dot(-V,uSunDir),0.),2.))*mix(vec3(1.),mix(vec3(1.02,0.95,0.93),vec3(0.80,0.62,1.05),smoothstep(0.1,0.85,dot(-V,uSunDir))),smoothstep(0.80,1.0,al.r/max(al.g,1e-4)))*mix(0.74,0.88,vK.y)*(0.80+0.30*smoothstep(-0.5,0.7,N.y)); ','/*</HXT2>*/',True)
 # trunks: bark in a wood is weathered and algae-stained, birch is not white paint
 ins('FRTK','if(uHx.x>0.5&&uHx.w>0.5){ float lm_=dot(al,vec3(0.3,0.59,0.11)), b_=texture(uNoise,vec2(vUV.x*1.3,vUV.y*0.35)).g; al*=mix(1.,0.40/max(lm_,0.40)*0.80,smoothstep(0.30,0.55,lm_)); al=mix(al,al*vec3(0.62,0.66,0.48),smoothstep(0.42,0.68,b_)*0.75); } ','float sh=shadow(vW,N); float wr=clamp(dot(N,uSunDir)*0.8+0.2,0.,1.); c=al*(mix(uAmbGnd,uAmbSky,N.y*0.5+0.5)*0.7*(0.8+0.3*crev)')
 # becks: pools and riffles by turns, dark water between, never one white ribbon from far away
