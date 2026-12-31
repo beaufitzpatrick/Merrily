@@ -28,7 +28,7 @@ ins('FRRN','if(uHx.x>0.5) rn=0.5; ','al*=1.-farK*stp2*smoothstep(0.52,0.72,rn)*0
 ins('FRWL','\n'+rd('fellwall.glsl')+'\n','/*</HXW>*/',True)
 # trees on the fells: deeper leaf colour, darker hearts, less light added from nowhere
 ins('FRTA','if(uHx.x>0.5&&uHx.w>0.5){ float l_=dot(al,vec3(0.3,0.59,0.11)); al=max(mix(vec3(l_),al,1.12),vec3(0.002))*vec3(1.0,0.90,0.95)*(0.42+0.50*vK.y)*(0.72+0.56*texture(uNoise,vW.xz*0.37+vW.y*0.41).g); ao*=0.30+0.75*vK.y*vK.y; } ',"float nl=dot(N,uSunDir); float sh=shadow(vW,N*1.5); float wrap=clamp(nl*0.78+0.22,0.,1.); float back=")
-ins('FRTB','if(uHx.x>0.5&&uHx.w>0.5) c*=(1.-0.32*pow(max(dot(-V,uSunDir),0.),2.))*mix(0.50,0.86,vK.y)*(0.80+0.30*smoothstep(-0.5,0.7,N.y)); ','/*</HXT2>*/',True)
+ins('FRTB','if(uHx.x>0.5&&uHx.w>0.5) c*=(1.-0.50*pow(max(dot(-V,uSunDir),0.),2.))*mix(vec3(1.02,0.95,0.93),vec3(0.80,0.62,1.05),smoothstep(0.1,0.85,dot(-V,uSunDir)))*mix(0.50,0.86,vK.y)*(0.80+0.30*smoothstep(-0.5,0.7,N.y)); ','/*</HXT2>*/',True)
 # trunks: bark in a wood is weathered and algae-stained, birch is not white paint
 ins('FRTK','if(uHx.x>0.5&&uHx.w>0.5){ float lm_=dot(al,vec3(0.3,0.59,0.11)), b_=texture(uNoise,vec2(vUV.x*1.3,vUV.y*0.35)).g; al*=mix(1.,0.40/max(lm_,0.40)*0.80,smoothstep(0.30,0.55,lm_)); al=mix(al,al*vec3(0.62,0.66,0.48),smoothstep(0.42,0.68,b_)*0.75); } ','float sh=shadow(vW,N); float wr=clamp(dot(N,uSunDir)*0.8+0.2,0.,1.); c=al*(mix(uAmbGnd,uAmbSky,N.y*0.5+0.5)*0.7*(0.8+0.3*crev)')
 # becks: pools and riffles by turns, dark water between, never one white ribbon from far away
