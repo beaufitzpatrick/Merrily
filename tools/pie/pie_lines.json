@@ -1,0 +1,102 @@
+[
+[
+"s0",
+"N",
+"The pie arrives under a lid of pastry the size of a hat. Figaro waits until Arthur has a forkful in his mouth."
+],
+[
+"s1",
+"F",
+"Now that you cannot answer back. Three letters have come from Eleanor Marsh. I collected them from the post office this morning."
+],
+[
+"s2",
+"A",
+"You have been sitting on my post."
+],
+[
+"s3",
+"F",
+"I have been sitting on your post until there was a pie. You take news better with gravy."
+],
+[
+"s4",
+"A",
+"What does she want?"
+],
+[
+"s5",
+"F",
+"Decisions, Arthur. Signatures. She has drawn up the paperwork: who is to have what, and what is to be done about the house in Keswick. She says it cannot wait until you feel like it."
+],
+[
+"s6",
+"A",
+"And the children?"
+],
+[
+"s7",
+"F",
+"She has written about them as well. Eat. I shall read."
+],
+[
+"l1",
+"F",
+"Dear Arthur,\n\nYou asked me not to trouble you with the children unless it mattered. I think it matters that you know they are getting on with their lives.\n\nRichard has let two of his three units go and kept the one that pays. He told my clerk it was the first proper night's sleep he has had in a year. He would not want you to know that, so you do not.\n\nMargaret has gone back to her choir. She sings alto on Thursdays and has stopped telephoning my office on Fridays. I draw my own conclusions.\n\nDavid has asked, through me, whether you still have his mother's recipe book. I think that is as near to an olive branch as David comes.\n\nHelen drives past the house every Sunday and waters the tubs by the front door. She has not asked me for a key. She would like one.\n\nNone of them has asked me how you are. All four of them have asked me where you are, which I have come to think is the same question.\n\nYours sincerely,\nEleanor Marsh\nMarsh and Pryce, Skipton"
+],
+[
+"l2",
+"F",
+"Dear Arthur,\n\nEnclosed is a letter of wishes for your signature. It sits beside your will and tells me, plainly, who is to have what. It is far kinder to decide this over a pie than to leave four grieving people to decide it over a coffin.\n\nI have listed the things the children are most likely to quarrel about. Put a name against each, or tell me to divide it equally. You may change your mind later, at my usual rate.\n\nOne note. Figaro cannot inherit anything, being, in law, a household appliance. He has asked me to record his objection, and I have. If you wish him to stay with the boat, I can hold the boat in trust for that purpose.\n\nYours sincerely,\nEleanor Marsh"
+],
+[
+"l3",
+"F",
+"Dear Arthur,\n\nThe house. It has stood empty since you left and an empty house costs money every month: insurance, council tax, a gutter that came down in October.\n\nYou have four choices and I will act on whichever you sign.\n\nYou can put it up for auction. It is quick and it is final, and the hammer price is the price. You can give Helen first refusal at a fair valuation, which she has wanted from the start. You can let it, and have the rent. Or you can leave it be, and I will ask you again.\n\nThere is no wrong answer here. There is only an unsigned one.\n\nYours sincerely,\nEleanor Marsh"
+],
+[
+"o1",
+"F",
+"Arthur. Burscough. I must insist on a pie."
+],
+[
+"o2",
+"A",
+"We ate at breakfast."
+],
+[
+"o3_bur",
+"F",
+"That was toast. This is a matter for pastry. The Slipway does a steak and ale with a proper lid, and I have my reasons. I will not be moved on this. I weigh a great deal."
+],
+[
+"o3_bsj",
+"F",
+"That was toast. This is a matter for pastry. The Ship Inn does a steak and ale with a proper lid, and I have my reasons. I will not be moved on this. I weigh a great deal."
+],
+[
+"e1",
+"N",
+"Arthur signs each page where Eleanor has pencilled a cross. Figaro blots them with a beer mat."
+],
+[
+"e2",
+"F",
+"Signed, dated, and only one gravy stain. I shall post them before you change your mind."
+],
+[
+"e3",
+"A",
+"Figaro."
+],
+[
+"e4",
+"F",
+"Yes?"
+],
+[
+"e5",
+"A",
+"Good pie."
+]
+]
