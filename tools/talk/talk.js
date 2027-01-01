@@ -14,7 +14,7 @@ function tlkPlay(L,els,hold){ tlkStop(); if(VX.ch||!voxOn()||!L.some(x=>voxHas(x
     o.el=els&&els[o.i]||null; if(o.el){ o.el.classList.add('tk'); const b=o.el.parentNode; if(b&&b.scrollHeight>b.clientHeight&&(o.el.offsetTop+o.el.offsetHeight>b.scrollTop+b.clientHeight||o.el.offsetTop<b.scrollTop)) b.scrollTop=Math.max(0,o.el.offsetTop-40); }
     const i=o.i, go=()=>{ if(TLK.on===o&&o.i===i){ clearTimeout(o.T); o.T=setTimeout(next,320); } }, d=voxSay(x[0],x[1],go); o.T=setTimeout(go,d?(d+2.5)*1000:Math.min(4500,800+x[1].length*36)); };
   next(); return 1; }
-if(PG!=='f') for(const [i,ms] of [['n',7000],['m',14000],['v',20000]]) setTimeout(()=>tlkLoad(i),ms);
+if(PG!=='f') for(const [i,ms] of [['n',7000],['m',14000],['v',20000],['r',26000]]) setTimeout(()=>tlkLoad(i),ms);
 // "Good morning. It is misty and 9 degrees.": the weather and the number are two recordings
 { const _say=voxSay; voxSay=function(w,t,done){ const m=w==='F'&&/^(Good morning\. It is \w+) (and -?\d+ degrees\.)$/.exec(t); if(m){ const b=m[2].replace('-','minus '), d=voxHas('F',b); if(d&&voxHas('F',m[1])){ const a=_say('F',m[1],()=>_say('F',b,done)); return a?a+d+0.1:0; } } return _say(w,t,done); }; }
 // the narrator's lines in the chatter
@@ -25,7 +25,7 @@ const tlkBusy=()=>!!(TLK.on||MEMPLAY||NJ||nbShown());
 // ---- neighbours aboard: the talk is spoken line by line, once the person has a voice ----
 const tlkNb=(n,w)=>w==='B'?(n.id==='hattie'?'H':n.id):w;
 { const _sh=nbShow; nbShow=function(n,L,end){ _sh(n,L,end); tlkStop(); const M=L.map(x=>[tlkNb(n,x[0]),x[1]]), tok=TLK.nb={};
-    tlkWhen('v',()=>{ if(TLK.nb!==tok||!nbShown()) return; if(M.some((x,i)=>L[i][0]==='B')&&!M.some((x,i)=>L[i][0]==='B'&&voxHas(x[0],x[1]))) return; tlkPlay(M,document.querySelectorAll('#nbT .ln'),nbShown); }); };
+    const wt=TLK.nbWait; tlkWhen('v',async()=>{ if(wt) await Promise.race([wt,new Promise(r=>setTimeout(r,5000))]); if(TLK.nb!==tok||!nbShown()) return; if(M.some((x,i)=>L[i][0]==='B')&&!M.some((x,i)=>L[i][0]==='B'&&voxHas(x[0],x[1]))) return; tlkPlay(M,document.querySelectorAll('#nbT .ln'),nbShown); }); };
   const _cl=nbClose; nbClose=function(){ TLK.nb=null; tlkStop(); return _cl(); }; }
 // ---- notice board jobs and Nell's visits: every speaker, not only Arthur and Figaro ----
 const tlkWho=o=>{ const j=NJOBS.find(q=>q.who===o.who); return 'C.'+(j?j.id:({'Nell Hargreaves':'nell','Sandra Holt':'sandra','The Daily Klaxon':'nell'})[o.who]||''); };
@@ -64,4 +64,21 @@ function tlkPost(id,only){ tlkStop(); TLK.post=id; const lab=x=>document.querySe
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button[data-tq],button[data-nw^="post:"]'); if(!b) return; if(b.dataset.nw){ const id=b.dataset.nw.split(':')[1]; setTimeout(()=>tlkPost(id,1),60); return; }
   e.stopPropagation(); const id=b.dataset.tq; if(TLK.post===id&&TLK.on){ tlkStop(); return; } tlkPost(id); },true);
 { const _rc=revClose; revClose=function(){ if(TLK.post){ TLK.post=0; tlkStop(); } return _rc(); }; }
+// ---- neighbours naming a place: the line is recorded once in two halves and each place name once, in the neighbour's own voice; the page joins them into one recording ----
+const TLR=/*TLK_PLACES*/null; if(TLR&&PG!=='f') VOX_PK.t2r=TLR.len;
+// the pieces of a line, or null if it is not one of these
+function tlkPieces(n,t){ const P=x=>TLR.p.indexOf(x), N=(x,c)=>{ const i=P(x); return i<0?null:(TLR.n[n.id][i][c]||TLR.n[n.id][i][0]); }; if(!TLR||!TLR.q[n.id]) return null; let m;
+  for(const k in TLR.q[n.id]){ const [a,b]=n.recall[k].split('{pl}'), q=TLR.q[n.id][k]; if(t.startsWith(a)&&t.endsWith(b)&&t.length>a.length+b.length){ const x=N(t.slice(a.length,t.length-b.length),q[2]); return x?[q[0],x,q[1]]:null; } }
+  if(m=/^That was (.+) back, at (.+)\. And here we both are at (.+)\. It's a small canal\.$/.exec(t)){ const d=TLR.d[n.id], x=N(m[2],0), y=N(m[3],0); if(!y) return null; return d[m[1]]&&x?[d[m[1]],x,d.m,y,d.t]:[d.m,y,d.t]; }
+  return null; }
+// a line that opens with a count or a passer-by's name: the rest of it is recorded
+function tlkRest(n,w,t){ const T=RM_NB[n.id]; if(!T) return ''; const r=/ places since /.test(t)&&t.endsWith(T.long)?T.long:t.endsWith(T.word.slice(T.word.indexOf('. ')+2))?T.word.slice(T.word.indexOf('. ')+2):''; return r&&VOX_DUR[voxKey(w,r)]?r:''; }
+const tlkPcm=(C,B,e)=>C.decodeAudioData(B.slice(e[0],e[0]+e[1])).then(b=>b.getChannelData(0));
+async function tlkJoin(w,t,Q){ const k=voxKey(w,t); if(VOX_DUR[k]) return; const B=VX.pk.t2r&&VX.pk.t2r.buf; if(!B) return; const C=new OfflineAudioContext(1,2400,24000);
+  if(TLR.off==null){ const c=await tlkPcm(C,B,TLR.c); let i=0; while(i<c.length&&Math.abs(c[i])<.1) i++; TLR.off=Math.max(0,i-2402); } // how far this browser's decoder shifts a recording
+  const A=[]; for(const e of Q){ const c=await tlkPcm(C,B,e); A.push(c.subarray(TLR.off,TLR.off+e[2])); } const n=A.reduce((s,a)=>s+a.length,0), b=new ArrayBuffer(44+n*2), v=new DataView(b), W=(o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); };
+  W(0,'RIFF'); v.setUint32(4,36+n*2,true); W(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,24000,true); v.setUint32(28,48000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); W(36,'data'); v.setUint32(40,n*2,true);
+  let o=44; for(const a of A) for(let i=0;i<a.length;i++,o+=2) v.setInt16(o,Math.max(-1,Math.min(1,a[i]))*32767,true); VX.url[k]=URL.createObjectURL(new Blob([b],{type:'audio/wav'})); VOX_DUR[k]=[n/24000,'t2r',0,0]; }
+{ const _sh=nbShow; nbShow=function(n,L,end){ const J=[]; if(TLR&&PG!=='f'&&VOX_PK.t2r&&lopt().voice!==0) for(const [b,t] of L){ if(b!=='B') continue; const w=tlkNb(n,b); if(VOX_DUR[voxKey(w,t)]) continue; const Q=tlkPieces(n,t); if(Q) J.push([w,t,Q]); else { const r=tlkRest(n,w,t); if(r) VOX_DUR[voxKey(w,t)]=VOX_DUR[voxKey(w,r)]; } }
+    if(!J.length) return _sh(n,L,end); TLK.nbWait=new Promise(ok=>tlkWhen('r',()=>Promise.all(J.map(j=>tlkJoin(...j))).catch(e=>console.warn('join',e)).then(ok))); const r=_sh(n,L,end); TLK.nbWait=null; return r; }; }
 //</TALK>

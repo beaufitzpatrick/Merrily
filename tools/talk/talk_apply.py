@@ -18,7 +18,7 @@ a="voxPack('p'); setTimeout(()=>voxPack('c'),1500); setTimeout(()=>voxPack('d'),
 if left==0 and a in s: s=s.replace(a,b)
 elif left and a in s: s=s.replace(a,a+' '+b)
 elif b not in s: sys.exit('FAIL voxLoadAll')
-js=open(H+'/talk.js',encoding='utf-8').read().strip().replace('/*TLK_PK*/{}',J(N['pk'])).replace('/*TLK_DUR*/{}',J(N['d']))
+js=open(H+'/talk.js',encoding='utf-8').read().strip().replace('/*TLK_PK*/{}',J(N['pk'])).replace('/*TLK_DUR*/{}',J(N['d'])).replace('/*TLK_PLACES*/null',J(json.load(open(H+'/talk_places.json'))))
 if '//<TALK>' in s: s=re.sub(r'//<TALK>.*?//</TALK>',lambda m:js,s,count=1,flags=re.S)
 else:
     if s.count('//</PIE>')!=1: sys.exit('FAIL no //</PIE> marker')
