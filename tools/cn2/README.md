@@ -9,3 +9,5 @@ Picture only. `python3 tools/cn2/cn2_apply.py index.html`, after `tools/cnl` and
 
 Walls and towpath count their pattern from every 64th metre (`vUV.x`), because the distance along the map is too large to draw fine joints from.
 `window.__NOC2=1` leaves the new walls, towpath and lawn blades out, for comparing.
+
+Second round, the same day: stone bridges in real blocks (surface 28, and 89 for the arch bridges that used to share the house stone, 80, which is unchanged), and wide water whose far ripples and silt no longer repeat in rows (`C2WN`, `C2WS`). Never put text inside what `fx_apply.py` inserted: it then inserts it twice.
