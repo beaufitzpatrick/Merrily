@@ -9,7 +9,7 @@ function fxIK(q,ps,Mh,F){ const PT=[[4,[-0.265,-0.12,0.155]],[5,[0.261,-0.2,0.02
     for(let it=0;it<(M[sd]?4:14);it++){ const p=ev(x), e=[T[0]-p[0],T[1]-p[1],T[2]-p[2]]; if(Math.hypot(e[0],e[1],e[2])<0.004) break; const J=x.map((v,i)=>{ const y=x.slice(); y[i]+=0.04; const r=ev(y); return [(r[0]-p[0])/0.04,(r[1]-p[1])/0.04,(r[2]-p[2])/0.04]; }); const A=[0,1,2].map(r=>[0,1,2].map(c=>J.reduce((s,j)=>s+j[r]*j[c],0)+(r===c?0.0025:0))), D3=(m)=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]), d=D3(A), s=[0,1,2].map(c=>D3(A.map((r,i)=>r.map((v,j)=>j===c?e[i]:v)))/d);
       x=x.map((v,i)=>clamp(v+clamp(J[i][0]*s[0]+J[i][1]*s[1]+J[i][2]*s[2],-0.5,0.5),LO[i],HI[i])); }
     M[sd]=x.slice(); KY.forEach((k,i)=>{ q[k]=q[k].slice(); q[k][sd]=base[i]+(x[i]-base[i])*w; }); } }
-function fxPose(q,ps,Mh,F){ if(ps.hy) q.hy=ps.hy; if(ps.hr) q.hr=ps.hr; if(ps.np) q.nod=(q.nod||0)+ps.np; if(ps.ln) q.lean=(q.lean||0)+ps.ln; if(ps.bd) q.bend=ps.bd; if(ps.ik) try{ fxIK(q,ps,Mh,F); }catch(e){} }
+function fxPose(q,ps,Mh,F){ if(ps.hy) q.hy=-ps.hy; if(ps.hr) q.hr=ps.hr; if(ps.np) q.nod=(q.nod||0)+ps.np; if(ps.ln) q.lean=(q.lean||0)+ps.ln; if(ps.bd) q.bend=ps.bd; if(ps.ik) try{ fxIK(q,ps,Mh,F); }catch(e){} }
 // ---- props kept for the menu only: they are not in his cupboards and never reach a saved game
 const fxFr=(F,ca,cb,cc,ang)=>{ const c_=Math.cos(ang), s_=Math.sin(ang); return (x,y,z)=>F(ca+x*c_-y*s_,cb+x*s_+y*c_,cc+z); };
 function fxInv(F,p){ const o=F(0,0,0), r=[0,0,0]; [[1,0,0],[0,1,0],[0,0,1]].forEach((u,i)=>{ const q=F(...u); r[i]=(p[0]-o[0])*(q[0]-o[0])+(p[1]-o[1])*(q[1]-o[1])+(p[2]-o[2])*(q[2]-o[2]); }); return r; }
