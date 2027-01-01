@@ -1,0 +1,7 @@
+// figaro studio: node fig.js page outdir "name:json;..." W H ; json {cam:[ds,l,h,ds2,l2,h2,fov], pose:{}, o:{}, rot, js}
+const H=require('./hs.js'),fs=require('fs');(async()=>{const [,,pg,out,list,W,HH]=process.argv;fs.mkdirSync(out,{recursive:true});const {b,p,errs}=await H.open(pg,{w:+W||480,h:+HH||640,ls:{'slowwater-world':'ll','merrily-cruise':'1','merrily-home':'1','slowwater-llstart':'ski'}});await p.waitForTimeout(2500);
+await p.evaluate(async()=>{__step(1);landAct('home');if(typeof glEnd==='function')glEnd();const P=PLACES.find(z=>z.id==='ski');S=newState('Merrily',0);S.T=(SEASON_LEN+3)*1440+600;startGame(false);__seed(777);S.x=P.x+2600;S.speed=0;S.dir=1;S.yaw=0;S.lat=0;S.moored=false;S.weather={type:'clear',until:1e12};walkers=[];animT=100;__step(3);for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,250));}__step(1);
+ // he stands alone on the cabin roof
+ GLR.mmReset();});
+for(const q of list.split(/;(?=\w+:)/)){const k=q.indexOf(':');const t0=Date.now();const d=await p.evaluate(j=>{if(j.js)eval(j.js);window.__STU=j;MM.live=true;MM.S=S;MM.sc={draw:'studio',x:j};MM.t=j.t||10;window.__PM=j.cam||[1.6,0,3.6,-1,0,2.7,16];draw();return document.getElementById('g').toDataURL('image/png')},JSON.parse(q.slice(k+1)||'{}'));fs.writeFileSync(out+'/'+q.slice(0,k)+'.png',Buffer.from(d.split(',')[1],'base64'));console.log(q.slice(0,k),Date.now()-t0);}
+console.log([...new Set(errs)].filter(e=>!/GPU|404/.test(e)).slice(0,6));await b.close();})()

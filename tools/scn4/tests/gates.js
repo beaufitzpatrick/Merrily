@@ -1,0 +1,11 @@
+// The photograph and the old runner: only when the saved journey itself has shown what they rest on. And the menu writes nothing to the save.
+const H=require('./h.js');(async()=>{const pg=process.argv[2]||'rc.html';const {b,p,errs}=await H.open(pg,{w:320,h:180});await p.waitForTimeout(3000);
+const r=await p.evaluate(()=>{ const out=[]; window.__MMKEEP=1; for(let i=0;i<4;i++) __step(1); const keep=localStorage.getItem(SAVEKEY);
+ const base=()=>JSON.parse(JSON.stringify(newState('Merrily',0))), T=(n,sv,ph,ru)=>{ if(sv===null) localStorage.removeItem(SAVEKEY); else localStorage.setItem(SAVEKEY,typeof sv==='string'?sv:JSON.stringify(sv)); const before=localStorage.getItem(SAVEKEY), c={}; for(const q of [{part:'e',wx:'clear'},{part:'g',wx:'clear'},{part:'a',wx:'clear'},{part:'n',wx:'rain'}]) for(let i=0;i<900;i++){ const x=mmPick(q); c[x.id]=(c[x.id]||0)+1; } const a=[!!c.photo,!!c.runner], ok=a[0]===ph&&a[1]===ru&&localStorage.getItem(SAVEKEY)===before; out.push((ok?'ok ':'FAIL ')+n+' photo '+(c.photo||0)+' runner '+(c.runner||0)+' of 3600, ids '+Object.keys(c).length+(c.chair||c.empty?' CHAIR!':'')); };
+ T('no save',null,false,false); T('fresh journey',base(),false,false); T('broken save','{"cruise":{"way":',false,false); T('a list','[1,2]',false,false); T('a number','7',false,false);
+ let s=base(); s.cruise=Object.assign(s.cruise||{},{way:{off:1}}); T('after the ashes talk',s,true,false);
+ s=base(); s.life=s.life||{}; s.life.war=Object.assign(s.life.war||{},{mem:['wedding']}); T('another memory',s,true,false);
+ s=base(); s.life=s.life||{}; s.life.war=Object.assign(s.life.war||{},{mem:['fells']}); T('memory of the fells',s,true,true);
+ s=base(); s.life=s.life||{}; s.life.war=Object.assign(s.life.war||{},{mem:'fells'}); T('memory list damaged',s,false,false);
+ if(keep===null) localStorage.removeItem(SAVEKEY); else localStorage.setItem(SAVEKEY,keep); out.push('scenes '+MMSC.length+' ids unique '+(new Set(MMSC.map(q=>q.id)).size===MMSC.length)+', drawn '+MMSC.every(q=>typeof FXSC_ok(q)==='string')); return out; function FXSC_ok(q){ return MMCAM[q.cam]||q.cam==='sun'||q.cam?'y':0; } });
+console.log(r.join('\n')); console.log(errs.filter(e=>!/GPU stall/.test(e)).slice(0,4)); await b.close(); })();
