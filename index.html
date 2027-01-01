@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merrily</title>
+<meta name="claude:search" content="A narrowboat simulation game in the browser. The player steers a small traditional boat along the canals of northern England, works locks, shops and moors in towns, and follows a story told in pictures and voices, ending with a walk over the Lake District fells. Lifelike 3D landscape with weather and seasons. Canal boat simulator, story game, walking game.">
 <style>
   :root { --ink:#f3ead8; --panel:rgba(22,28,24,.82); --edge:rgba(255,240,210,.18); --accent:#e3b55b; --good:#8fc46a; --bad:#e0705a; }
   * { box-sizing:border-box; }
@@ -545,7 +546,7 @@ function tick(dt, sleeping){ // dt in game-minutes
   for(let i=0;i<LOCKS.length;i++) updateLock(i,SB?dt*5:dt);
 }
 function meal(n){ if(n==='Supper'&&S.cookedT!=null&&S.T-S.cookedT<6*60) return; // already cooked dinner
-  if(S.food>0){ S.food--; if(R()<.25) log(pick([n+' on the roof in the '+(sunlight()>0?'sun':'dark')+'.',n+': something warming in one pan.',n+' with a view of the towpath.',n+' while a moorhen watches.'])); }
+  if(S.food>0){ S.food--; if(R()<.25) log(pick([n+' on the roof'+(sunlight()<=0?' in the dark':S.weather&&S.weather.type==='clear'?' in the sun':S.weather&&/rain|snow/.test(S.weather.type)?', under the umbrella':'')+'.',n+': something warming in one pan.',n+' with a view of the towpath.',n+' while a moorhen watches.'])); }
   else { S.happy=clamp(S.happy-6,0,100); S.energy=clamp(S.energy-6,0,100); log('No food in the cupboard for '+n.toLowerCase()+'. You go hungry.','warn'); }
 }
 function hourly(){
@@ -571,10 +572,10 @@ function newDay(){
   if(d===SEASON_LEN*4+1) achieve('winter');
   if(seasonIdx()===3 && R()<.3){ S.iceUntil=S.T+7*60+R()*5*60; log('A hard frost overnight. The canal has iced over this morning.','warn'); }
   // expired deliveries
-  for(const dl of S.deliveries){ if(!dl.late && d>dl.due){ dl.late=1; dl.pay=Math.round(dl.pay*0.5); log('Your parcel for '+PL(dl.to).name+' is late. They will only pay half.','warn'); } }
+  for(const dl of S.deliveries){ if(!dl.late && d>dl.due){ dl.late=1; dl.pay=Math.round(dl.pay*0.5); log('Your parcel for '+plTo(dl)+' is late. They will only pay half.','warn'); } }
   if(S.up.paint && R()<.4) log('You catch sight of the paintwork in the morning light and smile.');
 }
-const PL=id=>PLACES.find(p=>p.id===id);
+const PL=id=>PLACES.find(p=>p.id===id); const plTo=d=>{ const p=PL(d.to); return p?p.name:d.toN||'a town on the other canal'; };
 
 // ---------- locks ----------
 function updateLock(i,dt){
@@ -919,7 +920,7 @@ function physics(dt){ // dt game-minutes
   // lock visits for etiquette & counting
   const li=nearLock();
   if(S.lockVisit && S.lockVisit.i!==li){ const v=S.lockVisit, k=LOCKS[v.i], s=S.locks[v.i]; const side=Math.sign(S.x-(k.x0+CHAMBER/2));
-    if(side!==v.side){ try{ cutLockLeft(v.i,li); }catch(e){ console.warn('cut',e); } S.stats.locks++; achieve('firstLock'); log('Through '+k.name+'. ('+S.stats.locks+(SB?' lock chambers':LT?' of 17 locks':' of 91 locks')+' worked)','good');
+    if(side!==v.side){ try{ cutLockLeft(v.i,li); }catch(e){ console.warn('cut',e); } S.stats.locks++; achieve('firstLock'); log('Through '+k.name+'. ('+ptLocks()+(SB?' lock chambers':LT?' of 17 locks':' of 91 locks')+' worked)','good');
       if(!(li>=0&&LOCKS[li].g0===k.g0&&li!==v.i) && (s.tLo||s.tHi||s.pLo||s.pHi)){ S.happy=clamp(S.happy-3,0,100); log('A passing boater tuts: you left the gates open or paddles up behind you.','warn'); }
     }
     S.lockVisit=null; }
@@ -976,7 +977,7 @@ function act(a,arg){
       case 'lift': liftTry(); break;
     case 'pub': if(S.foot&&S.foot.who==='f'){ if(p) figPie(p); break; } if(pubCan()){ pubEnter(p); break; } if(!need(14)) return; S.money-=crq(14); simulate(120,false); if(S.bike&&S.bike.w&&S.foot&&Math.hypot(S.bike.s-S.foot.s,S.bike.l-S.foot.l)<40&&S.bike.wh<EB.cap){ const add=Math.min(EB.cap-S.bike.wh,300); S.bike.wh+=add; log('The landlord lets you plug the bike battery in behind the bar: '+Math.round(add)+' Wh over two hours.'); } S.happy=clamp(S.happy+12,0,100); S.energy=clamp(S.energy+6,0,100); log(pick(['A pie and a pint at the '+pubName(p)+'. The locals talk about the old working boats.','Quiz night at the '+pubName(p)+'. Your team comes third.','A ploughman\'s by the fire in the '+pubName(p)+'.','Folk music at the '+pubName(p)+'. Someone plays the melodeon badly and beautifully.']),'good'); if(R()<.3){ S.money+=crq(10); log('Someone buys your round. Boaters look after each other.'); } break;
     case 'shift': { const j=todaysJobs(p)[arg]; if(!j) return; if(S.energy<j.e) return say('Arthur is too tired to go along with Figaro today.'); if(S.jobDay[p.id+day()+'_'+arg]) return say('Figaro already did that one today.'); S.jobDay[p.id+day()+'_'+arg]=1; simulate(j.h*60,false); S.energy=clamp(S.energy-j.e,0,100); { const bn=j.pay?Math.round(j.pay*0.1*Math.min(3,revFame())):0; S.money+=crq(j.pay+bn); S.stats.earned+=j.pay+bn; if(bn) log('They know you from the Courier: '+fmtMoney(bn)+' extra.','good'); } if(j.happy) S.happy=clamp(S.happy+j.happy,0,100); log('Figaro takes the job. '+j.n+(j.pay?': he earns '+fmtMoney(j.pay)+' for the boat.':': no pay, but he is pleased with himself.'),'good'); revAdd(p,j.n); if(PERI){ if(S.foot) S.jobTrip=1; else { try{ liftBack(false,true); }catch(e){} } } break; }
-    case 'take': { const o=deliveryOffers(p)[arg]; if(!o) return; if(S.deliveries.length>=3) return say('No room for more parcels on board.'); S.deliveries.push({...o}); S.jobDay['dl'+p.id+day()+'_'+arg]=1; log('Took a parcel for '+PL(o.to).name+', due by day '+o.due+' ('+fmtMoney(o.pay)+').'); break; }
+    case 'take': { const o=deliveryOffers(p)[arg]; if(!o) return; if(S.deliveries.length>=3) return say('No room for more parcels on board.'); S.deliveries.push({...o,toN:PL(o.to).name}); S.jobDay['dl'+p.id+day()+'_'+arg]=1; log('Took a parcel for '+PL(o.to).name+', due by day '+o.due+' ('+fmtMoney(o.pay)+').'); break; }
     case 'upgrade': { const u=UPGRADES.find(u=>u.id===arg); if(!u) return; if(!need(u.cost)) return; S.money-=crq(u.cost); simulate(u.id==='blacking'?8*60:4*60,false); if(u.id==='blacking') S.hull=100; else S.up[u.id]=1; log('Boatyard: '+u.name+' done.','good'); if(u.id==='solar') achieve('solar'); if(u.id==='tank') S.water=Math.min(S.water,500); break; }
     case 'repair': { const c=Math.round((100-S.hull)*2.2); if(!need(c)) return; S.money-=crq(c); simulate(180,false); S.hull=Math.min(100,S.hull+Math.min(40,100-S.hull)); log('Patched up the hull ('+fmtMoney(c)+').','good'); break; }
   }
@@ -5844,7 +5845,7 @@ void main(){ vec2 uv=vec2(vW.x/16000.,1.-vW.z/16000.); float wm=texture(uHT,uv).
   vec3 H=normalize(uSunDir+V); c+=uSunCol*pow(max(dot(N,H),0.),220.)*2.2*uSunVis*shadow(vW,vec3(0.,0.3,0.)); c+=uSunCol*pow(max(dot(N,H),0.),30.)*0.2*uSunVis*(0.5+texture(uNoise,q*1.7+uTime*vec2(0.05,0.03)).r); /* a broad silver path of light toward the sun */
   c=mix(c,vec3(0.75,0.8,0.84)*(uAmbSky+uSunCol*0.4),uIce*0.85);
   float edge=smoothstep(0.,0.06,depth); c=mix(body*amb*1.6+rc*0.1,c,edge);
-  { float lap=sin(uTime*1.25+texture(uNoise,q*0.045).r*6.28)*0.5+0.5; float sf=(1.-smoothstep(0.01,0.05+0.09*lap*(0.4+gust),depth))*smoothstep(0.4,0.72,texture(uNoise,q*1.4+uTime*0.025).g)*smoothstep(0.,0.012,depth)*(1.-uIce); c=mix(c,vec3(0.88,0.91,0.93)*(amb*1.6+uSunCol*0.3),sf*0.65*nearW); } // the water laps at the shore
+  { float lap=sin(uTime*1.25+texture(uNoise,q*0.045).r*6.28)*0.5+0.5; float sf=(1.-smoothstep(0.005,0.035+0.05*lap*(0.4+gust),depth))*smoothstep(0.38,0.80,texture(uNoise,q*0.9+uTime*0.012).g*0.45+texture(uNoise,q*5.3-uTime*0.02).r*0.55)*smoothstep(0.,0.012,depth)*(1.-uIce)*0.22; c=mix(c,vec3(0.88,0.91,0.93)*(amb*1.6+uSunCol*0.3),sf*0.65*nearW); } // the water laps at the shore
   c=fog(c,vW); o=vec4(tone(c),1.); }`;
 let P_l3t=null, P_l3w=null;
 R_.l3Init=function(IM,D){ // IM: decoded images {h,n,za,zb,zc,ma,mb,mc,md} (HTMLImageElement); D: vectors from vec.json
@@ -7321,7 +7322,7 @@ function hbTick(){ if(!S) return; const st=hbSt(); try{ elTick(); }catch(e){ if(
   if(!S.cr14){ S.cr14=1; S.money*=CRK; }
   { const d=day(); if(S.credDay==null) S.credDay=d; else if(d>S.credDay){ const n=d-S.credDay; S.credDay=d; S.money+=100*CRK*n; try{ log(100*n+' credits came into the account this morning.'); }catch(e){} } }
   if(st.solar&&S.T-(st.lt||0)>=30){ st.lt=S.T; const hr=(S.T/60)%24; if(hr>8&&hr<17) S.battery=Math.min(100,S.battery+st.solar); }
-  if(!HB){ const h=hbNear(170); if(h&&st.ann!==h.i+'_'+day()&&!S.foot){ st.ann=h.i+'_'+day(); log('An Honesty Box stall stands on the towpath ahead, midway between '+h.a+' and '+h.b+'. Slow down beside it and Figaro will do the shopping.'); toast('Honesty Box ahead: slow down beside it to shop'); } return; }
+  if(!HB){ const h=hbNear(170); if(h&&st.ann!==h.i+'_'+day()&&!S.foot&&!(st.annI===h.i&&S.T-(st.annT||-1e9)<900)){ st.annI=h.i; st.annT=S.T; st.ann=h.i+'_'+day(); log('An Honesty Box stall stands on the towpath ahead, midway between '+h.a+' and '+h.b+'. Slow down beside it and Figaro will do the shopping.'); toast('Honesty Box ahead: slow down beside it to shop'); } return; }
   if(Math.abs(HB.h.s-S.x)>75||S.foot){ hbClose(); return; }
   /* Beau 2026-12-06 2:37 PM: "With the honesty box dialogue, can you have the text be narrated?" Each line is spoken (ElevenLabs: Figaro and the narrator as on Level 3, the stall robot "Retro Robot") and the next line waits for it */
   const now=performance.now(); if(HB.next==null) HB.next=now; if(HB.shown<HB.lines.length&&now>=HB.next){ const ln=HB.lines[HB.shown]; HB.shown++; hbDraw(); const k=hbHk(ln[0]+'|'+ln[1]), du=HBVOX[k]; HB.next=now+(du?du*1000+450:1100); if(du&&!hbMuted()){ try{ if(!HB.au) HB.au=new Audio(); HB.au.src='audio/hb/'+k+'.mp3'; HB.au.volume=0.95; HB.au.play().catch(()=>{}); }catch(e){} } }
@@ -7442,10 +7443,10 @@ function drawMap(){
   for(const p of PLACES){ const [x,y]=mapXY(p.m); mc.fillStyle=S.visited[p.id]?'#e3b55b':'#a09a88'; mc.beginPath(); mc.arc(x,y,p.big?3:2,0,7); mc.fill(); if(p.big){ mc.fillStyle='rgba(243,234,216,.85)'; mc.fillText(p.short||p.name,clamp(x,22,w-18),y+(p.id==='ski'||p.id==='bnl'||p.id==='bla'||p.id==='fiv'||p.id==='bin'?-6:12)); } }
   if(S.quest){ const [x,y]=mapXY(mi(S.quest.x)), pu=0.5+0.5*Math.sin(performance.now()/260); mc.strokeStyle='rgba(255,205,110,'+(0.55+0.45*pu)+')'; mc.lineWidth=2.5; mc.beginPath(); mc.arc(x,y,6+3*pu,0,7); mc.stroke(); mc.fillStyle='#ffd27a'; mc.beginPath(); mc.arc(x,y,2.2,0,7); mc.fill(); }
   { const KO={shop:[0,-9],fuel:[-9,-9]}, lg=[]; for(const k in KO){ const hl=svcShow(k); if(hl) lg.push(k); for(const q of svcPts(k)){ const [x,y]=mapXY(mi(q.s)), r=hl?3:2; mc.globalAlpha=hl?1:0.8; mc.fillStyle=SVCF[k].col; mc.strokeStyle='#fff'; mc.lineWidth=1; mc.fillRect(x+KO[k][0]-r,y+KO[k][1]-r,r*2,r*2); mc.strokeRect(x+KO[k][0]-r,y+KO[k][1]-r,r*2,r*2); } } mc.globalAlpha=1;
-    let lx=6; mc.textAlign='left'; for(const k of lg){ const t=SVCF[k].lc; mc.fillStyle=SVCF[k].col; mc.fillRect(lx,h-12,6,6); lx+=9; mc.fillStyle='rgba(243,234,216,.85)'; mc.fillText(t,lx,h-6); lx+=mc.measureText(t).width+8; } mc.textAlign='center'; }
-  for(const d of S.deliveries){ const [x,y]=mapXY(PL(d.to).m); mc.strokeStyle='#8fc46a'; mc.lineWidth=1.5; mc.beginPath(); mc.arc(x,y,5.5,0,7); mc.stroke(); }
+    let lx=w-6; mc.textAlign='left'; for(const k of lg) lx-=mc.measureText(SVCF[k].lc).width+17; for(const k of lg){ const t=SVCF[k].lc; mc.fillStyle=SVCF[k].col; mc.fillRect(lx,h-12,6,6); lx+=9; mc.fillStyle='rgba(243,234,216,.85)'; mc.fillText(t,lx,h-6); lx+=mc.measureText(t).width+8; } mc.textAlign='center'; }
+  for(const d of S.deliveries){ if(!PL(d.to)) continue; const [x,y]=mapXY(PL(d.to).m); mc.strokeStyle='#8fc46a'; mc.lineWidth=1.5; mc.beginPath(); mc.arc(x,y,5.5,0,7); mc.stroke(); }
   const [bx,by]=mapXY(mi(S.x)); mc.fillStyle='#ff6a4a'; mc.beginPath(); mc.arc(bx,by,4,0,7); mc.fill(); mc.strokeStyle='#fff'; mc.lineWidth=1; mc.stroke();
-  mc.fillStyle='rgba(243,234,216,.6)'; mc.textAlign='left'; mc.fillText(SB?(SK?'Skipton':'Saltaire to Bingley')+' · mile '+mi(S.x).toFixed(1)+' · '+Math.round(waterLevelAt(S.x))+' m above sea':(LT?'Burscough to Tewitfield · mile '+Math.round(clamp(mi(S.x),0,58))+' of 58 · '+S.stats.locks+'/17 locks':'Mile '+Math.round(clamp(mi(S.x),0,127))+' of 127 · '+S.stats.locks+'/91 locks'),6,12);
+  mc.fillStyle='rgba(243,234,216,.6)'; mc.textAlign='left'; mc.fillText(SB?(SK?'Skipton':'Saltaire to Bingley')+' · mile '+mi(S.x).toFixed(1)+' · '+Math.round(waterLevelAt(S.x))+' m above sea':(LT?(mc.fillText(ptLocks()+'/17 locks',6,24),'Mile '+Math.round(clamp(mi(S.x),0,58))+' of 58'):'Mile '+Math.round(clamp(mi(S.x),0,127))+' of 127 · '+S.stats.locks+'/91 locks'),6,12);
   if(SB){ mc.fillStyle='#e8e0cc'; for(const w of WINDS){ const [x,y]=mapXY(mi(w)); mc.beginPath(); mc.arc(x,y,1.6,0,7); mc.stroke(); } }
 }
 
@@ -7464,7 +7465,7 @@ function updateHUD(force){ try{ if(S) questDraw(); }catch(e){}
   document.getElementById('money').textContent=fmtMoney(S.money);
   let html='<div class="sect">You & the boat</div>';
   for(const [n,f,mx,fmt] of statDefs){ const raw=f(); const pct=clamp(raw/mx*100,0,100); const col= pct<20?'var(--bad)':pct<40?'#d8b04a':'var(--good)'; const v= n==='Toilet'? 'Toilet' : n; html+=`<div class="stat" data-tip="${STAT_TIPS[n]||''}"><span>${n==='Toilet'?'Cassette':n}</span><div class="bar"><i style="width:${pct}%;background:${col}"></i></div><b>${fmt(raw)}</b></div>`; }
-  html+=`<div class="sect">Stores</div><div class="inv"><span data-tip="${STAT_TIPS.food}">🍞 ${S.food} meals</span><span data-tip="${STAT_TIPS.coal}">⛏ ${S.coal.toFixed(1)} coal</span><span data-tip="${STAT_TIPS.blanks}">🎨 ${S.blanks} blanks</span><span data-tip="${STAT_TIPS.crafts}">🏺 ${S.crafts} painted</span>${S.deliveries.length?`<span>📦 ${S.deliveries.length} parcel${S.deliveries.length>1?'s':''}</span>`:''}</div>
+  html+=`<div class="sect">Stores</div><div class="inv"><span data-tip="${STAT_TIPS.food}">🍞 ${S.food} meal${S.food===1?'':'s'}</span><span data-tip="${STAT_TIPS.coal}">⛏ ${S.coal.toFixed(1)} coal</span><span data-tip="${STAT_TIPS.blanks}">🎨 ${S.blanks} blanks</span><span data-tip="${STAT_TIPS.crafts}">🏺 ${S.crafts} painted</span>${S.deliveries.length?`<span>📦 ${S.deliveries.length} parcel${S.deliveries.length>1?'s':''}</span>`:''}</div>
   <div class="inv" style="margin-top:6px;opacity:.7">${S.stove?'<span>🔥 stove lit</span>':''}${S.headlight?'<span>💡 headlight</span>':''}${S.weed?'<span style="color:#f0b090">weed on prop</span>':''}</div>`;
   document.getElementById('statsBox').innerHTML=html;
   // throttle
@@ -7529,9 +7530,10 @@ function panelHTML(){
     const going = (S.speed>=0?1:-1)*(k.up?1:-1)>0?'up':'down';
     const lvlTxt= eq(s.c,k.lo)?'empty (level with the bottom)': eq(s.c,k.hi)?'full (level with the top)': (s.pHi?'filling…':s.pLo?'emptying…':'part-full');
     h+=`<h3>${k.gn>1?k.flight+': chamber '+(li-k.g0+1)+' of '+k.gn:k.name}</h3><div class="sub">${k.gn>1?'Staircase lock '+k.num+'. ':''}Rise ${(k.hi-k.lo).toFixed(1)} m. ${k.gn>1?'This chamber':'The lock'} is <b>${lvlTxt}</b>.</div>`;
+    h+=`<div class="sub" style="margin:6px 0;color:#f0dfb4">${S.auto&&!S.moored&&!S.foot?"Figaro is working the lock. Press T to take the tiller and do it yourself.":lockHint(li)}</div>`;
     h+=`<div>${btn(`<kbd>1</kbd>${s.tLo?'Close':'Open'} bottom gates`,'lock','gLo')}${btn(`<kbd>2</kbd>${s.tHi?'Close':'Open'} top gates`,'lock','gHi')}</div>`;
     h+=`<div>${btn(`<kbd>3</kbd>${s.pLo?'Drop':'Raise'} bottom paddles`,'lock','pLo')}${btn(`<kbd>4</kbd>${s.pHi?'Drop':'Raise'} top paddles`,'lock','pHi')}</div>`;
-    h+=`<div class="sub" style="margin-top:6px">${lockHint(li)}</div>`; h+=cutLockBtns(li);
+    h+=cutLockBtns(li);
     return h;
   }
   if(!S.moored){
@@ -7545,7 +7547,7 @@ function panelHTML(){
     h+='<!--pg:Boat-->'; h+=btn(`<kbd>T</kbd>${S.auto?'Take the tiller yourself':PERI?'Let Figaro steer':'Let the driver steer'}`,'auto');
     h+=btn(`<kbd>F</kbd>${SB?'Time ×'+S.ffwd:S.ffwd>1?'Normal speed':'Fast-forward'}`,'ffwd'); h+=btn(`<kbd>[ ]</kbd>Clock ×${CLKS[CLKI]}`,'clk'); h+=btn('Music '+(gmWanted()?'on':'off'),'gmus'); h+='<!--pg:Settings-->'; h+=btn(`<kbd>U</kbd>Sound ${SND.on?'on':'off'}`,'snd'); if(PERI) h+=btn('Chatter: '+DUO_NAMES[duoLevel()],'duo');
     h+=btn(`<kbd>V</kbd>${CAMN[camMode()]}`,'view'); h+='<!--pg:Below deck-->'+btn('<kbd>I</kbd>Go below','below'); if(PERI&&camMode()!==14&&!S.peri.onRoof) h+='<!--pg:Outside-->'+btn('Sit on the roof','obs'); h+='<!--pg:Settings-->'; h+=btn('Bridge camera '+(S.brCam===0?'off':'on'),'brcam'); h+=btn('Graphics: '+['Performance','High','Ultra','Cinematic'][S.gq==null?1:S.gq],'gq'); 
-    if(S.deliveries.length) h+=`<!--pg:Boat--><div class="sub" style="margin-top:6px">Parcels: ${S.deliveries.map(d=>d.what+' → '+PL(d.to).name+' (day '+d.due+')').join('; ')}</div>`;
+    if(S.deliveries.length) h+=`<!--pg:Boat--><div class="sub" style="margin-top:6px">Parcels: ${S.deliveries.map(d=>d.what+' → '+plTo(d)+' (day '+d.due+')').join('; ')}</div>`;
     return albumize(h);
   }
   const p=placeNear(S.x); const hr=hourF();
@@ -7972,7 +7974,7 @@ const SVCF={elsan:{n:'Elsan point',lc:'Elsan',sign:['ELSAN','Sanitary station'],
  shop:{n:'food shop',lc:'Food',sign:['SHOP','Groceries · coal'],col:'#e0a040',sub:'#f3cf8a',sq:'amber',low:()=>S.food<=4,lvl:()=>S.food+' meal'+(S.food===1?'':'s')+' aboard',use:'press E to buy groceries',plan:'buy groceries'},
  fuel:{n:'diesel point',lc:'Diesel',sign:['DIESEL','Fuel · coal · gas'],col:'#d9483b',sub:'#f4a79c',sq:'red',low:()=>S.diesel<=40,lvl:()=>'Diesel '+Math.round(S.diesel)+' of 120 L',use:'press E to fill the tank (the pump hose reaches about 25 m, so moor close) or carry a 20 L can',plan:'fill the diesel tank'}};
 function svcPts(k){ const o=[]; for(const p of PLACES){ if(!p[k]||p.x==null||p.x<END0+50||p.x>END1-50) continue; const q=servicePts(p).find(q=>q.k===k); if(q) o.push(q); } return o; }
-function svcNear(k,s){ s=s==null?(S.foot?S.foot.s:S.x):s; let best=null, bd=1e12; for(const q of svcPts(k)){ const d=Math.abs(q.s-s); if(d<bd){ bd=d; best=q; } } return best?{q:best,p:best.p,d:bd,east:best.s>s}:null; }
+function svcNear(k,s){ const ab=s==null&&!S.foot; s=s==null?(S.foot?S.foot.s:S.x):s; let best=null, bd=1e12, bc=1e12; for(const q of svcPts(k)){ const d=Math.abs(q.s-s), c=d+(ab&&(q.s-s)*(S.dir||1)<-150?400:0); if(c<bc){ bc=c; bd=d; best=q; } } return best?{q:best,p:best.p,d:bd,east:best.s>s}:null; }
 function svcWhere(k,s){ const e=svcNear(k,s); if(!e) return ''; const E_=SB?['east','west']:LT?['toward Tewitfield','toward Burscough']:['toward Leeds','toward Liverpool']; if(e.d<15) return 'right here, at '+(e.p.short||e.p.name); return (e.d<1000?Math.round(e.d/10)*10+' m':(e.d/1000).toFixed(1)+' km')+' '+(e.east?E_[0]:E_[1])+', at '+(e.p.short||e.p.name); }
 function svcShow(k){ return !!S&&!!SVCF[k]&&(SVCF[k].low()||!!(S.quest&&S.quest.k===k)); }
 function svcX(k,p){ const q=p&&p.id&&servicePts(p).find(q=>q.k===k); return q?q.s:p.x; }
@@ -7982,7 +7984,7 @@ function svcLine(k,p){ const F=SVCF[k], st=`style="color:${F.sub};font-size:12px
   return `<div ${st}>${F.lvl()}. ${p?'There is no '+F.n+' in '+(p.short||p.name)+'. ':''}Nearest ${F.n}: ${svcWhere(k)}. Look for ${sg}${k==='shop'||k==='fuel'?' and the '+F.sq+' square on the corner map':''}.</div>`+(planned||!qp?'':btn('Plan it: '+F.plan+' at '+(qp.short||qp.name),'svcplan',k)); }
 function svcLines(p,skip){ return ['water','shop','fuel','elsan'].filter(k=>k!==skip).map(k=>svcLine(k,p)).join(''); }
 function svcWarn(k){ if(S&&S.zz) return; const F=SVCF[k], e=svcNear(k), what={elsan:'The cassette is '+Math.round(S.cassette)+'% full',water:'The water tank is down to '+Math.round(S.water)+' litres',shop:S.food<=0?'There is no food aboard':'We are down to '+S.food+' meal'+(S.food===1?'':'s'),fuel:'The diesel tank is down to '+Math.round(S.diesel)+' litres'}[k];
-  log('Figaro: "'+what+', Arthur. '+(e?'The nearest '+F.n+' is '+svcWhere(k)+'. Look for the '+F.sign[0]+' sign on its tall post by the towpath, or ask me (C) and I will take us there.':'There is no '+F.n+' on this stretch.')+'"','warn'); toast(what+'. Nearest '+F.n+': '+(e?svcWhere(k):'none on this stretch')); }
+  log('Figaro: "'+what+', Arthur. '+(e?'The next '+F.n+' is '+svcWhere(k)+'. Look for the '+F.sign[0]+' sign on its tall post by the towpath, or ask me (C) and I will take us there.':'There is no '+F.n+' on this stretch.')+'"','warn'); toast(what+'. Nearest '+F.n+': '+(e?svcWhere(k):'none on this stretch')); }
 // Figaro speaks up twice as each runs low (cassette 75% and 92%, water 30% and 12%, food 3 meals and 1, diesel 36 L and 15 L), and again after it has been sorted out
 function svcWarnCheck(){ const w=S._svw||(S._svw={}), c=waterCap(), lv={elsan:[S.cassette>=75,S.cassette>=92,S.cassette<40],water:[S.water<=c*0.3,S.water<=c*0.12,S.water>=c*0.6],shop:[S.food<=3,S.food<=1,S.food>=6],fuel:[S.diesel<=36,S.diesel<=15,S.diesel>=70]};
   for(const k in lv){ const [a,b,ok]=lv[k]; if(ok) w[k]=0; else if(a&&!w[k]){ w[k]=1; setTimeout(()=>svcWarn(k),0); } else if(b&&w[k]===1){ w[k]=2; setTimeout(()=>svcWarn(k),0); } } }
@@ -9765,7 +9767,7 @@ function pubDo(arg){ const P=PUB; if(!P) return; lastPanel='';
   if(arg==='leave') return pubLeave();
   if(arg==='ask'){ P.menu=1; return updateHUD(true); }
   if(arg==='leave0'){ P.menu=0; return updateHUD(true); }
-  if(PUB_MENU.some(m=>m[0]===arg)){ if(S.money<PUBR.price){ return say("You can't afford that."); } S.money-=crq(PUBR.price); P.dish=arg; P.plate=(PUB_MENU.find(m=>m[0]===arg)||[])[2]||'pie'; P.menu=0; P.st='toseat'; log('"'+PUB_MENU.find(m=>m[0]===arg)[1]+' and a pint of bitter. That\'s '+PUBR.price+' pounds, love. Sit yourself at '+PUBR.tabTxt+'. I\'ll bring it over."','good'); return updateHUD(true); }
+  if(PUB_MENU.some(m=>m[0]===arg)){ if(S.money<PUBR.price){ return say("You can't afford that."); } S.money-=crq(PUBR.price); P.dish=arg; P.plate=(PUB_MENU.find(m=>m[0]===arg)||[])[2]||'pie'; P.menu=0; P.st='toseat'; log('"'+PUB_MENU.find(m=>m[0]===arg)[1]+' and a pint of bitter. That\'s '+fmtMoney(PUBR.price)+', love. Sit yourself at '+PUBR.tabTxt+'. I\'ll bring it over."','good'); return updateHUD(true); }
   if(arg==='sit'){ P.st='sit'; P.a=PUBR.seat.a; P.b=PUBR.seat.b; P.phi=PUBR.seat.phi; P.pit=-0.42; P.sv=0.001; log('You settle in with your back to the wall. '+({inn:'The inglenook crackles.',alehouse:'Somebody is doing the crossword out loud.',barn:'The long room hums.',modern:'A boat slides past the window.',cottage:'The range ticks.',local:'The darts start up.',lake:'The fire ticks.'})[PUBR.sty]); return updateHUD(true); }
   if(arg==='stand'){ P.st=P.ate?'done':'toseat'; P.b=PUBR.stand.b; P.a=PUBR.stand.a; P.phi=0; P.pit=-0.04; return updateHUD(true); }
   if(arg==='eat'){ if(!P.onT||P.ate) return; P.ate=1; simulate(40,false); if(S.bike&&S.bike.w&&S.foot&&S.bike.wh<EB.cap){ const add=Math.min(EB.cap-S.bike.wh,300); S.bike.wh+=add; log('The landlord lets you plug the bike battery in behind the bar: '+Math.round(add)+' Wh.'); } S.happy=clamp(S.happy+9,0,100); S.energy=clamp(S.energy+6,0,100);
@@ -9937,7 +9939,7 @@ function crzCheck(ox){
 }
 function crzGo(w,m,dir,turn){ if(CRZ.busy) return; CRZ.busy=true; crzBanner('');
   const sv=JSON.parse(JSON.stringify(S)); const cr=sv.cruise; cr.locks=cr.locks||{}; cr.locks[WORLD]=sv.locks; sv.locks=null;
-  let sp=sv.speed, th=sv.throttle; if(turn){ sp=Math.min(Math.abs(sp),1.2)*Math.sign(sp||1); th=Math.min(th,0.35); }
+  let sp=sv.speed, th=sv.throttle; if(turn){ sp=Math.min(Math.abs(sp),1.2)*Math.sign(sp||1); if(!sv.auto) th=Math.min(th,0.35); }
   cr.hand={w,m,dir,sp,th,turn:!!turn,from:WORLD}; cr.branch=null; crzReload(sv); }
 function crzReload(sv){ CRZ.busy=true; const w=sv.cruise.w=sv.cruise.hand?sv.cruise.hand.w:sv.cruise.w; crzFade(w,WORLD,true);
   // after this frame's physics and tick have finished: write the journey, stop the live game (so nothing saves over it) and reload
@@ -11587,7 +11589,7 @@ function duoHear(msg,cls){ try{ if(cls!=='duo') phoneHear(msg); }catch(e){} if(!
   for(const [re,ev,sk] of DUO_HEAR){ if(!re.test(msg)) continue; try{ warNote(ev); }catch(e){} try{ questNote(ev); }catch(e){} if(sk) d.skill=Math.max(0,Math.min(100,d.skill+sk));
     if(ev==='bump'||ev==='gate'||ev==='moored_boat'||ev==='nodiesel'||ev==='hungry'||ev==='rain'||ev==='snow'||ev==='frost') d.grump=Math.min(100,d.grump+5);
     if(ev==='pub'||ev==='tea'||ev==='sun'||ev==='roof'||ev==='moor') d.grump=Math.max(0,d.grump-4);
-    let ctx=null; if(ev==='wildlife'){ const m=msg.match(/^New sighting: (?:an? )?([^.!,(]+)/i); const an=m?m[1].trim().toLowerCase():'heron'; ctx={animal:an,Animal:(/^[aeiou]/.test(an)?'An ':'A ')+an}; }
+    let ctx=null; if(ev==='wildlife'){ const m=msg.match(/^New sighting: (?:an? )?([^.!,(]+)/i); const an=m?m[1].trim().toLowerCase():'heron'; ctx={animal:an,Animal:/[^s]s$/.test(an)?an[0].toUpperCase()+an.slice(1):(/^[aeiou]/.test(an)?'An ':'A ')+an}; }
     if(ev==='landmark'){ const m=msg.match(/^You reach (.*?)\. Added/); ctx={landmark:m?m[1]:'This',place:'sal'}; }
     if(ev==='tea') arthAct('tea',150); if(ev==='wildlife'||ev==='landmark') arthGest('point',arthSpot(Math.random()<0.5?-1:1,18),3.8,true);
     if(ev==='folk'&&d.bond>=30&&d.play-d.merRT>1500&&Math.random()<0.5&&duoTalk('merrilytune',ctx)) return;
@@ -13524,7 +13526,7 @@ function mmPick(o){ const seen=mmJ('merrily-menu-seen',[]), ok=MMSC.filter(q=>(!
   const w=L.map(q=>{ const i=seen.indexOf(q.id); return MMTONE[q.tone]/n[q.tone]*(i<0?1:i===0?0.04:i===1?0.2:i===2?0.45:0.8); }); let r=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<L.length;i++){ r-=w[i]; if(r<=0) return L[i]; } return L[L.length-1]; }
 function mmSeen(id){ const s=mmJ('merrily-menu-seen',[]).filter(q=>q!==id); s.unshift(id); mmLS('merrily-menu-seen',JSON.stringify(s.slice(0,6))); }
 function mmBegin(){ const sv=loadSave(), done=mmDone(), shown=mmJ('merrily-41',{}); let sc, first=!sv; const use41=done&&(shown.j!==done.j||Math.random()<0.14);
-  const base=sv?Object.assign(newState(),JSON.parse(JSON.stringify(sv))):newState('Merrily',0); if(base.locks.length!==LOCKS.length) base.locks=newState().locks; const T=sv?sv.T:0, s0=sv?Math.floor(Math.floor(T/1440)/SEASON_LEN)%4:(mmLS('merrily-season')==null?2:seasPick()), s=use41?2:s0;
+  const base=sv?Object.assign(newState(),JSON.parse(JSON.stringify(sv))):newState('Merrily',0); if(!base.locks||base.locks.length!==LOCKS.length) base.locks=newState().locks; const T=sv?sv.T:0, s0=sv?Math.floor(Math.floor(T/1440)/SEASON_LEN)%4:(mmLS('merrily-season')==null?2:seasPick()), s=use41?2:s0;
   let pl=mmPlace(sv), part, wx=sv&&sv.weather?sv.weather.type:null; if(use41){ sc=MM41; pl=mmQuiet(); part='d'; wx='clear'; mmLS('merrily-41',JSON.stringify({j:done.j,at:Date.now()})); }
   else { const h=(T%1440)/60; part=sv?mmPart(h,s):'g'; const keep=!!sv&&Math.random()<0.6; sc=mmPick(first?{part:'g',wx:'clear'}:keep?{part,wx}:{season:s}); if(!sc.parts.includes(part)) part=sc.parts[Math.floor(Math.random()*sc.parts.length)]; if(!wx||!sc.wx.includes(wx)) wx=sc.wx[0]; if(wx==='snow'&&s!==3) wx='cloudy'; mmSeen(sc.id); }
   // on a first visit the game opens on a golden autumn afternoon
@@ -13855,6 +13857,69 @@ titleScreen(); S=null;
 try{ if(sessionStorage.getItem('merrily-launch')){ sessionStorage.removeItem('merrily-launch'); setTimeout(()=>landAct('new'),50); } }catch(e){}
 (function preview(){ const tmp=newState(); tmp.x=SB?X0+1700:r2(XM(89.3)); if(SB) tmp.dir=-1; tmp.T=17.5*60; tmp.moored=false; tmp.lat=0; S=tmp; camLvl=waterLevelAt(tmp.x); draw(); S=null; })();
 requestAnimationFrame(frame);
+/*<PT1>*/
+// ---------- Play-through fixes, 1 January 2027 (found by playing from Skipton to the last card). No story line, dialogue or picture is changed here. ----------
+// 1 · saving: about three times a minute, and whenever the page is hidden or closed (it was once every six game hours, so a crash could lose minutes)
+{ let at=0; setInterval(()=>{ try{ if(!S||document.hidden||document.body.classList.contains('l3')||!document.body.classList.contains('playing')) return; const n=performance.now(); if(n-at<20000) return; at=n; save(); }catch(e){} },5000);
+  const now=()=>{ try{ if(L3.on) l3Save(); else if(S&&document.body.classList.contains('playing')) save(); }catch(e){} }; window.addEventListener('pagehide',now); document.addEventListener('visibilitychange',()=>{ if(document.hidden) now(); }); }
+// 2 · Level 3 is kept too: place, time of day, what has been said, food and water. It is never written in the middle of a scene, so a return starts just before it
+const L3SAVE='merrily-l3-save-v1';
+function l3Busy(){ return !L3.on||!L3.ready||!L3.R||L3.ended||L3.fin||L3.cou||L3.proc||L3.letter||L3.camp||L3.pause||(L3.lk&&L3.lk.on)||l3StoneOn(); }
+function l3Save(){ if(l3Busy()||!(L3.best>25)) return false; const o={v:1,at:Date.now(),T:S.T,mg:Math.max(0,L3.R.C[L3.R.C.length-1]-L3.best)}; for(const k of ['x','z','yaw','ri','best','carry','seen','clk','day0','done','alone','hrOff','camped','finClk','wx','ax','az','ayaw','cam','crouch']) if(L3[k]!==undefined) o[k]=L3[k]; if(L3.st) o.st=L3.st; if(L3.stn) o.stn={noticed:L3.stn.noticed,done:L3.stn.done}; try{ localStorage.setItem(L3SAVE,JSON.stringify(o)); return true; }catch(e){ return false; } }
+function l3Saved(){ try{ const o=JSON.parse(localStorage.getItem(L3SAVE)||'null'); return o&&o.v===1&&o.best>25&&isFinite(o.x)&&isFinite(o.z)?o:null; }catch(e){ return null; } }
+function l3Resume(){ const o=l3Saved(); if(!o) return; for(const k in o) if(!['v','at','T','mg','st','stn'].includes(k)) L3[k]=o[k]; if(o.st) L3.st=Object.assign({},L3ST0,o.st); if(o.stn) L3.stn=Object.assign({},o.stn); if(isFinite(o.T)) S.T=o.T; L3.sp=0; L3.camS=null; L3.q.length=0; L3.cur=null; L3.pause=false; L3.auto=false; }
+setInterval(()=>{ try{ if(L3.on&&!document.hidden){ if(L3.ended) localStorage.removeItem(L3SAVE); else l3Save(); } }catch(e){} },10000);
+{ const _q=l3Quit; l3Quit=function(){ try{ if(L3.ended) localStorage.removeItem(L3SAVE); else l3Save(); }catch(e){} return _q(); }; const _b=l3Begin; l3Begin=function(){ _b(); if(L3.back){ L3.back=0; try{ l3Resume(); }catch(e){ console.warn('fells save',e); } } }; }
+if(PG==='f') setInterval(()=>{ const el=document.getElementById('pgL3'), o=l3Saved(); let b=document.getElementById('pgL3b'); if(!el||!o){ if(b) b.remove(); return; } if(b) return; /* the button that is already there carries on; a smaller one below starts afresh */
+  el.textContent='Carry on over the fells · '+(o.mg/1000).toFixed(1)+' km to go'; el.onclick=()=>{ el.remove(); L3.back=1; l3Start(); }; el.style.bottom='64px'; b=document.createElement('button'); b.id='pgL3b'; b.textContent='Begin again from Rydal'; b.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9000;padding:5px 14px;background:rgba(20,24,26,.72);color:#e9dcc0;border:1px solid rgba(201,162,74,.5);border-radius:7px;font:14px Georgia,serif;cursor:pointer'; b.onclick=()=>{ b.remove(); el.remove(); l3Start(); }; document.body.appendChild(b); },250);
+// 3 · Figaro leading on the fells could stand for ever against the end of a wall. After half a second he steps back on to the line of the path, which always goes through the gateway, and follows it exactly for a few metres
+{ const _w=l3Walk; l3Walk=function(dt){ const x=L3.x, z=L3.z; if(L3.auto&&L3.hug>0&&!(L3.pause||L3.fin||L3.menu||L3.big||L3.lit||L3.halt||L3.keys.w||L3.keys.s||L3.keys.a||L3.keys.d||L3.keys.arrowup||L3.keys.arrowdown||L3.keys.arrowleft||L3.keys.arrowright)){ L3.hug-=dt; const P=L3.R.P, near=i=>{ const a=P[i], b=P[i+1], ux=b[0]-a[0], uz=b[1]-a[1], t=Math.max(0,Math.min(1,((x-a[0])*ux+(z-a[1])*uz)/((ux*ux+uz*uz)||1))), px=a[0]+ux*t, pz=a[1]+uz*t; return [Math.hypot(px-x,pz-z),i,px,pz]; };
+      let n=null; for(let i=Math.max(0,L3.hugI-3);i<=Math.min(P.length-2,L3.hugI+6);i++){ const q=near(i); if(!n||q[0]<n[0]-1e-6) n=q; } L3.hugI=n[1]; const q=n[0]>0.12?[n[2],n[3]]:P[n[1]+1], dx=q[0]-x, dz=q[1]-z, d=Math.hypot(dx,dz)||1; L3.sp+=(1.1-L3.sp)*Math.min(1,dt*3); const m=Math.min(d,L3.sp*dt); L3.x+=dx/d*m; L3.z+=dz/d*m; if(d-m<0.03&&n[0]<=0.12) L3.hugI=Math.min(P.length-2,n[1]+1); L3.yaw+=angD(Math.atan2(dx,dz),L3.yaw)*Math.min(1,dt*5); return; }
+    _w(dt); if(L3.auto&&!L3.pause&&!L3.halt&&!L3.menu&&!L3.big&&!L3.fin&&!L3.lit&&Math.hypot(L3.x-x,L3.z-z)<dt*0.05){ L3.hugT=(L3.hugT||0)+dt; if(L3.hugT>0.5){ L3.hugT=0; L3.hug=6; L3.hugI=l3RouteNear(L3.x,L3.z,L3.ri)[0]; } } else L3.hugT=0; }; }
+// 4 · one sound at a time: the duty and Cream Tea voices and the Honesty Box voices turn the music down like the other voices do
+{ const _v=teaVoice; teaVoice=function(k,f){ let end=0; const fin=()=>{ if(end) return; end=1; VX.speaking=false; if(f) f(); }; const r=_v(k,fin); if(r){ try{ VX.speaking=true; voxDuck(true); }catch(e){} TEA.duck=1; } return r; };
+  const _h=teaHush; teaHush=function(){ if(TEA.duck){ TEA.duck=0; VX.speaking=false; } return _h(); }; let hd=0; setInterval(()=>{ try{ const a=HB&&HB.au, on=!!(a&&!a.paused&&!a.ended); if(on&&!hd){ hd=1; VX.speaking=true; voxDuck(true); } else if(!on&&hd){ hd=0; VX.speaking=false; } }catch(e){} },120); }
+// 5 · the first photograph waits until Maiden Voyage and the ashes talk are over
+{ const _p=phoneHear; phoneHear=function(m){ try{ if(lsnBreath()||maidenOn()) return; }catch(e){} return _p(m); }; }
+// 6 · the same little exchange is not said again within twenty-five minutes of play
+{ const _d=duoPick, seen=new Map(); duoPick=function(ev,ctx){ const e=_d(ev,ctx); if(!e||DUO_PRI[ev]) return e; const t=DUO.rt, l=seen.get(e.id); if(l!=null&&t-l<1500&&t>=l) return null; seen.set(e.id,t); return e; }; }
+// 7 · the shop, the pub, the boatyard and the Elsan hut are solid on foot (you could walk in through the wall)
+function svcSolid(x,l){ const p=placeNear(x,230); if(!p||p.ham) return false; for(const q of servicePts(p)){ if(q.mk||(q.p&&q.p.ham)||q._front===undefined||q._front<90) continue; const B={shop:[3.3,7.0,4.6],pub:[4.2,7.0,5.2],yard:[4.75,7.2,6.5],elsan:[1.2,7.0,2.2]}[q.k]; if(!B||(q.k==='pub'&&q.p.id==='tew')) continue; const h=canalHalf(q.s); if(Math.abs(x-q.s)<B[0]+0.35&&l>h+B[1]-0.75&&l<h+B[1]+B[2]+0.35) return true; } return false; }
+{ const _r=rideSurf; rideSurf=function(x,l){ const v=_r(x,l); if(!v) return v; try{ if(S&&S.foot&&svcSolid(x,l)) return 0; }catch(e){} return v; }; }
+// 8 · on foot: E says how far the nearest tap or shop is, and the notice board holds Arthur still while it is open
+{ const _f=footUse; footUse=function(){ if(!footPoint()&&S.foot){ const p=placeNear(S.foot.s,230); let b=null; if(p) for(const q of servicePts(p)){ const d=Math.abs(q.s-S.foot.s); if(!b||d<b.d) b={d,q}; } if(b&&b.d<40){ const E_=SB?['east','west']:LT?['toward Tewitfield','toward Burscough']:['toward Leeds','toward Liverpool']; return say('Nothing to use just here. '+b.q.name+': '+Math.max(1,Math.round(b.d))+' m '+(b.q.s>S.foot.s?E_[0]:E_[1])+'.'); } } return _f(); };
+  const _m=footMove; footMove=function(f,ds,dl){ if(njBoardShown()) return 0; return _m(f,ds,dl); }; }
+// 9 · in the pub: walking into a table or a chair slides round it
+{ const _k=pubKeys; pubKeys=function(dt){ const P=PUB; if(!P) return _k(dt); const a=P.a, b=P.b; _k(dt); const fw=(ckeys.w?1:0)-(ckeys.s?1:0); if(PUB!==P||P.st==='sit'||!fw||P.fire||Math.hypot(P.a-a,P.b-b)>dt*0.3) { if(P) P.sl=Math.hypot(P.a-a,P.b-b)>dt*0.3&&!(P.slT>0)?0:P.sl; if(P.slT>0) P.slT-=dt; return; }
+    const ca=Math.cos(P.phi)*fw, sa=Math.sin(P.phi)*fw, free=sg=>{ for(let o=0.1;o<=2.4;o+=0.1){ const na=P.a-sa*o*sg, nb=P.b+ca*o*sg; if(pubBlocked(na,nb)) return 99; if(!pubBlocked(na+ca*0.25,nb+sa*0.25)) return o; } return 99; }; if(!P.sl||free(P.sl)>=99){ const l=free(-1), r=free(1); P.sl=Math.min(l,r)>=99?0:l<r?-1:1; } if(!P.sl) return; P.slT=0.6; const st=1.1*dt, na=P.a-sa*st*P.sl, nb=P.b+ca*st*P.sl; if(!pubBlocked(na,nb)){ P.a=na; P.b=nb; } }; }
+// 10 · hints fit who is steering
+{ const _c=cruiseHint; cruiseHint=function(){ const t=_c(); if(S.auto&&/^(Steady on|Nothing holds her|Slow right down|Line up early)/.test(t)) return 'Figaro has the tiller. Press T to take it yourself, or C to ask him something.'; return t; }; }
+// 11 · the log never grows over the steering panel: the oldest lines go first
+function logFit(){ const lg=document.getElementById('log'), dr=document.getElementById('drive'), bx=document.getElementById('logBox'); if(!lg||!dr||!bx||!bx.children.length) return; const L=lg.getBoundingClientRect(), D=dr.getBoundingClientRect(); if(!L.height||!D.height||L.left>D.right-4||D.left>L.right-4||L.bottom<D.bottom) { return; } const K=[...bx.children]; for(const e of K) if(e.style.display) e.style.display=''; for(let i=0;i<K.length-2;i++){ if(lg.getBoundingClientRect().top>=D.bottom+5) break; K[i].style.display='none'; } }
+{ const _r=renderLog; renderLog=function(){ _r(); try{ logFit(); }catch(e){} }; setInterval(()=>{ try{ const lg=document.getElementById('log'), dr=document.getElementById('drive'); if(!S||!lg||!dr) return; const h=Math.round(dr.getBoundingClientRect().bottom)+'|'+innerHeight; if(h!==window.__lgH){ window.__lgH=h; logFit(); } }catch(e){} },400); }
+// 12 · the branch sign waits while a letter or a scene is being read; on a low window the fells panel keeps clear of the small map
+document.head.insertAdjacentHTML('beforeend','<style id="ptcss">body.ptmod #crzJ,body.ptmod #crzH{visibility:hidden!important}@media (max-height:860px){#l3act{bottom:14px!important;max-height:calc(100% - 274px)!important}}</style>');
+setInterval(()=>{ try{ const m=document.getElementById('modal'), on=!!m&&getComputedStyle(m).display!=='none'; if(on&&!window.__ptmod){ /* and the chatter on deck waits, so only one voice speaks */ DUO.cur=null; if(DUO.el) DUO.el.classList.remove('on'); } window.__ptmod=on; document.body.classList.toggle('ptmod',on); }catch(e){} },150);
+{ const _s=SKIPDUO; SKIPDUO=function(){ return !!window.__ptmod||_s(); }; }
+// 13 · the title page says where the journey really is
+function ptWhere(){ try{ const o=JSON.parse(localStorage.getItem(SAVEKEY)||'null'); if(!o||!isFinite(o.x)||!o.locks||(o.cruise&&o.cruise.w&&o.cruise.w!==WORLD)) return ''; let n=null; for(const p of PLACES) if(p.x!=null&&(!n||Math.abs(p.x-o.x)<Math.abs(n.x-o.x))) n=p; return n?(Math.abs(n.x-o.x)<260?'':'Near ')+(n.short||n.name)+' · day '+(Math.floor((o.T||0)/1440)+1):''; }catch(e){ return ''; } }
+if(PG==='c') setInterval(()=>{ try{ const b=document.querySelector('#land button[data-l="cont"]'); if(!b||b.dataset.pt) return; b.dataset.pt=1; const i=b.querySelector('i'), w=ptWhere(); if(i&&w) i.textContent=w; }catch(e){} },200);
+// 14 · worn out is said aloud in the log once, not only behind the other tips
+setInterval(()=>{ try{ if(!S||L3.on||S.zz||!document.body.classList.contains('playing')) return; if(S.energy>45) S._tiredN=0; else if(S.energy<8&&!S._tiredN&&!lsnBreath()){ S._tiredN=1; log('You are worn out. Moor up (M) and sleep, or let Figaro steer through the night.','warn'); } }catch(e){} },2000);
+// 15 · Figaro never lets the water down while her stern (or bow) is still over the cill: he brings her forward first
+{ const _l=figLockStep; figLockStep=function(dt){ try{ if(S&&S.auto&&!S.moored&&!S.foot&&!SCENE){ const i=nearLock(); if(i>=0&&boatInChamber(i)&&crfOver(i)){ const k=LOCKS[i], s=S.locks[i], low=k.up?-1:1; if(S.dir===low&&s.c>k.lo+0.1&&!(S.crf&&S.crf.hang)){ if(S.throttle<1){ S.throttle=1; } if(Math.abs(S.speed)<0.5) S.speed=0.5*Math.sign(S.speed||1); FLK.t=Math.max(FLK.t,0.3); return; } } } }catch(e){} return _l(dt); }; }
+function ptLocks(){ if(!LT) return S.stats.locks; let n=0; for(const k of LOCKS) if(S.x>k.x0+CHAMBER/2) n++; return Math.min(17,n); }
+// 16 · the faded-out chapter buttons ("Next line", "End chapter") stayed in front of the actions panel and swallowed clicks
+{ const e=document.createElement('style'); e.textContent='#vch:not(.on) .ctl{pointer-events:none!important}#tewb{top:148px!important}'; document.head.appendChild(e); }
+// 17 · working a lock by hand: "You're in, close the gates" came up while her stern was still across the gateway, and the gates then refused; the same over the cill. Figaro reads the old wording, so his hints stay as they are
+{ const _h=lockHint; lockHint=function(i){ const h=_h(i); try{ if(S.auto) return h; const k=LOCKS[i], s=S.locks[i];
+  if(/^Through! Stop/.test(h)){ for(const x of [k.x0,k.x1]) if(Math.abs(wd(S.x-x))<BOAT_LEN/2+0.6) return 'Nearly through. Ease on until all of her is clear of the gates, then stop and close up behind you.'; }
+  if(!boatInChamber(i)) return h;
+  if(/^You're in/.test(h)){ for(const x of [k.x0,k.x1]) if(Math.abs(wd(S.x-x))<BOAT_LEN/2+0.3) return 'Nearly in. Ease forward a little, until all of her is clear of the gates.'; }
+  if(/^Raise the bottom paddles/.test(h)&&crfOver(i)) return 'Ease forward a little first: part of her is still over the cill.'; }catch(e){} return h; }; }
+// 18 · fells: the pack, the big map and the menu opened on top of one another; now one at a time. The pack also waits until the fells have loaded
+{ const _c=l3Cmd; l3Cmd=function(c){ try{ if((c==='map'&&!L3.big||c==='menu'&&!L3.menu)&&L3.pack){ L3.pack=false; l3Pack(); } if(c==='pack'){ if(!isFinite(L3.x)) return; if(!L3.pack){ if(L3.menu) _c('menu'); if(L3.big) _c('map'); } } }catch(e){} return _c.apply(this,arguments); }; }
+/*</PT1>*/
 window.addEventListener('beforeunload',()=>{ if(S) save(); });
 </script>
 </body>
