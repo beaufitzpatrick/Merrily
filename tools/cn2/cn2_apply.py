@@ -28,4 +28,8 @@ ins('C2WN'," if(uHx.x>0.5){ float ff=smoothstep(14.,70.,dist)*(1.-uIce); if(ff>0
 ins('C2WS'," if(uHx.x>0.5&&uFx.x>0.5){ vec2 q_=mat2(0.74,0.67,-0.67,0.74)*vW.xz; float f2=mix(fxs,texture(uNoise,q_*0.0113+0.2).g*0.6+texture(uNoise,q_.yx*0.031-uTime*0.001).r*0.4,0.35+0.5*smoothstep(20.,80.,dist)); vec3 sa=vec3(0.82,0.95,0.92), sb=vec3(1.5,1.16,0.72); body*=mix(sa,sb,smoothstep(0.35,0.65,f2))/mix(sa,sb,smoothstep(0.35,0.65,fxs)); } ","  vec2 suv=gl_FragCoord.xy/uRes+N.xz*vec2(0.035,0.09)/(1.+dist*0.03);")
 # the stone arch bridges get a surface of their own (89), so the house stone Beau has already approved stays as it is
 rep("wm= TWB?80: K==='motor'","wm= TWB?(cnOn()&&!window.__NOC2?89:80): K==='motor'")
+# the steep pitches on the fells get real steps
+ins('C2SJ',open(D+'/cn2step.js').read(),"function quad(a,b,c,d,mat,col,uvm,v0){")
+ins('C2SR',"if(frOn()&&hxOn()&&!window.__NOC2){ c2Row(x0,z0,dx,dz,L,al,nx,nz,W,hi*3+hj*5+r_*17,sd>0,l3ground(x1,z1)-l3ground(x0,z0),l3ground); continue; } ","stone(al,sd*(W/2-bw/2),0.23+0.06*h,")
+ins('C2SG',open(D+'/cn2step.glsl').read(),'/*</C2GL>*/',True)
 open(p,'w').write(s); print('cn2 ok',len(s)-n0)

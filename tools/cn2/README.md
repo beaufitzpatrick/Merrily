@@ -11,3 +11,6 @@ Walls and towpath count their pattern from every 64th metre (`vUV.x`), because t
 `window.__NOC2=1` leaves the new walls, towpath and lawn blades out, for comparing.
 
 Second round, the same day: stone bridges in real blocks (surface 28, and 89 for the arch bridges that used to share the house stone, 80, which is unchanged), and wide water whose far ripples and silt no longer repeat in rows (`C2WN`, `C2WS`). Never put text inside what `fx_apply.py` inserted: it then inserts it twice.
+
+## Steps on the steep fell paths
+`cn2step.js` and `cn2step.glsl` (surface 90) lay flat worn slabs with a short rise where a stone path is steeper than 1 in 5. Picture only: the ground walked on is unchanged.
