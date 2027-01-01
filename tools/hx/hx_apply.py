@@ -111,5 +111,5 @@ ins('HXHD',"if(Mh.face) faceSwap(Mh); if(Mh.hair&&!o.vid&&(only<0||only===1)&&dC
 ins('HXTT0',"const nW=out.length/11; ","const fr=rng(sp*977+v*31+11);")
 ins('HXTT1',open(os.path.join(here,'tree3.js'),encoding='utf-8').read().strip(),"card(p,ax,ay,s/2,s/2,ln,ao,0.6+swayAt(p),CELL,0); } });\n",True)
 rep("nv:out.length/11,sp,bark:[0,0,2,3,5,6,7,0,4]","nv:nO,nW,nN:out.length/11-nO,sp,bark:[0,0,2,3,5,6,7,0,4]")
-rep("gl.drawArraysInstanced(gl.TRIANGLES,0,T.nv,T.n); }","if(T.nN&&hxOn()){ gl.drawArraysInstanced(gl.TRIANGLES,0,T.nW,T.n); gl.drawArraysInstanced(gl.TRIANGLES,T.nv,T.nN,T.n); } else gl.drawArraysInstanced(gl.TRIANGLES,0,T.nv,T.n); }")
+if '/*<LNJS>*/' not in s: rep("gl.drawArraysInstanced(gl.TRIANGLES,0,T.nv,T.n); }","if(T.nN&&hxOn()){ gl.drawArraysInstanced(gl.TRIANGLES,0,T.nW,T.n); gl.drawArraysInstanced(gl.TRIANGLES,T.nv,T.nN,T.n); } else gl.drawArraysInstanced(gl.TRIANGLES,0,T.nv,T.n); }")
 open(f,'w',encoding='utf-8').write(s); print('hx applied to',f,len(s))
