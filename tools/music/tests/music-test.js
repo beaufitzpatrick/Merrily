@@ -5,7 +5,7 @@ const w=ms=>p.waitForTimeout(ms), src=()=>p.evaluate(()=>(GM.a&&GM.a.getAttribut
 const end=async()=>{ await ev(()=>{ GM.a.pause(); GM.a.dispatchEvent(new Event('ended')); }); await w(2300); };
 const ck=async(n,want)=>{ const s=await src(), ok=typeof want==='string'?s===want:want(s); if(!ok) bad++; console.log(ok?'ok  ':'BAD ',n,'->',s); };
 const M='market-day.mp3', N='lamp-in-the-window.mp3', own=s=>s!==M&&s!==N&&!/stopped/.test(s);
-await ev(()=>{ S.moored=true; S.T=Math.floor(S.T/1440)*1440+720; }); await w(2500); await ck('moored by day',own);
+await ev(()=>{ S.weather={type:'clear',until:1e12}; S.moored=true; S.T=Math.floor(S.T/1440)*1440+720; }); await w(2500); await ck('moored by day',own);
 await ev(()=>{ S.T+=600; }); await w(4000); await ck('moored, 10 PM',N);
 await ev(()=>goAshore('a')); await w(3500); await ck('ashore at night: does not cut in',N); await end(); await ck('then the town piece',M);
 await ev(()=>goAshore()); await w(2500); await ck('back aboard, same night: carries on',M); await end(); await ck('next',own); await w(1300); await end(); await ck('next',own); await w(1300); await end(); await ck('night piece returns after two',N);
