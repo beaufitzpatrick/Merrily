@@ -1,0 +1,72 @@
+{
+ "n": 17,
+ "id": "tickover",
+ "title": "Tickover Past Moored Boats",
+ "where": "On the cut",
+ "tp": 4,
+ "img": [
+  "l17_1",
+  "l17_2",
+  "l17_3",
+  "l17_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Moored boats ahead, Figaro. Dot's among them."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "Then we drop to tickover, Signore. The engine just turning over, slower than a walk."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "We're hardly making a ripple as it is."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "It is not the ripple. A moving boat pulls the water along with her. The moored boat is dragged back, then thrown forward. Ropes snap tight, and the pins pull out of the bank."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "And the tea goes over."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "The tea goes over. So we slow down two boat lengths before them, not beside them.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "How do I know I'm slow enough?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Look behind. If your wash breaks white along the bank, too fast. Four miles an hour is the limit anywhere. Past moored boats, half of that."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Dot's waving. Tea's still in the cup."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Then you passed, Signore. In both ways."
+  }
+ ],
+ "learn": [
+  "Pass moored boats at tickover, slower than walking pace.",
+  "A passing boat drags moored boats back and forth, straining ropes and pulling pins.",
+  "Slow down two boat lengths before you reach them.",
+  "If your wash breaks on the bank, you are going too fast anywhere."
+ ]
+}

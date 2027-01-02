@@ -1,0 +1,6 @@
+// node mm.js out scene age w h [evalBefore] [ls json]
+const H=require('./h.js'); (async()=>{ const [,,out,scene,age,w,h,ev,ls,pg]=process.argv; const {b,p,errs}=await H.open(pg||'n.html',{w:+w,h:+h,ls:JSON.parse(ls||'{}')});
+await p.waitForTimeout(3500); const a=Date.now();
+const r=await p.evaluate(({scene,ev})=>{ window.__MMKEEP=1; if(ev) eval(ev); __step(1,33); if(scene&&scene!=='-'&&MM.S){ const sc=scene==='empty'?MM41:MMSC.find(q=>q.id===scene); const Z=MM.S,s=seasonOf(Z.T); const part=sc===MM41?'d':sc.parts[sc.parts.length>2?1:0]; Z.T=Math.floor(Z.T/1440)*1440+mmHour(part,s)*60; Z.weather.type=sc.wx?sc.wx[0]:'clear'; Z.cam=sc.inside?12:0; Z.cabLight=sc.inside?1:0; mmScene(sc); } return {id:MM.sc&&MM.sc.id,x:MM.S&&MM.S.x,dir:MM.S&&MM.S.dir,T:MM.S&&(MM.S.T%1440)/60,S:typeof S==='undefined'?0:S===null}; },{scene,ev}); console.log(JSON.stringify(r));
+let k=0; for(const t of age.split(',')){ await p.evaluate(t=>{ __step(4,33); const d=t-MM.t; if(d>0){ MM.t+=d; MM.ct+=d; MM.age+=d; animT+=d; } __step(2,33); },+t); await p.evaluate(()=>{ if(MM.up){ MM.idle=0; } }); await p.waitForTimeout(3200); await p.screenshot({path:out+'_'+(k++)+'.jpg',type:'jpeg',quality:86,timeout:60000}); console.log(t,Date.now()-a); }
+console.log([...new Set(errs)].filter(e=>!/GPU stall/.test(e)).slice(0,8).join('\n')); await b.close(); })();

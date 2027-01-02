@@ -1,0 +1,190 @@
+{
+ "n": 8,
+ "id": "enginechecks",
+ "title": "The Morning Engine Checks",
+ "where": "The second morning aboard",
+ "tp": 1,
+ "img": [
+  "l08_1",
+  "l08_2",
+  "l08_3",
+  "l08_4",
+  "l08_5",
+  "l08_6",
+  "l08_7",
+  "l08_8",
+  "l08_9",
+  "l08_10",
+  "l08_11",
+  "l08_12",
+  "l08_13",
+  "l08_14",
+  "l08_15",
+  "l08_16"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Right. Ropes off, and away we go."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "Not yet, Signore. First we say good morning to the engine."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "I said good morning to you. Isn't that enough?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "I am flattered. But the engine cannot tell you when something is wrong. So every morning, before the key, five minutes with the boards up."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Go on, then. Boards up."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Good grief, it's a tractor."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Very nearly. A slow old diesel, and she will run for fifty years if you look at her every day."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "First, the oil. Pull the dipstick, wipe it, push it home, pull it again."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Between the two marks. And it's black as treacle."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Black is normal for a diesel. Milky is not. Milky means water is getting into the oil, and then we go nowhere."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Between the marks, not milky. Next."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "The coolant, in the header tank. Only ever when she is cold. Open that cap on a hot engine and it will scald you."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Where does she get her cooling water? Out of the canal?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "A good question! Some boats do. Merrily does not. Her coolant goes round and round through a flat steel tank welded inside the hull. The cold canal on the other side takes the heat away. A skin tank.",
+   "d": "delighted"
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "So the whole canal is her radiator."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "Esatto. Now the belt. Press it with your thumb. It should give about a thumb's width. Slack, and the batteries do not charge. A black dust around it means it is wearing out."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "About a thumb. What's this brass thing with the handle?"
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "You find the most important thing in the room. That is the stern gland greaser. The propeller shaft goes out through the hull, through a collar packed with grease. The grease keeps the canal out.",
+   "d": "impressed"
+  },
+  {
+   "w": "A",
+   "p": 10,
+   "t": "And I turn the handle."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "One turn, at the end of every day's cruising, until it feels firm. That is all. Forget it, and the gland drips, and the drip fills the bilge."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "The bilge being the bottom of the boat."
+  },
+  {
+   "w": "F",
+   "p": 11,
+   "t": "The very bottom, under the engine. Shine the torch. A little dampness is normal."
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "A puddle that grows, or a rainbow of oil on it, means something is leaking, and we find out what before we move."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "Dry as a bone. And fuel?"
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "The diesel dipstick. Never let her run below a quarter. The dirt lives at the bottom of the tank, and an engine that sucks dirt stops in the worst place it can find."
+  },
+  {
+   "w": "A",
+   "p": 14,
+   "t": "Usually a lock, I'd imagine."
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "Always a lock, with an audience."
+  },
+  {
+   "w": "F",
+   "p": 15,
+   "t": "Now the key. Watch the two red lights. Oil pressure, and charging. Both must go out in a few seconds. Then we let her warm for five minutes before we ask her to work."
+  },
+  {
+   "w": "A",
+   "p": 16,
+   "t": "Oil, coolant, belt, greaser, bilge, diesel, two red lights."
+  },
+  {
+   "w": "F",
+   "p": 16,
+   "t": "Seven things, in one breath, on your second morning. Merrily chose well, Signore. I mean the husband, not the robot.",
+   "d": "warmly"
+  }
+ ],
+ "learn": [
+  "Check the engine every morning before starting: about five minutes with the deck boards up.",
+  "Oil: dipstick between the marks. Black is normal for a diesel; milky means water in the oil.",
+  "Coolant: check the header tank only when the engine is cold. Many narrowboats cool through a skin tank on the hull, not canal water.",
+  "Belt: about a thumb's width of give, and no black dust.",
+  "Stern gland greaser: one turn after each day's cruising, until firm.",
+  "Bilge: look for a growing puddle or an oily sheen.",
+  "Diesel: keep above a quarter of a tank.",
+  "After starting, the oil pressure and charge lights must go out. Let her warm up for five minutes."
+ ]
+}

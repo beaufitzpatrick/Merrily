@@ -1,0 +1,103 @@
+{
+ "n": 34,
+ "id": "fenders",
+ "title": "Fenders and Buttons",
+ "where": "Casting off",
+ "tp": 1,
+ "img": [
+  "l34_1",
+  "l34_2",
+  "l34_3",
+  "l34_4",
+  "l34_5",
+  "l34_6",
+  "l34_7",
+  "l34_8",
+  "l34_9",
+  "l34_10"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Right, ropes are in. Off we go, Figaro."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "One moment, Signore. The side fenders are still down."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Does it matter? They're only little rope sausages."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "They are for when we are tied up. They keep the hull off the stone while other boats pass."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "And under way?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Under way, they catch. In a lock, a fender can jam us against the wall, or be torn off."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Then it sinks, and one day it finds somebody's propeller."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "So up they come before we move. What about the big knot on the nose?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "The bow button. It stays, always. It takes the bump when we touch a gate."
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "And the one at the back?"
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "The stern button. It sticks out past the rudder, so the rudder never meets the wall first."
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "Sensible. Are they tied on tight?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "The bow one hangs on a weak link. If it snags on a gate, the link breaks, and not the boat."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "Side fenders up, buttons stay, weak link at the bow."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "Bravo, Signore. Now Merrily is dressed for travelling."
+  }
+ ],
+ "learn": [
+  "Side fenders are for mooring. They keep the hull off the bank while other boats pass.",
+  "Lift the side fenders before you move. In a lock they can jam the boat or be torn off, and a lost fender ends up round a propeller.",
+  "The bow button stays on. It takes the bump against lock gates.",
+  "The stern button sticks out past the rudder to protect it.",
+  "Hang the bow button on a weak link, so that if it catches on a gate the link breaks and the boat is not held."
+ ]
+}

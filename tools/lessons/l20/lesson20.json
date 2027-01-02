@@ -1,0 +1,84 @@
+{
+ "n": 20,
+ "id": "ribble",
+ "title": "Tides and the Ribble Link",
+ "where": "Tarleton Lock",
+ "tp": 6,
+ "img": [
+  "l20_1",
+  "l20_2",
+  "l20_3",
+  "l20_4",
+  "l20_5",
+  "l20_6"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Tarleton Lock. And beyond it... Figaro, that's not a canal."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "That is the River Douglas, Signore, and the sea comes up it twice a day. This is the Ribble Link: miles of tide between us and the Lancaster Canal."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Can we just go?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Never. The passage is booked ahead, and the lock keeper sends us out with the high tide. Too early, no water. Too late, we sit on the mud."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "What does she need that she hasn't needed on a canal?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Three things. An anchor on a chain, in case the engine stops. Lifejackets, worn. And an engine we checked this morning, because the river pushes back.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Lifejacket on. Even you?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Even me. I do not float."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "And out there, how do I steer?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Stay in the deep channel, follow the boat ahead, and turn at the Asland Lamp into the Ribble. No shortcuts. The mud is wherever the water looks widest."
+  },
+  {
+   "w": "A",
+   "p": 6,
+   "t": "Book it, anchor, lifejackets, follow the channel."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Bravo, Signore. Now we wait for the tide. She does not wait for us."
+  }
+ ],
+ "learn": [
+  "The Ribble Link is tidal. Passages are booked ahead and timed by the lock keeper around high tide.",
+  "A tidal crossing needs an anchor on a chain, lifejackets worn, and a sound engine.",
+  "Stay in the marked channel and follow the boat ahead. Turn at the Asland Lamp.",
+  "The tide waits for nobody. Be ready early."
+ ]
+}

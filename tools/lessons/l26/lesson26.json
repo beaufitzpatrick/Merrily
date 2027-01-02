@@ -1,0 +1,84 @@
+{
+ "n": 26,
+ "id": "bss",
+ "title": "The Boat Safety Certificate",
+ "where": "At the mooring",
+ "tp": 3,
+ "img": [
+  "l26_1",
+  "l26_2",
+  "l26_3",
+  "l26_4",
+  "l26_5"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "There's a man with a torch and a clipboard on the towpath, Figaro. He says we booked him."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "We did, Signore. He is the safety examiner. Every four years a boat is examined, like a car. Without his certificate, no licence."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "What's he looking for?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "The things that sink boats and burn them. Gas pipes and the gas locker. The fuel lines. The wiring and the batteries."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "He's counting the fire extinguishers."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "And he will check they are in date, and that the fire blanket hangs by the cooker. Then the alarms: smoke, and carbon monoxide."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "He's crouched at the door vents now."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Because air is safety, Signore. The stove and the cooker must breathe. A blocked vent fails the boat.",
+   "d": "pleased"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Well? He's writing."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "A pass. Merrily looked after her boat, and now so do you."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Gas, fuel, wires, fire, alarms, air. Every four years."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "A boat needs a Boat Safety Certificate, examined every four years. No certificate, no licence.",
+  "The examiner checks the gas system, fuel lines, wiring and batteries.",
+  "Fire extinguishers must be in date, with a fire blanket by the cooker.",
+  "Smoke and carbon monoxide alarms must work.",
+  "Ventilation matters: a blocked vent fails the boat."
+ ]
+}

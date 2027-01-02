@@ -1,0 +1,106 @@
+{
+ "n": 32,
+ "id": "reverse",
+ "title": "Steering in Reverse",
+ "where": "On the cut",
+ "tp": 2,
+ "img": [
+  "l32_1",
+  "l32_2",
+  "l32_3",
+  "l32_4",
+  "l32_5",
+  "l32_6",
+  "l32_7",
+  "l32_8",
+  "l32_9",
+  "l32_10",
+  "l32_11",
+  "l32_12"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "I've got the tiller hard over, Figaro, and she's taking no notice at all."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Because we are going backwards, Signore. In reverse, the rudder is asleep."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "Asleep? It steers well enough going forward."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Going forward, the propeller throws water onto the rudder. That is what steers us."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "In reverse, it throws the water the other way, under the boat."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "So there's nothing for the rudder to push against."
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "Exactly. And there is more.",
+   "d": "pleased"
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "The propeller also paddles the stern sideways, like a wheel. On Merrily, to the left."
+  },
+  {
+   "w": "A",
+   "p": 7,
+   "t": "I thought that was the wind. So how do I go back in a straight line?"
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "You do not steer in reverse. You steer forward."
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "A short burst ahead with the tiller over, to point her. Then back into reverse."
+  },
+  {
+   "w": "A",
+   "p": 9,
+   "t": "Point her, back up. Point her, back up."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "That is the whole secret. And slowly. Backwards, she has no brakes you can trust."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "Rudder's asleep, stern walks left, short bursts ahead."
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "Bravo, Signore. Now you can reverse out of anywhere."
+  }
+ ],
+ "learn": [
+  "Going forward, the propeller throws water onto the rudder, and that is what steers the boat.",
+  "In reverse the water goes under the boat instead, so the rudder does almost nothing.",
+  "The propeller also walks the stern sideways in reverse (prop walk). On Merrily it goes to the left.",
+  "To back up straight: a short burst ahead with the tiller over to point her, then back into reverse.",
+  "Go slowly backwards. You cannot rely on stopping quickly."
+ ]
+}

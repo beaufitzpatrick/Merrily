@@ -1,0 +1,93 @@
+{
+ "n": 30,
+ "id": "stoppages",
+ "title": "Stoppages",
+ "where": "At a lock",
+ "tp": 2,
+ "img": [
+  "l30_1",
+  "l30_2",
+  "l30_3",
+  "l30_4"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "There's a fence across the lock, Figaro. And a sign. And no water in it at all."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "A stoppage, Signore. They have drained the lock to mend it."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Without so much as a by-your-leave?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "Oh, they told everyone. Months ago. Every winter the canal is repaired, lock by lock, and the list is posted long before.",
+   "d": "amused"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "New gates, by the look of it. Big as barn doors."
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Oak, made to fit this one lock. They last twenty-five years, then the crane comes back."
+  },
+  {
+   "w": "A",
+   "p": 1,
+   "t": "So how do I not get caught again?"
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "Before any winter journey, we check the stoppage notices. Which locks are shut, and until when."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "And if one's shut in our way?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "We go another way, or we wait on the right side of it. Near a tap and a shop."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "And if something breaks with no warning?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Then it is an emergency stoppage. The notice goes up the same day, and we put the kettle on."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Check the notices, pick your side, kettle on."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "A stoppage is a planned closure, usually a lock drained for repair.",
+  "Most repairs are done in winter, and the list of closures is published well ahead.",
+  "Check the stoppage notices before any winter journey: which locks are shut, and until when.",
+  "If your route is blocked, go another way or wait where there is water and a shop.",
+  "Sudden breakages cause emergency stoppages, posted the same day. All you can do is wait."
+ ]
+}

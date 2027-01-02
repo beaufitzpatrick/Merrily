@@ -1,0 +1,84 @@
+{
+ "n": 13,
+ "id": "staircase",
+ "title": "The Staircase",
+ "where": "Bingley Five Rise",
+ "tp": 1,
+ "img": [
+  "l13_1",
+  "l13_2",
+  "l13_3",
+  "l13_4",
+  "l13_5"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "Figaro, the canal's fallen off a cliff."
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "Bingley Five Rise, Signore. Five locks joined together, the steepest staircase in Britain. Sixty feet in one go."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Joined together how?"
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "There is no water between them. The top gate of one lock is the bottom gate of the next. So the water we use in this chamber empties into the one below."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Then the one below had better have room for it."
+  },
+  {
+   "w": "F",
+   "p": 2,
+   "t": "That is the whole secret! Every chamber must be set right before we start. Get it wrong, and we flood the towpath or sit on the mud.",
+   "d": "impressed"
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "And who sets it right?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "The lock keeper. Here we do exactly what he says, when he says it."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "I can do that. I was married a long time."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "Then you are qualified. Half an hour, five chambers, and there are always people watching. So we wave.",
+   "d": "laughing"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Do what the keeper says, and wave."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Bravo, Signore."
+  }
+ ],
+ "learn": [
+  "A staircase is several locks joined together, with no water between them.",
+  "Each chamber empties into the one below, so every chamber must be set right first.",
+  "At Bingley Five Rise the lock keeper is in charge. Do what he says.",
+  "Allow about half an hour, and expect an audience."
+ ]
+}

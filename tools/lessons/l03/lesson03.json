@@ -1,0 +1,171 @@
+{
+ "n": 3,
+ "id": "cassette",
+ "title": "The Cassette (and the Elsan)",
+ "where": "When the cassette is nearly full",
+ "tp": 1,
+ "img": [
+  "l03_1",
+  "l03_2",
+  "l03_3",
+  "l03_4",
+  "l03_5",
+  "l03_6",
+  "l03_7",
+  "l03_8",
+  "l03_9",
+  "l03_10",
+  "l03_11",
+  "l03_12",
+  "l03_13",
+  "l03_14",
+  "l03_15",
+  "l03_16",
+  "l03_17"
+ ],
+ "x": [
+  {
+   "w": "F",
+   "p": 1,
+   "t": "Signore. A delicate matter. The little window on the toilet has turned red."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "Is that bad?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "It is... full. On a narrowboat, nothing simply goes away. It waits for you, in a box."
+  },
+  {
+   "w": "A",
+   "p": 3,
+   "t": "In a box."
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "The cassette. Under the seat, a sealed tank on wheels, about twenty litres. For one man and a robot who does not use it, perhaps three days."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "And then what? Over the side?"
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Mai! Never! Not in the canal, not in a hedge, not in a bin. We take it to an Elsan point.",
+   "d": "scandalised"
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "A what?"
+  },
+  {
+   "w": "F",
+   "p": 6,
+   "t": "An Elsan. A little brick building by the towpath, with a special sink and a tap."
+  },
+  {
+   "w": "F",
+   "p": 7,
+   "t": "Your Canal and River Trust key opens the door, the same key as the water points."
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "Why's it called an Elsan?"
+  },
+  {
+   "w": "F",
+   "p": 8,
+   "t": "A gentleman named Ephraim Louis Jackson. E. L. San, for sanitation. His name lives on in every toilet block from Liverpool to Leeds. Immortality, Arthur.",
+   "d": "reverent"
+  },
+  {
+   "w": "A",
+   "p": 8,
+   "t": "Right. Show me how, then."
+  },
+  {
+   "w": "F",
+   "p": 9,
+   "t": "Wheel it there on its handle. Twist the spout round, press the little air button so it pours smoothly, and empty it, slowly, into the sink."
+  },
+  {
+   "w": "F",
+   "p": 10,
+   "t": "Rinse it with the hose, twice. Swish, empty, swish, empty."
+  },
+  {
+   "w": "A",
+   "p": 11,
+   "t": "And then a drop of bleach?"
+  },
+  {
+   "w": "F",
+   "p": 12,
+   "t": "No bleach! It kills the good bacteria in the sewage works. A capful of the green toilet fluid, the friendly kind, and a little water back in the tank.",
+   "d": "alarmed"
+  },
+  {
+   "w": "A",
+   "p": 13,
+   "t": "What if there's a queue?"
+  },
+  {
+   "w": "F",
+   "p": 13,
+   "t": "There is always a queue. You stand politely with your box,"
+  },
+  {
+   "w": "F",
+   "p": 14,
+   "t": "you talk about the weather, and you never, ever ask what is in anyone else's.",
+   "d": "amused"
+  },
+  {
+   "w": "A",
+   "p": 15,
+   "t": "Do all boats do this?"
+  },
+  {
+   "w": "F",
+   "p": 15,
+   "t": "No. Some have a big tank under the floor and go to a pump-out at a marina: a machine with a long hose, and you pay for it. Some have composting toilets, which is a whole other lesson. We have a cassette, and a spare."
+  },
+  {
+   "w": "A",
+   "p": 16,
+   "t": "A spare?"
+  },
+  {
+   "w": "F",
+   "p": 16,
+   "t": "Always carry two cassettes. Then if the Elsan is closed, you still have three days, not three hours."
+  },
+  {
+   "w": "A",
+   "p": 17,
+   "t": "Eighty years old, and I'm learning to empty a toilet."
+  },
+  {
+   "w": "F",
+   "p": 17,
+   "t": "And doing it very well, Signore. Most people complain much more.",
+   "d": "gently"
+  }
+ ],
+ "learn": [
+  "A cassette toilet has a sealed tank of about 20 litres that you empty yourself every two or three days.",
+  "Empty it only at an Elsan point (opened with your Canal and River Trust key), never in the canal, a hedge or a bin.",
+  "Pour slowly using the air button, rinse twice, then add eco-friendly toilet fluid. No bleach.",
+  "Pump-out boats have a fixed tank that is emptied by machine at a marina for a fee. Composting toilets are another way.",
+  "Carry a spare cassette in case an Elsan point is closed.",
+  "At the Elsan queue, be patient and polite."
+ ]
+}

@@ -1,0 +1,7 @@
+const H=require('./h.js');(async()=>{const pg=process.argv[2];const {b,p,errs}=await H.open(pg,{w:320,h:200});await p.waitForTimeout(4000);
+const r=await p.evaluate(async()=>{ const o={}; window.__MMKEEP=1; const slots=()=>JSON.stringify(Object.keys(localStorage).filter(k=>!/menu-seen|fx|41/.test(k)).sort().map(k=>[k,localStorage.getItem(k)]));
+ for(let i=0;i<4;i++){ __step(1); await new Promise(r=>setTimeout(r,300)); } o.live=!!MM.S; o.first=MM.sc&&MM.sc.id; const s0=slots();
+ const N=3000,T0=MM.S.T; for(const [nm,se,q] of [['spr m clear',0,{part:'m',wx:'clear'}],['aut m clear',2,{part:'m',wx:'clear'}],['aut m fog',2,{part:'m',wx:'fog'}],['win n clear',3,{part:'n',wx:'clear'}],['sum g rain',1,{part:'g',wx:'rain'}],['spr only',0,{season:0}]]){ MM.S.T=(se*SEASON_LEN+3)*1440+600; const c={}; for(let i=0;i<N;i++){ const x=mmPick(q); c[x.id]=(c[x.id]||0)+1; if(i%3===0) mmSeen(x.id); } o[nm]=Object.entries(c).map(([k,v])=>k+' '+Math.round(v/N*100)).join(', '); } o.len=MMSC.length; MM.S.T=T0; o.done=mmDone();
+ o.fr=[]; for(const id of ['robin','map']){ const n=MMSC.find(q=>q.id===id); const Z=MM.S; Z.cam=n.inside?12:0; mmScene(Object.assign({},n)); __step(2); o.fr.push(id+' '+MM.t.toFixed(1)+' '+(window.__mmE||0)); }
+ MM.ct=1e4; const was=MM.sc.id; for(let i=0;i<24;i++) __step(1,400); o.sw=[was,MM.sc.id]; o.same=slots()===s0; if(!o.same) o.diff=[s0.length,slots().length]; return o; });
+console.log(JSON.stringify(r,null,1)); console.log(errs.filter(e=>!/GPU stall/.test(e)).slice(0,5)); await b.close(); })();

@@ -1,0 +1,74 @@
+{
+ "n": 25,
+ "id": "licence",
+ "title": "The Licence and the 14-Day Rule",
+ "where": "On the towpath",
+ "tp": 1,
+ "img": [
+  "l25_1",
+  "l25_2",
+  "l25_3",
+  "l25_4",
+  "l25_5"
+ ],
+ "x": [
+  {
+   "w": "A",
+   "p": 1,
+   "t": "There's a woman on a bicycle, Figaro, tapping our number into a tablet. Are we in trouble?"
+  },
+  {
+   "w": "F",
+   "p": 1,
+   "t": "No, Signore. She is the licence checker. Every boat on the canal pays for a licence, and she notes where each one is moored."
+  },
+  {
+   "w": "A",
+   "p": 2,
+   "t": "We've paid ours. So why note us down?"
+  },
+  {
+   "w": "F",
+   "p": 3,
+   "t": "Because Merrily has no home mooring. We are what they call continuous cruisers, and for us there is one great rule: fourteen days in one place, then we move on."
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Move on how far? Round the bend?"
+  },
+  {
+   "w": "F",
+   "p": 4,
+   "t": "No, no. A real journey, on to a new place. Not up and down between the same two bridges.",
+   "d": "amused"
+  },
+  {
+   "w": "A",
+   "p": 4,
+   "t": "Seems fair. Keeps the best spots from being hogged."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Exactly. The towpath is everybody's front garden. And where a sign says forty-eight hours, the sign wins."
+  },
+  {
+   "w": "A",
+   "p": 5,
+   "t": "Licence paid, fourteen days, keep travelling, read the signs."
+  },
+  {
+   "w": "F",
+   "p": 5,
+   "t": "Bravo, Signore. And she is waving. You see? We are in her good book."
+  }
+ ],
+ "learn": [
+  "Every boat on the canal needs a licence, and checkers log where boats are moored.",
+  "A boat with no home mooring is a continuous cruiser.",
+  "Continuous cruisers may stay up to 14 days in one place, then must move on to a new place.",
+  "It has to be a real onward journey, not shuffling between the same spots.",
+  "A mooring sign with a shorter limit (such as 48 hours) overrides the 14 days."
+ ]
+}
